@@ -31,6 +31,8 @@ class NousSecurityHardeningTest {
             assertFalse(NousSecurityHardening.isAllowedInFreeOnlyMode(provider, "default-model"))
         }
         assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("local_device", "auto-local"))
+        assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("local_device", "gemma-3-1b-it"))
+        assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("local_device", "legacy-imported-model-id"))
         assertEquals(ModelBillingTier.PAID, NousSecurityHardening.classifyModelBillingTier("deepseek", "deepseek-flash"))
         assertEquals(ModelBillingTier.UNKNOWN, NousSecurityHardening.classifyModelBillingTier("custom", "unverified-endpoint-model"))
         assertFalse(NousSecurityHardening.isAllowedInFreeOnlyMode("custom", "unverified-endpoint-model"))

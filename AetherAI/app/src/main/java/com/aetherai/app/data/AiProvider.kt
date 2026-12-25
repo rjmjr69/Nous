@@ -117,7 +117,15 @@ class ProviderException(
         get() = kind == ProviderFailureKind.QUOTA_OR_RATE_LIMIT ||
             kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE ||
             kind == ProviderFailureKind.MISSING_OR_INVALID_KEY
+
+    /** Capability mismatch is not a reliability failure and must not silently change data-egress scope. */
+    val isFallbackEligible: Boolean
+        get() = isQuotaOrAvailabilityIssue
 }
+
+/** On-device capability failures require an explicit owner choice before any cloud route is tried. */
+internal fun shouldStopAfterUnsupportedOnDeviceCapability(providerId: String): Boolean =
+    providerId == "gemini_nano" || providerId == "local_device"
 
 /** Common contract for text-capable AI providers with token streaming support. */
 interface AiProvider {

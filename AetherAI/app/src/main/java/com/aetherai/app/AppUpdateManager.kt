@@ -67,6 +67,9 @@ object AppUpdateManager {
         .followSslRedirects(false)
         .build()
 
+    internal fun normalizeInstalledVersionName(versionName: String): String =
+        versionName.removeSuffix("-test").removeSuffix("-lite")
+
     fun getCurrentVersionInfo(context: Context): Pair<String, Int> {
         return runCatching {
             val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -131,6 +134,40 @@ object AppUpdateManager {
         return obj.toString(2)
     }
 
+    internal fun isLitePackageName(packageName: String?): Boolean =
+        packageName?.split('.')?.any { it.equals("lite", ignoreCase = true) } == true
+
+    internal fun isTestPackageName(packageName: String?): Boolean =
+        packageName?.endsWith(".test", ignoreCase = true) == true
+
+    internal fun isTestAssetName(assetName: String): Boolean =
+        Regex("""(?:^|[-_.])test(?:[-_.]|$)""", RegexOption.IGNORE_CASE).containsMatchIn(assetName)
+
+    internal fun requireMatchingPackageName(installedPackageName: String, candidatePackageName: String?) {
+        if (installedPackageName.isBlank() || candidatePackageName.isNullOrBlank()) {
+            throw IOException("The downloaded APK package identity could not be verified. The APK will not be installed.")
+        }
+        if (candidatePackageName != installedPackageName) {
+            throw IOException(
+                "The downloaded APK belongs to $candidatePackageName, not the installed $installedPackageName app. " +
+                    "Preview/test builds must be installed side by side, not through Install Upgrade."
+            )
+        }
+    }
+
+    private fun verifyDownloadedApkPackageMatchesInstalledApp(context: Context, apkFile: File) {
+        val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageArchiveInfo(
+                apkFile.absolutePath,
+                android.content.pm.PackageManager.PackageInfoFlags.of(0L)
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageArchiveInfo(apkFile.absolutePath, 0)
+        }
+        requireMatchingPackageName(context.packageName, packageInfo?.packageName)
+    }
+
     fun parseManifestBody(
         body: String,
         sourceUrl: String,
@@ -148,7 +185,8 @@ object AppUpdateManager {
                 .find(tagName)?.groupValues?.get(1)?.toIntOrNull()
             val notes = jsonObj.optString("body", "GitHub Release $releaseVersionName").trim()
             val assets = jsonObj.optJSONArray("assets")
-            val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
+            val expectedEdition = if (isLitePackageName(installedPackageName)) "lite" else "full"
+            val expectedTestVariant = isTestPackageName(installedPackageName)
             val eligibleAssets = mutableListOf<Triple<String, String, String>>()
             val matchingAssets = mutableListOf<Pair<String, String>>()
             if (assets != null) {
@@ -158,6 +196,7 @@ object AppUpdateManager {
                     val browserUrl = asset.optString("browser_download_url", "").trim()
                     if (!assetName.endsWith(".apk", ignoreCase = true) ||
                         !assetName.contains(expectedEdition, ignoreCase = true) ||
+                        isTestAssetName(assetName) != expectedTestVariant ||
                         browserUrl.isBlank()
                     ) continue
                     matchingAssets += assetName to browserUrl
@@ -196,7 +235,7 @@ object AppUpdateManager {
             val (selectedAssetName, apkDownloadUrl, selectedDigest) = eligibleAssets.single()
             rememberHash(apkDownloadUrl, selectedDigest)
             val hasUsableDigest = true
-            val installedComparableName = curName.removeSuffix("-lite")
+            val installedComparableName = normalizeInstalledVersionName(curName)
             val newerVersion = when {
                 releaseBuildCode != null -> releaseBuildCode > curCode
                 releaseVersionName.isNotBlank() -> releaseVersionName != installedComparableName
@@ -407,6 +446,13 @@ object AppUpdateManager {
         if (expectedHash != actualHash) {
             apkFile.delete()
             throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
+        }
+        try {
+            verifyDownloadedApkPackageMatchesInstalledApp(context, apkFile)
+        } catch (failure: Exception) {
+            apkFile.delete()
+            if (failure is IOException) throw failure
+            throw IOException("The downloaded APK package identity could not be verified; the APK was deleted.", failure)
         }
         val sizeKb = apkFile.length() / 1024
         onProgress(

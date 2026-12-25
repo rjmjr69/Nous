@@ -105,14 +105,14 @@ jobs:
         id: signing
         shell: bash
         env:
-          NOUS_DEV_SIGNING_KEYSTORE_BASE64: ${{ secrets.NOUS_DEV_SIGNING_KEYSTORE_BASE64 }}
+          NOUS_DEV_KEYSTORE_BASE64: ${{ secrets.NOUS_DEV_KEYSTORE_BASE64 }}
           NOUS_DEV_SIGNING_STORE_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_STORE_PASSWORD }}
           NOUS_DEV_SIGNING_KEY_ALIAS: ${{ secrets.NOUS_DEV_SIGNING_KEY_ALIAS }}
           NOUS_DEV_SIGNING_KEY_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           provided=0
-          for value in "$NOUS_DEV_SIGNING_KEYSTORE_BASE64" "$NOUS_DEV_SIGNING_STORE_PASSWORD" "$NOUS_DEV_SIGNING_KEY_ALIAS" "$NOUS_DEV_SIGNING_KEY_PASSWORD"; do
+          for value in "$NOUS_DEV_KEYSTORE_BASE64" "$NOUS_DEV_SIGNING_STORE_PASSWORD" "$NOUS_DEV_SIGNING_KEY_ALIAS" "$NOUS_DEV_SIGNING_KEY_PASSWORD"; do
             if [[ -n "$value" ]]; then provided=$((provided + 1)); fi
           done
           if [[ "$provided" -eq 0 ]]; then
@@ -127,7 +127,7 @@ jobs:
           keystore="$RUNNER_TEMP/nous-dev-signing.jks"
           full_signed="$RUNNER_TEMP/nous-full-signed.apk"
           lite_signed="$RUNNER_TEMP/nous-lite-signed.apk"
-          printf '%s' "$NOUS_DEV_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          printf '%s' "$NOUS_DEV_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
           test -x "$apksigner"
           full_source="$(find release-input -type f -name '*.apk' ! -path '*/supply-chain/*' | grep -Ei '(/full/debug/|full.*debug)' | head -n1 || true)"
@@ -164,8 +164,8 @@ jobs:
             exit 1
           fi
           mkdir -p release-assets
-          full_apk="NOUS-Full-v${version_name}-build${version_code}.apk"
-          lite_apk="NOUS-Lite-v${version_name}-build${version_code}.apk"
+          full_apk="NOUS-Full-Test-v${version_name}-build${version_code}.apk"
+          lite_apk="NOUS-Lite-Test-v${version_name}-build${version_code}.apk"
           cp "$full_source" "release-assets/$full_apk"
           cp "$lite_source" "release-assets/$lite_apk"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)"
@@ -173,12 +173,12 @@ jobs:
           test -x "$aapt" && test -x "$apksigner"
           full_badging="$("$aapt" dump badging "release-assets/$full_apk")"
           lite_badging="$("$aapt" dump badging "release-assets/$lite_apk")"
-          grep -q "name='com.aetherai.app'" <<< "$full_badging"
-          grep -q "name='com.aetherai.app.lite'" <<< "$lite_badging"
+          grep -q "name='com.aetherai.app.test'" <<< "$full_badging"
+          grep -q "name='com.aetherai.app.lite.test'" <<< "$lite_badging"
           grep -q "versionCode='$version_code'" <<< "$full_badging"
           grep -q "versionCode='$version_code'" <<< "$lite_badging"
-          grep -q "versionName='$version_name'" <<< "$full_badging"
-          grep -q "versionName='$version_name-lite'" <<< "$lite_badging"
+          grep -q "versionName='$version_name-test'" <<< "$full_badging"
+          grep -q "versionName='$version_name-lite-test'" <<< "$lite_badging"
           "$apksigner" verify --verbose "release-assets/$full_apk"
           "$apksigner" verify --verbose "release-assets/$lite_apk"
           "$apksigner" verify --print-certs "release-assets/$full_apk" > release-assets/full-signature.txt
@@ -194,8 +194,8 @@ jobs:
             echo "workflow_run_number=$run_number"
             echo "version_name=$version_name"
             echo "version_code=$version_code"
-            echo "full_package=com.aetherai.app"
-            echo "lite_package=com.aetherai.app.lite"
+            echo "full_package=com.aetherai.app.test"
+            echo "lite_package=com.aetherai.app.lite.test"
             echo "apk_type=debug-variant; installable test/preview build"
             echo "signing_mode=$signing_mode"
             echo "signing=verified with apksigner; certificate details in signature files"

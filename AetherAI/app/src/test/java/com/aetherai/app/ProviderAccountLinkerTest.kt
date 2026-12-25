@@ -36,9 +36,20 @@ class ProviderAccountLinkerTest {
                     assertEquals(ProviderAuthSupportMode.DIRECT_OAUTH_PKCE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.startsWith("https://"))
                 }
+                "freeai" -> {
+                    assertEquals(ProviderAuthSupportMode.DEVICE_CODE, meta.supportMode)
+                    assertTrue(meta.consoleLoginUrl.startsWith("https://"))
+                    assertTrue(meta.apiKeysPortalUrl.isBlank())
+                    assertTrue(meta.ssoSummary.contains("device authorization"))
+                }
                 "local_device" -> {
                     assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.isBlank())
+                }
+                "gemini_nano" -> {
+                    assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
+                    assertTrue(meta.apiKeysPortalUrl.isBlank())
+                    assertTrue(meta.consoleLoginUrl.isBlank())
                 }
                 "custom" -> {
                     assertEquals(ProviderAuthSupportMode.API_KEY_ONLY, meta.supportMode)
@@ -54,6 +65,11 @@ class ProviderAccountLinkerTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun debugTestBuildUsesAnIsolatedPackageIdentity() {
+        assertTrue(BuildConfig.APPLICATION_ID.endsWith(".test"))
     }
 
     @Test

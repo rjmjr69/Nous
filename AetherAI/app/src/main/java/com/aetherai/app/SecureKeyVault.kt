@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
 import java.security.SecureRandom
+import java.util.Locale
 import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
@@ -1467,14 +1468,21 @@ object SecureKeyVault {
             val msgs = runCatching { loadMessages(msgsArr.toString()) }.getOrNull()
             if (msgs.isNullOrEmpty()) { malformed++; continue }
             val importedId = obj.optString("id", "")
-            val id = if (com.aetherai.app.data.NousSecurityHardening.isValidConversationId(importedId)) importedId else store.newId()
+            val preferredId = importedId.trim().lowercase(Locale.ROOT).takeIf {
+                com.aetherai.app.data.NousSecurityHardening.isValidConversationId(it)
+            }
             val title = obj.optString("title", "Restored Chat").take(60).ifBlank { "Restored Chat" }
             try {
-                val existing = store.load(id)
-                check(store.lastReadError == null) {
-                    store.lastReadError ?: "Conversation history could not be read safely during restore."
+                if (preferredId != null) {
+                    val existing = store.load(preferredId)
+                    check(store.lastReadError == null) {
+                        store.lastReadError ?: "Conversation history could not be read safely during restore."
+                    }
+                    if (existing.isNotEmpty()) { duplicates++; continue }
                 }
-                if (existing.isNotEmpty()) { duplicates++; continue }
+                // Explicit restore reserves the imported UUID only if it is not indexed,
+                // already allocated, or tombstoned. A deleted UUID is remapped to a fresh ID.
+                val id = store.newId(preferredId)
                 beforeImport(id) // Persist rollback intent before any imported conversation bytes are written.
                 store.save(id, msgs)
                 val persisted = store.load(id)

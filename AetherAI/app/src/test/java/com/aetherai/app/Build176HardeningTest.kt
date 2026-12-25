@@ -27,6 +27,7 @@ class Build176HardeningTest {
         assertFalse(ProviderCatalog.isModelFreeTier("custom", "llama3.2"))
         assertFalse(ProviderCatalog.isModelFreeTier("groq", "unknown-model-id"))
         assertFalse(ProviderCatalog.isModelFreeTier("unknown-provider", "openai"))
+        assertTrue(ProviderCatalog.isModelFreeTier("local_device", "auto-local"))
         assertTrue(ProviderCatalog.isModelFreeTier("local_device", "gemma-4-e2b-it"))
     }
 

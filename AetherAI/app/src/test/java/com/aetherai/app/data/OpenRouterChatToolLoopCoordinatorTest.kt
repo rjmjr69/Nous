@@ -95,6 +95,47 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
+    fun preservesCompletedToolTraceWhenLaterStreamEndsWithoutFinalResponse() = runBlocking {
+        var requests = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                requests += 1
+                flow {
+                    if (requests == 1) {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "", isDone = true, toolCalls = listOf(call),
+                            reasoningDetailsJson = """[{"type":"reasoning.text","text":"reasoning","signature":"sig","id":"r1"}]"""
+                        ))
+                    } else {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "partial only", isDone = false
+                        ))
+                    }
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Retrieved public sources.")
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Find NOUS", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = toolOptions
+        )
+
+        assertTrue(result.stopReason.orEmpty().contains("before a final response"))
+        assertTrue(result.toolTrace.any { it.contains("nous.web_search: SUCCEEDED") })
+    }
+
+    @Test
     fun missingToolCapableRouteFallsBackToOrdinaryProviderWithoutTools() = runBlocking {
         var selectedRoutes: List<ProviderRoute>? = null
         var selectedOptions: ChatOptions? = null
@@ -548,8 +589,12 @@ class OpenRouterChatToolLoopCoordinatorTest {
         val history = listOf(
             ChatMessage(text = "Earlier question", fromUser = true),
             ChatMessage(text = "", fromUser = false, protocolRole = "assistant", toolCalls = listOf(staleCall)),
+            // A crash can persist an assistant protocol row without its matching call payload.
+            ChatMessage(text = "", fromUser = false, protocolRole = "assistant"),
             ChatMessage(text = """{"status":"SUCCEEDED"}""", fromUser = false,
                 protocolRole = "tool", toolCallId = "old_call", toolName = "nous.web_search"),
+            // Unknown/legacy protocol roles must also never leak into a fresh request.
+            ChatMessage(text = "partial", fromUser = false, protocolRole = "function"),
             ChatMessage(text = "What time is New Year's?", fromUser = true)
         )
         val coordinator = OpenRouterChatToolLoopCoordinator(
@@ -577,10 +622,143 @@ class OpenRouterChatToolLoopCoordinatorTest {
         )
 
         assertEquals(ordinaryRoutes, selectedRoutes)
-        assertTrue(selectedHistory.orEmpty().none { it.protocolRole == "tool" || it.toolCalls.isNotEmpty() })
+        assertTrue(selectedHistory.orEmpty().none { it.protocolRole.isNotBlank() || it.toolCalls.isNotEmpty() })
         assertEquals("Ordinary response.", result.lastEvent?.accumulatedText)
         assertEquals(null, result.stopReason)
         assertEquals(0, result.toolCallsExecuted)
+    }
+
+
+    @Test
+    fun publicSearchCitationsAreRetainedInExecutionTraceForCopyExport() = runBlocking {
+        var requests = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                requests += 1
+                flow {
+                    if (requests == 1) {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "", isDone = true, toolCalls = listOf(call),
+                            reasoningDetailsJson = """[{"type":"reasoning.text","text":"search","signature":"sig-1","id":"r1"}]"""
+                        ))
+                    } else {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "Found the source.", isDone = true
+                        ))
+                    }
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                AgentToolResult(
+                    AgentToolResultStatus.SUCCEEDED,
+                    "Retrieved public sources.",
+                    mapOf("citations" to listOf(mapOf(
+                        "title" to "Official documentation",
+                        "url" to "https://example.org/docs",
+                        "domain" to "example.org"
+                    )))
+                )
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Find official docs", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = toolOptions
+        )
+
+        assertEquals(1, result.toolTrace.size)
+        assertTrue(result.toolTrace.single().contains("Public source trace"))
+        assertTrue(result.toolTrace.single().contains("https://example.org/docs"))
+    }
+
+
+
+    @Test
+    fun missingOrdinaryProviderRouteReturnsActionableProviderErrorNotToolTranscriptError() = runBlocking {
+        var providerInvoked = false
+        var toolsExecuted = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                providerInvoked = true
+                flow { error("Provider must not be called without an eligible route.") }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                toolsExecuted += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "What is the weather?", fromUser = true)),
+            modeRoutes = emptyList(),
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertFalse(providerInvoked)
+        assertEquals(0, toolsExecuted)
+        assertTrue(result.stopReason.orEmpty().contains("no AI provider route"))
+        assertTrue(result.stopReason.orEmpty().contains("API key"))
+        assertFalse(result.stopReason.orEmpty().contains("tool transcript"))
+    }
+
+
+    @Test
+    fun failedPrivateNoteRecordsStatusWithoutCopyingPrivatePayload() = runBlocking {
+        var capturedTrace: List<String> = emptyList()
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "openrouter", providerName = "OpenRouter",
+                        modelId = "free-tool-model", didFailOver = false,
+                        accumulatedText = "", isDone = true,
+                        toolCalls = listOf(ProviderToolCall(
+                            "note_1", "nous.notes.create",
+                            """{"title":"private title","body":"private body"}"""
+                        )),
+                        reasoningDetailsJson = """[{"type":"reasoning.text","text":"note","signature":"sig-1","id":"r1"}]"""
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                AgentToolResult(
+                    AgentToolResultStatus.FAILED,
+                    "private failure detail",
+                    mapOf("private" to "private output")
+                )
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Save this note", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = toolOptions.copy(
+                toolDefinitions = listOf(toolDefinition.copy(name = "nous.notes.create"))
+            ),
+            onToolTrace = { capturedTrace = it }
+        )
+
+        val trace = capturedTrace.joinToString("\n")
+        assertTrue(trace.contains("nous.notes.create: FAILED"))
+        assertFalse(trace.contains("private title"))
+        assertFalse(trace.contains("private body"))
+        assertFalse(trace.contains("private failure detail"))
+        assertFalse(trace.contains("private output"))
+        assertTrue(result.stopReason.orEmpty().contains("did not approve"))
     }
 
 }

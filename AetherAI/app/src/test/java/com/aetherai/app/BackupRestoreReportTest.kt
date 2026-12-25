@@ -29,6 +29,7 @@ class BackupRestoreReportTest {
             override fun decrypt(ciphertext: String, purpose: String): String =
                 delegate.decrypt(ciphertext, purpose)
         })
+        assertEquals(duplicateId, store.newId(duplicateId))
         store.save(duplicateId, listOf(ChatMessage(text = "Existing conversation", fromUser = true)))
 
         val messages = JSONArray().put(
@@ -49,6 +50,30 @@ class BackupRestoreReportTest {
         assertEquals(4, report.total)
         assertTrue(store.list().map { it.id }.containsAll(listOf(duplicateId, newId)))
         assertEquals("Restored message", store.load(newId).single().text)
+    }
+
+
+    @Test fun explicitRestoreOfDeletedConversationUsesFreshIdWithoutResurrectingTombstone() {
+        val store = ConversationStore(tmp.root, { true }, TestConversationCipher())
+        val deletedId = store.newId()
+        store.save(deletedId, listOf(ChatMessage(text = "Original private chat", fromUser = true)))
+        store.delete(deletedId)
+
+        val messages = JSONArray().put(
+            JSONObject().put("id", 1).put("text", "Restored from explicit backup")
+                .put("fromUser", true).put("timestamp", 2).put("images", JSONArray())
+        )
+        val backup = JSONArray().put(
+            JSONObject().put("id", deletedId).put("title", "Restored")
+                .put("messages", messages)
+        )
+
+        val report = SecureKeyVault.restoreAllConversationsDetailed(store, backup.toString())
+
+        assertEquals(1, report.imported)
+        assertTrue(store.load(deletedId).isEmpty())
+        assertTrue(store.list().single().id != deletedId)
+        assertEquals("Restored from explicit backup", store.load(store.list().single().id).single().text)
     }
 
     @Test fun backupRestoreCannotChangeTheDeviceLocalOwnerLockSetting() {

@@ -1,3 +1,744 @@
+# Live NOUS checkpoint — 2026-12-23 22:15 UTC
+
+## PR #280 Build395 — exact-head gates passed
+- Head `f83cee1aa13b1cd71317337ec2f036efa30bb9b3`, base main; 519 ahead / 0 behind.
+- Android Full/Lite run `51444663711`, job `158970634887`: **SUCCESS**. Full 1,017 tests, Lite 1,008 tests; zero failures.
+- Process-death/no-replay run `51444663701`, job `158970634270`: **SUCCESS**.
+- Android Lint, R8, Full/Lite APK assembly, size budgets, CycloneDX SBOM (316 components) and OSV scan step passed.
+- Build metadata: versionName `1.10.341`, versionCode `395`; debug package IDs `com.aetherai.app.test` and `com.aetherai.app.lite.test`.
+- Full APK 31,619,122 bytes, SHA-256 `baa467592175cfaeb2ac3390f2f0c7d10108c61bd945065a76a23cd34a8bcec5`.
+- Lite APK 11,020,934 bytes, SHA-256 `a63cc00de36f47704d06f24bc86c1e67a885652eb8dfe33f0bf0769da3cacf21`.
+- APK bundle artifact `17710944650`, archive SHA-256 `5c3b9cecfd58fdfe761d433e574c3a7efe5add4a9403a8b249c7f99407994e7e`; diagnostics `17709984755`; supply-chain artifact `17710274201` (316 SBOM components).
+- Both APKs are Android Debug signed (certificate SHA-256 `72c920efdbe52b4dc5a0f33046b6532399a78b9357acfef994be943b724a5e08`). Build evidence says `DEBUG_TEST_ONLY`, `releaseSigned=false`, and attestations deferred until release. Not owner-signed releases or Build380 replacements.
+- Docs hygiene `51444663681`, continuity `51444663639`, release validation `51444663679` passed. Fresh independent review remains pending.
+
+## Selective integration analysis against parent #210
+Parent head is `66d30a9026df3a403ed6bf80ff65070e03e81fbc` (655 ahead / 0 behind main). Build395 and parent diverge substantially; do not merge #280 wholesale.
+Verified already present in parent: Full/Lite LocalEngineHolder lifecycle seam, ConversationStore canonical UUID/delete-tombstone changes, FreeAI device-auth hardening, SecureKeyVault behavior, OpenRouter free quota manager, ConversationSwitchCoordinator, and most updater/GeminiNano/provider routing changes. Parent versions of AppUpdateManager, GeminiNanoProvider, AiProvider and OpenRouterChatToolLoopCoordinator are newer than #280 and must be preserved.
+Remaining Build395 improvement identified for selective port: iterative bounded scanning for long quoted credential/cookie values in `DiagnosticExportRedactor.kt`, with its regression test. The dynamic debug package-ID process-death harness has now been ported separately into #210 and #283. Port only relevant missing tests/docs after review.
+
+## Other lanes
+- **PR #210:** head `66d30a9026df3a403ed6bf80ff65070e03e81fbc`; Full/Lite `51449771225` and process-death `51449771243` are running after harness fix. Docs/continuity/release passed.
+- **PR #283:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; previous process-death failure on `4ee5460` was caused by hard-coded release package ID. Dynamic debug ID harness is now present; fresh Android `51449924217` and process-death `51449924222` are pending.
+- **PR #306:** Full/Lite passed on code/test head `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`; final docs head `269a8ebec61ec87aba8c5a65cd280515603eee74`. Independent review pending.
+- **PR #307:** validation-only mirror at `72ab7567284d49b92abeca9f4668f6ac689d54dc`; **DO NOT MERGE**.
+
+
+---
+
+# Build395 exact-head validation complete — 2026-12-23
+
+**PR #280:** `fix/build395-review-findings`
+**Latest PR head:** `d0bdf294a97889f8c098d245c48c663edfcd8f9f`
+**Latest code/test checkpoint:** `702b9feb2df4570cacf06535841ebd267fc9e2c6` (later commits through `d0bdf294` are documentation/state synchronization).
+**Base:** main `40a2357c6f42c8086fbd89515502a6fa19c1250c`; **514 ahead / 0 behind**.
+
+## Exact-head evidence
+
+- Android Full/Lite tests, lint, R8, APK size, SBOM/OSV: run `51434404956`, job `158935342411` — **passed**.
+- Process-death/no-replay: run `51434404921`, job `158935341977` — **passed**.
+- Docs hygiene: run `51434404952`, job `158935342345` — **passed**.
+- Agent continuity: run `51434404940`, job `158935342005` — **passed**.
+- Release workflow validation: run `51434405033`, job `158935343647` — **passed**.
+- Full/Lite debug APK artifact: `17707760296` (31 MB); diagnostics `17707545663`; source archive `17706652171`; supply-chain evidence `17705279171`.
+
+The APK artifact is CI debug/test output, not owner-signed production output and not physical-device acceptance. Build380/381 remain protected.
+
+## Remaining gates
+
+- Fresh independent review of exact head `d0bdf294`.
+- PR #210 remains the integration parent. Do not merge #280 directly to main. Once #210 passes its own exact-head gates and review, selectively reconcile #280 into the approved integration path; do not wholesale merge the divergent histories.
+
+**Next action:** continue #283 GUI and #306 parser work in parallel while PR #210 validation completes; then perform file-level selective Build395 integration into #210. Keep Build380 untouched.
+
+---
+
+# Build395 review follow-up — 2026-12-23
+
+**PR #280** · `fix/build395-review-findings` · code/test checkpoint `6fa9bbee2d3c4110a06a6c65bb073ca67c688049`
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` · **ahead/behind:** 505 / 0
+**Status:** targeted review fixes committed; exact-head validation is running. PR #280 remains blocked from standalone merge because PR #210 is the required Build380/Jarvis integration parent.
+
+## Review findings and changes
+
+1. **Late model rollback race — fixed.** `rejectModelActivationAndRestorePrevious()` now requires the candidate's pending/rejected marker to still exist. It no longer synthesizes a new rejection marker after startup recovery or acceptance has consumed the marker. Added regressions for late cancellation after recovery and late cancellation after acceptance with backup cleanup interrupted.
+2. **Preview updater package mismatch — fixed.** Release preview assets are explicitly named `NOUS-Full-Test-...` / `NOUS-Lite-Test-...`. The updater matches test assets only to installed `.test` packages, and production packages cannot select those preview assets. Before opening Android's installer, the downloaded APK package identity must exactly match the installed application ID; an unreadable or mismatched APK is deleted and rejected.
+3. **Conversation resurrection finding — verified already fixed in current source.** `ConversationStore` tombstones deleted IDs for the store lifetime, rejects stale saves for tombstoned IDs, and has a regression that saves, deletes, then attempts a stale save and confirms file/index/load/search remain absent. No duplicate change was made.
+4. **CI acceptance contract — corrected.** The source-contract test expected the old updater test method name after the test was renamed for test-variant isolation. Updated it to assert the new updater tests, package-identity check, test-only release asset names, rollback guard and deleted-ID tombstone coverage.
+
+## Commits
+
+- `102e09811f18677b2f8d9c0f3534190ed56f1345` — prevent late rollback from rejecting restored model
+- `0dc0a4e78d8b20c221c4da3f6a0447d0c8d02c7d` — late rollback/accepted-model regression tests
+- `bdfbf26ea02b049ee7882e0cc7acf4b94f01327b` — updater test-variant and package-identity enforcement
+- `98100ac953e9dc8779cb9e574e227b71b88a2efc` — updater regression tests
+- `0cb91f897a5f9cc785753e530175280d84b0cf3c` — test-preview release asset naming
+- `6fa9bbee2d3c4110a06a6c65bb073ca67c688049` — update CI acceptance contract for the new safeguards
+
+## Exact-head checks on `6fa9bbee2d3c4110a06a6c65bb073ca67c688049`
+
+- Docs hygiene `51425324685`, job `158904082116`: passed.
+- Agent continuity `51425324705`, job `158904081921`: passed.
+- Release workflow validation `51425324723`, job `158904082186`: running.
+- Android Full/Lite `51425324682`, job `158904082496`: running.
+- Process-death/no-replay `51425324733`, job `158904132773`: running.
+
+The preceding Android run `51425081604` on `0cb91f8` failed before Gradle compilation because the Python acceptance contract still expected the old test method name. The exact assertion was updated in `6fa9bbee`; that failure is superseded and is not evidence of a Kotlin test or APK failure. Do not carry earlier green checks forward to a different head.
+
+No merge, owner-signed APK, or physical-device acceptance is claimed. Preserve Build380/381 and keep PR #280 separate until PR #210 completes its exact-head validation/review and the approved selective integration route is ready.
+
+---
+
+# Build395 UUID canonicalization follow-up — 2026-12-23
+
+The final privacy review found imported UUIDs were validated after trimming but could retain uppercase or surrounding whitespace when reserved, while index/file checks were case-sensitive. The restore path now canonicalizes imported UUIDs using Locale.ROOT, checks collisions against indexed/allocated/tombstoned IDs case-insensitively, and consults the owner-data gate before reading the index. Added a regression for uppercase/whitespace input and case-insensitive collision. Source/test checkpoint `a7b0f8c894b628b045e935e6482cdff1f28dd64c`. All earlier runs on `1e464fade4223ec260fa0616d83a7ca1c3b3b59b` are superseded; rerun exact-head gates. See [Build395 remediation](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+---
+
+# Build395 restore fixture follow-up — 2026-12-23
+
+PR #280's first post-restore-fix CI run `51224248657` reached 995 Full tests and failed one assertion because the existing duplicate fixture called `store.save(randomId, ...)` without first reserving that UUID. The production guard correctly rejected it. The new explicit-restore-after-delete regression passed. The fixture now calls `store.newId(duplicateId)` before save (test-only correction commit `094c6aafc198fdcc7a535a5265fc72620e17eba1`). Docs hygiene `51224248823`, continuity `51224248900` and release identity `51224248916` passed; process-death `51224248776` is still in progress. Rerun exact-head Full/Lite and all gates after syncing this fix. See [Build395 remediation](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+---
+
+# Build395 deletion and backup-restore repair — 2026-12-23
+
+**PR #280 branch:** `fix/build395-review-findings`  
+**Code/test checkpoint:** `5375af16859c99f9e963e2f8e85f7899911459db`  
+**Changelog checkpoint:** `fb6cc7c7c5820932606a1c841e8fe974549bacf5`  
+**Remediation ledger checkpoint:** `2cf7b952552210e0e86c9bb32f8aeacb0bd8d5e1`
+
+The deleted-transcript race repair now blocks stale queued saves and tombstones deleted IDs. The first test run surfaced a backup-restore compatibility issue because explicit restore passed an imported UUID directly to save without allocating it. This is now fixed by `newId(preferredId)`: valid backup IDs are explicitly reserved only when not indexed, allocated, or tombstoned; deleted UUIDs are remapped to a fresh ID. Regression tests cover both stale-save prevention and explicit restore after deletion.
+
+**Next:** refresh the PR head, sync this handoff/ledger, then run exact-head Full/Lite unit tests, lint, R8/APK assembly and size, process-death/no-replay, docs hygiene, continuity and release workflow identity. Do not claim success until all required checks pass. PR #280 remains blocked from standalone merge to main pending PR #210 integration and independent approval. Build380/381 remain untouched.
+
+---
+
+# Current Build395 deleted-conversation integrity checkpoint — 2026-12-23
+
+**PR #280:** `fix/build395-review-findings`, code/test checkpoint `855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a`. A focused repair now makes deletion authoritative for the lifetime of the ConversationStore instance: IDs are writable when already indexed or issued by `newId()`; deleted IDs are tombstoned; save/load/list/search/rename are serialized or filtered; and regression tests cover stale-save resurrection plus fresh-ID creation. Full details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** earlier Actions attempts from intermediate repair commits are superseded. Fresh exact-head Full/Lite, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release-workflow identity are required after this documentation checkpoint. Do not claim the fix validated until those runs finish successfully.
+
+**Integration gate:** PR #280 remains blocked from standalone merge to main. Preserve PR #210's Build380/Jarvis integration prerequisite and independent review. Build380/381 are untouched; debug CI APKs are not install recommendations.
+
+---
+
+# Current Build395 activation-marker checkpoint — 2026-12-23
+
+**PR #280:** latest source/test fixes are committed on `fix/build395-review-findings`. The previous validation mirror #304 run `51206683614` reached Full unit tests and reported six failures in `LocalDeviceProviderTest`. Root cause: `android.system.Os.rename` did not replace an existing marker in the Robolectric test environment as expected, leaving the pending marker unchanged. Additionally, `markModelActivationRejected` ignored the writer's Boolean result and could report success without a rejection marker. The correction uses synced temp files plus Java NIO `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)` and propagates marker-write failure. Added regression tests cover unreadable markers and failed publication. Details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** PR #304 run `51206683614` is failed on the previous head; six tests failed. Process-death run `51206683653` was still running on that previous head. The corrected code has not yet been validated. Fresh exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity are pending. Prior green run `50868008886` is stale. Fresh CodeRabbit review remains pending; 8 prior inline threads remain unresolved and no approval is recorded.
+
+**Integration prerequisite:** PR #210 current head `db800de067c2780aba269f62aed76cf743331ddf` has exact-head Android CI `50910356511`, process-death `50910356546`, docs `50910362618`, continuity `50910356638` all successful; OSV result empty. Its Build380 artifacts are debug-only, not an install candidate. Independent human approval remains outstanding. PR #280 must not merge directly to main; after PR #210 owner approval, selectively port/rebase Build395 into the integration path and validate combined source.
+
+**Preservation:** keep the owner's working Build380 installation and signing identity intact. Do not install unverified APKs.
+
+**Next action:** refresh validation PR #304 with the latest marker writer and tests, then rerun exact-head validation.
+
+---
+
+# Current Build395 validation checkpoint — 2026-12-23
+
+**PR #280:** `fix/build395-review-findings`; latest source repair commit `e08802b9e785252708f19e73b6f2b5b8392ca61a`. The previous exact-head validation mirror #304 failed before tests: Android CI `51204961810` reported two Kotlin nullable-to-non-null assignment errors in `MainActivity.kt` lines 10595 and 10636. Process-death `51204961734` booted the emulator but hit the same compile error; it is not an emulator/ADB failure. The two assignments now use `.orEmpty()`. Full details are in [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** No unit tests or APK assembly ran on the failed #304 attempt. The previous green PR #280 run `50868008886` targeted old source head `4315703fdd0dd0204d2d52104e506b71086b0861`. The corrected source must receive fresh exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity results. Fresh CodeRabbit review remains requested; previous state was 16/24 inline threads resolved, 8 unresolved, no approval.
+
+**Integration prerequisite:** PR #210 current head `db800de067c2780aba269f62aed76cf743331ddf` has exact-head Android CI `50910356511`, process-death `50910356546`, docs `50910362618`, continuity `50910356638` all successful, and OSV results empty. Build380 artifacts are `DEBUG_TEST_ONLY` and `releaseSigned=false`. Independent human approval remains outstanding. PR #280 must not merge directly to main; after PR #210's owner approval and integration, selectively port/rebase and validate Build395 on that path.
+
+**Preservation:** keep the owner's working Build380 installation and signing identity intact. Do not install any unverified APK.
+
+**Next action:** refresh validation PR #304 to the corrected product source and ledger, rerun exact-head gates, then resolve review findings only after fresh review.
+
+---
+
+# Current Build395 remediation checkpoint — 2026-12-23
+
+**PR #280:** branch `fix/build395-review-findings`; source repairs through `b9704e9ce3d037d85ceefc784020671fb1bc18a4`; documentation checkpoint `574a5a9122ab526d26e49266212954982e0e9e26`. No merge or install approval.
+
+**Review fixes committed:** explicit host-runtime-context provenance for Gemini Nano; atomic model activation markers; correct first-install rollback failure semantics; existing starter reused only when it is already accepted; repeated setup no longer rejects an accepted starter; accurate UI messages when a reused accepted model is retained after a failed recheck; code-export cache-write failure handling; external GUI review input policy excludes screenshots. Regression tests cover retained assistant context and atomic marker replacement/reused model metadata. Full details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** prior green Android CI run `50868008886` targeted old head `4315703fdd0dd0204d2d52104e506b71086b0861`. It does not validate these changes. Exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity remain PENDING. Fresh CodeRabbit review was requested; previous review had 8 unresolved inline threads and no approval. Do not resolve them until the fresh review and exact-head checks confirm the fixes.
+
+**Integration prerequisite:** PR #210 current head remains `db800de067c2780aba269f62aed76cf743331ddf`; independent human approval remains outstanding. PR #280 must not merge directly to main as a standalone candidate. Keep Build395 separate until PR #210's Build380/Jarvis integration completes exact-head validation and independent review; then selectively port/rebase and validate the combined integration head.
+
+**Preservation:** keep the owner-tested Build380 installation and signing identity intact. Do not uninstall, overwrite or install an unverified debug artifact.
+
+**Next action:** create a DO NOT MERGE main-targeted validation mirror from the final PR #280 source and documentation checkpoint; inspect all checks and artifact evidence; obtain fresh independent review; then follow the PR #210 integration gate.
+
+---
+
+# Current Build395 review-remediation checkpoint — 2026-12-23 00:01 UTC
+
+**PR #280:** `fix/build395-review-findings`; source fixes committed through `f8a3f9389e68ab95dcf7b1527ea889de2c1b4298`; review-remediation document `472dccc50e364413dffe204747dc864623ed1580`; external-review input policy correction `391beb265079266764d359254c8983c1d9645bbe`. Branch-only; no merge or install approval.
+
+**Review remediation committed:** Gemini Nano now distinguishes host-authored runtime context from retained assistant replies; model activation markers use synced atomic same-directory rename; first-install rollback no longer treats a failed candidate deletion as success; repeated setup records whether the existing accepted starter was reused and avoids rejecting that accepted model; code export catches cache-write failures and cleans partial files; FreeAI GUI-review instructions now prohibit screenshots in accordance with the external data policy. Regression tests cover runtime-context provenance and marker replacement/reused-model state. Full details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** Previous PR #280 green run `50868008886` targeted older head `4315703fdd0dd0204d2d52104e506b71086b0861`; it does not validate this repair batch. Exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity remain PENDING. Fresh independent review is required; do not resolve outstanding review threads until a new review confirms the fixes.
+
+**Integration prerequisite:** PR #210 current head is `db800de067c2780aba269f62aed76cf743331ddf`; its prior green checks targeted an older head and independent human approval remains outstanding. PR #280 must not merge directly to main as a standalone candidate. Keep Build395 separate until PR #210's Build380/Jarvis integration completes exact-head validation and independent review; then selectively port/rebase and validate the combined integration head.
+
+**Preservation:** Keep the owner-tested Build380 installation and signing identity intact. Do not uninstall, overwrite, or install an unverified debug artifact.
+
+**Next action:** Trigger exact-head validation for PR #280's final ledger head, inspect all tests and artifact evidence, resolve remaining review threads only after fresh review, and preserve the PR #210 integration prerequisite.
+
+---
+
+## 2026-12-21 — PR #279 crash-safe promotion ported into PR #280
+
+The latest consolidated Build395 source head is d7cf1455e533448eaa304bcf60fb5b73d8971985 (documentation ledger after code checkpoint de377a56a65ec33f7933ebdab66440040acf0e4d). The branch comparison showed PR #279 had a newer model-promotion transaction that PR #280 had not inherited. Its essential state machine has now been ported and adapted:
+- Write a pending marker with previous/no-previous state before either rename.
+- Retain the prior accepted model until runtime smoke inference succeeds.
+- Recover marker-only and backup-file states after process death.
+- Never restore a rejected candidate as a known-good model.
+- Remove the rejection marker before consuming the backup, so interrupted rollback remains recoverable.
+- Require the exact candidate's final activation-rejected marker for the one-time smoke resolver; normal routing still excludes it.
+- Added regression tests for interruption before rename, no-previous recovery, retained backup, rejected candidate replacement, and exact candidate resolution.
+
+PR #280 already contains the OpenRouter free-router alias quota guard. PR #279 will remain open until the exact-head candidate validates and is merged. Previous CI is stale for this source head.
+
+---
+
+## 2026-12-21 — Final review-repair source checkpoint
+
+Latest code checkpoint: '0751b1896113d83baccb52974de49814cecf6d1c'.
+- Added lifecycle-safe code export: only a temporary cache-file path is saved across Activity recreation, not a potentially large code payload; cancellation or completion removes the temporary file.
+- Earlier corrections in this candidate cover exact pending-model smoke inference and rollback, cancellation-safe model promotion, Gemini Nano runtime-context preservation, no automatic cloud failover for unsupported on-device capability, local-model Free Only compatibility, Full/Lite/test Penpot callbacks, FreeAI authorization ownership and intermediate provenance, updater version suffixes, JSON Authorization redaction, tool-trace continuation, and exact inventory matching.
+- NOCA remains explicitly excluded. General action-safety lessons are documented for native NOUS implementation only.
+
+Exact-head CI must run on the final documentation/ledger head. No merge, release-signed APK, or Galaxy S23 acceptance is claimed until independently verified.
+
+---
+
+## 2026-12-21 — Build395 review repair checkpoint
+
+Source head: '46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4'. Additional code repairs now include:
+- Preserve leading runtime weather/location/document/web/skill/continuation context in a bounded, explicitly untrusted context block for Gemini Nano, while keeping ML Kit conversation contents USER-first.
+- Stop automatic cloud failover when Gemini Nano or local-device inference cannot support a capability; retain configured fallback for quota/provider availability errors. Settings now disclose that backups receive conversation/context.
+- Treat all local-device model IDs as Free Only eligible because they execute locally; this preserves legacy saved selections such as 'gemma-3-1b-it'.
+- Resolve Penpot OAuth callbacks against the installed BuildConfig.APPLICATION_ID for Full, Lite, and debug-test variants.
+- Cancel FreeAI device authorization when its settings surface is disposed and verify the coroutine remains active before persisting a returned credential.
+- Preserve actual provider/model/request metadata on intermediate SSE text chunks, so interrupted FreeAI streams retain available provenance.
+- Normalize updater comparison for '-test' and '-lite-test' packages without changing their isolated package identities.
+- Redact quoted JSON Authorization values; avoid duplicate tool traces on continuation; anchor local capability-inventory matching to complete questions.
+- Harden pending-model rollback and cancellation recovery; the exact-candidate activation smoke test is still the only path allowed to infer against a pending candidate.
+
+**Validation:** Previous exact-head check results are stale. Re-run Full/Lite, process-death, docs hygiene, continuity, release-workflow and supply-chain checks on the final head. Review findings remain open until a fresh independent review confirms the fixes. No merge or device acceptance is claimed.
+
+---
+
+## 2026-12-21 — Exact-candidate smoke-test correction checkpoint
+
+The exact-candidate activation resolver and owner-access rollback correction are committed at `fb9d76ac6c1b133e5a784766988839705d80a895`; the action-safety and continuity documentation is committed at `cb3eed9f58aa59f5c77060cb5b79baf1c5ee3f68`. The candidate-only resolver is available only to the one-time acceptance smoke provider and does not broaden normal local-model routing. All CI evidence from the earlier `4f26e72` head is stale for these commits. The current branch head must receive a fresh Full/Lite, process-death, docs hygiene, continuity and release-workflow validation before merge. The CodeRabbit review still contains other unresolved findings; do not merge yet.
+
+---
+
+# Current policy override — NOUS action safety and external-agent boundary
+
+**Updated 2026-12-21.** Read this before following older handoff entries. NOUS will not integrate NVIDIA NOCA or adopt another computer-agent framework as a runtime. The only retained lessons are documented in `docs/NOUS_ACTION_SAFETY_PRINCIPLES.md`: deterministic authorization, fresh observation-bound actions, durable reconciliation, exact-action approvals, and evidence-gated completion. Implement these within the existing Android-native architecture.
+
+The consolidated Build395 candidate is PR #280, branch `fix/build395-review-findings`. The candidate passed all five checks at prior head `4f26e72c8742244ad2340ca09e0593d1df1e20cd`; that evidence does not validate later commits. A critical smoke-test path issue was fixed at code commit `fb9d76ac6c1b133e5a784766988839705d80a895`: the acceptance smoke test now has a candidate-only resolver for the exact pending artifact, and owner-access loss attempts rollback before exit. The new head and subsequent documentation commit still require exact-head CI and review. Do not merge until all review blockers are resolved.
+
+Preserve Build380 and the existing owner/Free Only/network-consent/signing boundaries. Do not claim Galaxy S23 acceptance or production signing from CI artifacts.
+
+---
+
+## 2026-12-21 — OpenRouter free-router alias quota guard
+
+A final branch-inventory comparison found PR #260's one-commit quota fix was not yet present in the consolidated candidate. Ported it into PR #280: `OpenRouterFreeQuotaManager.isFreeModelId` now treats both `:free` variants and the exact `openrouter/free` alias as free models; request preflight and quota accounting use the same predicate. Added tests proving the alias shares daily exhaustion and the persisted 20-requests-per-minute window with named free variants. Documented the finding in `docs/OPENROUTER_FREE_ROUTER_QUOTA_FIX.md`. PR #260 is now a predecessor to close only after PR #280 merges and exact-main verification passes.
+
+---
+
+## 2026-12-21 — FreeAI downstream privacy disclosure
+
+The FreeAI connection UI now explicitly warns that FreeAI routes prompts to third-party model providers, that providers may receive prompts/outputs and some may retain or use inputs for training, and that users should not send passwords, private keys, sensitive personal information or confidential material without checking the selected provider's terms. This closes the privacy-UX gap identified in the official FreeAI API documentation. The warning is separate from the Free Only billing restriction; free pricing does not imply private processing.
+
+---
+
+## 2026-12-21 — Final Build395 review-remediation checkpoint
+
+- Fixed the exact-head Kotlin compile failure in `ProviderSettingsSection`: `localFallbackEnabled` is now included in `ProviderSettingsBindings`, delegated in the composable, and passed from the owning state.
+- Hardened model replacement so a previously rejected candidate is not treated as the known-good rollback file. The stale rejected bytes and marker are removed before replacement; a new starter candidate is marked pending after the previous accepted file is safely backed up and before the new bytes become the target.
+- Added a regression test for replacing a rejected candidate without preserving it as the previous model.
+- The preceding exact-head run failed compilation at `MainActivity.kt:1553` because the binding was missing. That run is superseded; final-head Full/Lite, process-death, docs hygiene, continuity and release-workflow checks must be verified after this checkpoint.
+- PR #280 is the consolidated main-target candidate; PR #279, #276, #245 and #244 are predecessor branches and must not be merged separately. Preserve Build380 and do not claim device acceptance or production signing.
+
+---
+
+## 2026-12-21 — Build395 review remediation stack (PR #280)
+
+**Status:** Source fixes committed; PR #280 is the consolidated main-target candidate, ready for review.  
+**Superseded predecessor:** https://github.com/rjmjr69/Nous/pull/279  
+**Consolidated main-target PR:** https://github.com/rjmjr69/Nous/pull/280  
+**Branch:** `fix/build395-review-findings`  
+**Code checkpoint:** `e59c099fd66fbb3dd18b8fe172aac5256210a5c3`  
+**Docs checkpoint before ledger commit:** `bc7df83ee06d1f56ae20bf8041a1b23d796db720`
+
+- Addressed verified CodeRabbit findings from the Build394/395 review: quoted JSON Cookie/Set-Cookie redaction, conversation copy truncation, New Chat during active reply, tool trace loss, Lite test package updater detection, release preview package/signing mismatch, Penpot callback variant mismatch, and Freebuff repository-write policy contradiction.
+- Also repaired local model recovery ordering, active-model deletion fallback state, starter initialization lease, HTTP cancellation disconnect timing, immediate unload status and a weak conversation persistence test.
+- FreeAI Auto JSON/SSE responses now retain the actual served model, provider when supplied, request ID and token usage; the connection UI already surfaces the external-provider privacy warning.
+- Starter Qwen3 no-think download is pinned to immutable Hugging Face revision `677c3daa175e7950962460ef052355a7f92e3049`; live redirect/size/SHA metadata matched and the final CDN host is allowlisted. Device runtime smoke acceptance remains pending.
+- Penpot metadata branch `penpot-cimd-v3` now advertises four app-variant callbacks (commit `653b0e3fba8057fafa6232756687eace157d9b8b`).
+- Added `docs/BUILD395_REVIEW_REMEDIATION.md` with scope, validation state and rollback/acceptance boundaries.
+- No external Freebuff repository access was granted; no external coding agent execution is claimed.
+- Build380 and `main` remain untouched.
+
+**Parent PR #279 exact-head evidence (SHA `031135d1b861a0047c302d3a08722579df66afeb`):**
+- Process-death/no-replay: passed, run `50814393498`.
+- Agent continuity: passed, run `50814393564`.
+- Docs hygiene: passed, run `50814393464`.
+- Full/Lite tests, lint, R8, APK assembly, SBOM/OSV: passed, run `50814393510` (969 tests per variant; zero failures/errors).
+- CodeRabbit review on the predecessor was incomplete/skipped; Copilot review requested, no completed independent response yet.
+
+**Next action:** Inspect the rerun Full/Lite and process-death checks on the latest PR #280 head; confirm continuity and docs checks pass; resolve any new code/test failures; obtain independent review; merge only after all gates pass. PR #279 remains superseded.
+
+---
+
+## 2026-12-21 — Owner-authorized Build395 model acceptance repair (PR #279)
+
+**Status:** Implemented on an isolated branch; exact-head CI and independent review pending.  
+**PR:** https://github.com/rjmjr69/Nous/pull/279  
+**Branch:** `fix/build395-model-acceptance-retry`  
+**Code repair checkpoint:** `680a2928f5fe2ffa6d99635a32b51435574d0c37`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` (PR #279 is now the consolidated main-target candidate, including the previous PR #276 ancestry).
+
+- Owner explicitly authorized repairs and branch consolidation on 2026-12-21.
+- Fixed the first-run setup lifecycle: choosing Download or launching the import picker no longer sets the persistent handled flag; successful activation or explicit owner dismissal/provider choice does.
+- Pending/failed model candidates are marked and excluded from model inventory, configured-path resolution and automatic discovery.
+- The starter download retains the previous model backup until runtime smoke inference passes. Failure, activation cancellation and owner-access loss close the engine before rollback; previous accepted model is restored when present. With no prior model, the candidate remains excluded.
+- Startup recovery restores the previous model when a pending/rejected marker and backup are present.
+- Added regression tests for failed-candidate exclusion, retry acceptance, immediate rollback and process-recovery rollback.
+- Preserved Qwen3 URL/size/SHA pin, HTTPS/network/metered consent, owner gate, Free Only behavior, credentials, permissions, signing, secrets, Build380 and main.
+
+**Documentation:** `docs/BUILD395_MODEL_ACCEPTANCE_RETRY.md` records scope, tests, verification gates and rollback.
+
+**Validation:** No exact-head CI, artifact, independent review or Galaxy S23 acceptance is claimed yet. Any earlier Build395 CI is invalid for this changed head.
+
+**Next exact action:** Freeze PR #279 after this documentation checkpoint; inspect the exact-head Full/Lite, process-death, docs hygiene and continuity runs; fix failures; request independent review on the final SHA. Once PR #279 is green/reviewed, merge it into `integration/build394-validation`, rerun PR #276 validation on its new exact head, then consolidate the stack toward main without merging duplicate historical PRs independently. Preserve Build380; never install over it.
+
+---
+
+## 2026-12-21 — FreeAI external-assistance policy (supersedes prior delegation brief)
+
+- FreeAI may be used only for advisory review of a small, manually supplied, sanitized source excerpt or written question.
+- Do not connect GitHub, provide repository credentials, clone NOUS, authorize a write-enabled agent, create branches, open PRs, or let an external service execute repository commands.
+- The in-app FreeAI device authorization is a model-provider connection only; it does not grant repository access.
+- The replacement instructions are in `docs/FREEAI_DEVELOPMENT_AGENT.md` and `docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md`. Both are advisory-only and supersede all earlier launch/branch instructions.
+- No external agent is connected or claimed. Preserve Build380 and all security/signing/permission/provider policies.
+## 2026-12-21 — Build395 FreeAI metadata test correction
+
+- Exact-head Android CI at `e29ccf25f047451d80af70b6ebc1ba1a48ce7c6b` failed in `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata`: the legacy catch-all test branch assumed every non-keyless/non-OAuth provider used WEB_SSO_CONSOLE, but FreeAI is correctly DEVICE_CODE.
+- Corrected the test to assert FreeAI's DEVICE_CODE mode, HTTPS approval URL, blank API-key portal, and device-authorization summary.
+- Test-only correction committed as `f39fa941610314697e29c0bec3645ed98447a842` on `integration/build394-validation`; new exact-head CI is required. Do not treat Build395 as build-passing or merge-ready until Full/Lite tests, lint, APK assembly and supply-chain checks pass.
+- Process-death recovery CI and Docs hygiene passed at `e29ccf25f047451d80af70b6ebc1ba1a48ce7c6b`; Android Full/Lite CI failed on the single metadata assertion. Build380 remains untouched; no signing or secret changes.
+
+## FreeAI Build395 validation update — 2026-12-21
+
+- Official FreeAI connect-agent instructions were inspected directly. They confirm the device authorization endpoints already implemented in Build395, the 10-minute approval window, user-code comparison, token secrecy requirements, and the required test completion before reporting success.
+- Exact-head Android CI run `50699583684` failed only when compiling the new FreeAI test source because `assertTrue` and `assertFalse` imports were missing. Production Full/Lite Kotlin compilation had completed; no APKs were produced.
+- Corrected the missing imports in commit `3cfe962679fa04ccebb69e9a497ad4295ecdaf22`.
+- Added the Build395 changelog and expanded the integration validation record. The next exact-head CI run must confirm the fix and produce inspected Full/Lite artifacts.
+- External FreeAI repository access is explicitly prohibited. Use only the advisory-only sanitized packet workflow in the current FreeAI docs; do not connect GitHub or authorize a repository agent.
+- In-app FreeAI device authorization remains separate and only enables the model provider after owner approval and a successful test.
+- Build380, signing configuration, keystores, credentials, and Actions secrets remain untouched.
+
+## New isolated provider/agent pilot — 2026-12-21
+
+**Build:** 395  
+**Version:** 1.10.341  
+**Branch:** `feature/freeai-provider-build395`  
+**Base:** `integration/build394-validation` at `2a63838ed0eec8928a2a447cfa6fa230566e8b5e`  
+**Status:** In progress; not merged; exact-head CI pending.
+
+### FreeAI app-provider implementation
+- Added FreeAI OpenAI-compatible Chat Completions endpoint to `ProviderCatalog`.
+- Added three exact free Auto model IDs and a fail-closed Free Only allowlist.
+- Added the documented device authorization flow: begin device request, display verification URL/user code, poll with pending/slow-down/denial/expiry handling, test a short response, then return the credential to the existing encrypted provider vault.
+- Approval URLs are restricted to HTTPS on FreeAI's exact hostnames; untrusted URLs are rejected. The verified token is persisted immediately, and the existing Pollinations account-tagging controls remain unchanged.
+- Added a Connect FreeAI action in Settings; the API key text field is hidden for this provider. The owner must approve the matching code in their browser.
+- Added unit tests for device authorization state parsing and Free Only model classification.
+- No credentials have been issued or stored in this development session. No live FreeAI account connection or model response is claimed.
+
+### External review boundary
+
+- External FreeAI assistance is advisory-only. Supply a minimal sanitized excerpt manually and request findings/test suggestions only.
+- Do not connect GitHub, provide repository credentials, create a branch/PR, or grant an external agent repository access.
+- Treat any external suggestions as untrusted and independently verify them in the current NOUS branch/CI workflow.
+### Safety boundaries
+- No changes to Build380, signing configuration, keystores, passwords, GitHub Actions secrets, or release credentials.
+- FreeAI is optional and does not replace Gemini, OpenRouter, Pollinations, or local providers.
+- FreeAI function/tool calling is not enabled in NOUS yet. It must be separately tested before NOUS exposes tool execution through this route.
+- Full/Lite tests, lint, R8, APK assembly, supply-chain checks and exact-head artifact inspection are still required.
+
+---
+
+## Latest exact-head validation and independent review — 2026-12-20
+
+**PR #245:** https://github.com/rjmjr69/Nous/pull/245  
+**Branch:** `fix/build391-model-download-safety`  
+**Exact head:** `44c2adfc12e6483dceb665c9ee8c9a65878d472a`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**State:** Draft / unmerged. Build380 remains protected.
+
+### Exact-head CI on `44c2adfc12e6483dceb665c9ee8c9a65878d472a`
+- Android Full/Lite build, unit tests, lint, R8, APK assembly/size, SBOM and OSV: [run 50667761173](https://github.com/rjmjr69/Nous/actions/runs/50667761173) — SUCCESS.
+- Process-death/no-replay: [run 50667761300](https://github.com/rjmjr69/Nous/actions/runs/50667761300) — SUCCESS.
+- Docs hygiene: [run 50667761159](https://github.com/rjmjr69/Nous/actions/runs/50667761159) — SUCCESS.
+- Agent continuity: [run 50667761206](https://github.com/rjmjr69/Nous/actions/runs/50667761206) — SUCCESS.
+- Artifacts: APK archive [17382933368](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382933368), diagnostics [17383193168](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17383193168), source [17382609174](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382609174), supply-chain [17382569229](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382569229). Artifact listing shows all available and not expired.
+- Android job log reports BUILD SUCCESSFUL, Full/Lite debug APKs assembled, CycloneDX SBOM created and OSV scan executed. Current run artifacts have not yet had their APK hashes/signing metadata independently inspected; do not reuse prior artifact hashes as if they belonged to this run.
+
+### CodeRabbit full review on exact head `44c2adfc12e6483dceb665c9ee8c9a65878d472a`
+- CodeRabbit completed a fresh review; overall merge risk **Moderate (3/5)** and security architecture risk **High**, with partial architecture coverage.
+- Four major findings to resolve before merge:
+  1. MainActivity's `free_only`, `speed` and `reasoning` routing modes set `automaticFallback=true`, potentially overriding the owner's saved fallback-off choice and sending chat/context to an eligible cloud successor after Nano fails. Free Only is a cost policy, not data-egress consent.
+  2. Penpot's fixed `com.aetherai.app://oauth/callback` does not match the `.test` debug and `.lite` package callback filters. Align client metadata, request URI, validator and manifest, or disable the affected OAuth flow.
+  3. Gemini Nano's request policy drops leading MODEL-role context; MainActivity prepends document/web/device/skill/resume context as non-user messages. Preserve bounded context in the actual request while retaining a valid leading USER turn and tool-transcript exclusions.
+  4. Deleting the active local model can clear its path but leave local fallback enabled, allowing an unaccepted retained starter artifact to be treated as ready. Clear fallback when no accepted model remains and track artifact acceptance separately.
+- Additional correctness/reliability findings: blocking downloader cancellation may wait for the 45-second timeout; model-file recovery races missing-path cleanup; New Chat can interrupt then fail to switch; tool execution traces can be lost on cancellation/early exits; transcript-size fallback retains empty provenance keys; a cancellation test does not prove persistence completed; unload status can be stale; OpenRouter OAuth callback delivery may not reach the initiating side-by-side package; verified starter bytes enter the ordinary model vault before runtime acceptance; Copy Chat may claim context was sent when Nano dropped it.
+- Conditional CI security finding: if a persistent development signing key is configured, the ordinary PR build workflow must not expose that key to PR-controlled Gradle execution. Current artifacts use ephemeral debug signing; no persistent key exposure is claimed for this run.
+- These are advisory review findings. Verify each fix against exact source, add regression tests, and rerun exact-head CI. Do not merge based only on green tests.
+
+### Outstanding acceptance
+- Issue #263 remains open for hands-free AICore-unavailable recovery and existing-model upgrade recovery.
+- Galaxy S23 acceptance of the exact candidate remains required for first-run download, local smoke inference, ordinary Q&A, multi-turn response, and AICore failure recovery.
+- Do not install over Build380, uninstall Build380, merge PR #245, or claim release readiness.
+
+---
+
+## Live verified checkpoint — 2026-12-20 (Build391 / PR #245)
+
+**Branch:** `fix/build391-model-download-safety`  
+**Source head validated:** `302e27e1f31669f29a208098f4f8ed4fa05a8757`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**Status:** Draft, unmerged. Build380 remains protected.
+
+### Exact-head validation
+- Android Full/Lite CI [50664890572](https://github.com/rjmjr69/Nous/actions/runs/50664890572): SUCCESS. Full: 953 tests; Lite: 953 tests; zero failures, errors or skips in either flavor. Android lint, R8 release minification, APK assembly, APK-size gates and CycloneDX SBOM generation passed.
+- Process-death/no-replay [50664890533](https://github.com/rjmjr69/Nous/actions/runs/50664890533): SUCCESS.
+- Docs hygiene [50664890615](https://github.com/rjmjr69/Nous/actions/runs/50664890615): SUCCESS.
+- Agent continuity [50664890543](https://github.com/rjmjr69/Nous/actions/runs/50664890543): SUCCESS.
+- SBOM: 316 components. OSV scan: `results: []`.
+
+### Artifact inspection
+- APK archive [artifact 17381982979](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17381982979); diagnostics [artifact 17382241909](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17382241909); supply-chain evidence [artifact 17382840087](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17382840087).
+- Full debug APK: 31,586,346 bytes; SHA-256 `e768bcdfa5b0756ac4ac7cf7c59257d9bfa670ff8ca72f4ce6a69f47bfa873cc`.
+- Lite debug APK: 11,004,546 bytes; SHA-256 `1beb273b7f582d14551f7a9f679a2854fb13ba4dff89215bf5115b0674852faf`.
+- Both artifacts are `DEBUG_TEST_ONLY`, not release-signed. Actual signer certificate SHA-256: `85b4fa8ae1a72ae4cece039415d9bd70ffe88e8b982a9e6d30a4272dc372d239`. This differs from the protected Build380 signer recorded as `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`.
+- Gradle debug configuration applies the `.test` suffix and Lite additionally applies `.lite`; this is intended to isolate test installations. The APK manifest package IDs have not been independently decoded in this artifact inspection. The ephemeral debug signer is not guaranteed repeatable across CI runners.
+- Do not install over Build380, uninstall Build380, or treat this artifact as a release.
+
+### Verified Build391 behavior in source
+- The first-run Full setup prompt exposes a direct **Download Starter Model · 347 MB** action, with the existing explicit Wi-Fi/mobile-data confirmation.
+- Qwen3 0.6B INT4 is the pinned in-app starter. After exact byte-count/SHA verification, Full initializes LiteRT-LM and runs a local-only smoke inference. Only a non-empty result enables the existing local fallback; failed initialization leaves the file inactive.
+- Other model choices are browser-download/import paths, not NOUS-managed verified downloads. The current Hugging Face Qwen2.5 1.5B Q8 file page confirms a 1.6 GB LiteRT-LM artifact and SHA-256 `c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e` (Apache-2.0). The Gemma 3 1B INT4 `.litertlm` page lists approximately 700 MB and requires Gemma license acceptance. These are not claimed as Galaxy S23 runtime-tested.
+- Existing `QuotaAwareRouter` and `ProviderRouteOptimizer` are reused. No new provider/router framework or development-time agent has been added to the Android app.
+
+### Remaining gates
+- Owner Galaxy S23 acceptance of this new exact-head candidate: first-run flow, Qwen3 download/cancel, local smoke inference, ordinary Q&A, multi-turn response and recovery when AICore is unavailable. The previously tested Build391 candidate produced the reported AICore initialization error; this newer candidate has not yet been accepted on-device.
+- Independent review remains pending. CodeRabbit's current PR comment says Draft PRs are skipped by default; this branch's config now enables draft auto-review, but no new CodeRabbit review result is claimed until it appears.
+- GitHub Copilot was not successfully assigned to issue #263; no Copilot execution or returned work is claimed.
+- Keep PR #245 Draft/unmerged until independent review and owner device acceptance are complete. Preserve Build380.
+
+### Next executable action
+Poll the new exact-head CI triggered by this documentation synchronization, confirm the CodeRabbit review result if one arrives, then prepare the isolated Galaxy S23 acceptance evidence. Do not merge or release.
+
+---
+
+## Live repair checkpoint — 2026-12-20
+
+**Owner-reported Build391 regression:** Galaxy S23 downloaded the pinned Qwen3 starter successfully but normal Q&A returned `Android AICore could not be initialized on this device.` Other model entries appeared selectable despite having no implemented verified download.
+
+**Repair candidate:** PR #245 branch `fix/build391-model-download-safety`. Latest implementation checkpoint: `bbc0505588b9d3c164409f34159d8e261dd0a3ac`; test correction: `2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29`. PR #245 remains Draft/unmerged; Build380 remains protected.
+
+### Confirmed source diagnosis and implementation
+- Existing `QuotaAwareRouter` already advances after eligible `ProviderException.isFallbackEligible` failures and refuses streaming replay after any chunk. Do not replace it.
+- Build391's separate `.test` package does not inherit Build380 credentials/settings. If AICore fails and no cloud route is configured, the only possible immediate answer route is a successfully initialized local model.
+- Before this repair, Qwen download success refreshed the file list but deliberately left the file unselected and local fallback disabled. It told the owner to visit Settings and tap **Use**.
+- The repair now initializes the existing Full LiteRT-LM engine after the verified download and runs one short local-only smoke prompt. Only a non-empty inference response persists the model path and enables the existing local fallback route. If initialization or inference fails, it leaves the model inactive, reports the actual failure and unloads the Engine in non-cancellable cleanup.
+- Exact-head Android run `50655814528` caught two compiler defects in the first patch; they were corrected at `fb74b5c`.
+- The next Full/Lite run compiled successfully but Full unit tests found two stale assertions expecting the removed `gemma-4-e2b-it` preset to be free/selectable. Both tests now require `auto-local` and reject that removed ID. The visible model guide also removes all non-downloadable model rows. Fresh validation is pending; do not reuse either failed build.
+- The selectable local model picker no longer lists unimplemented Gemma/Qwen IDs. The model guide now states that Qwen3 0.6B INT4 is the sole verified direct download; all other guide entries are import-only reference information. The Qwen row's name, exact filename and size now match the pinned 347 MB artifact.
+- Added a regression test for the local model picker.
+
+### Gates and next action
+- **Not yet validated on the corrected implementation head:** exact-head Full/Lite tests, lint/R8, APK size, SBOM/OSV, process-death/no-replay, docs hygiene and continuity.
+- No APK is available or claimed from this repair yet. Do not install it until exact-head artifacts are produced and inspected.
+- After CI passes, verify the candidate APK package/version/hash/signature, then perform a simple ordinary Q&A test on the Galaxy S23 without opening Settings or manually activating a model.
+- If runtime initialization fails on-device, preserve the file and report the actual backend failure; do not mark the model ready or silently use paid routes.
+- Preserve Free Only, saved provider preferences, owner authorization and streaming no-replay. Keep Build380 installed. Do not merge without owner approval and all gates.
+
+---
+
+## Live checkpoint — 2026-12-20 07:34 UTC
+
+**PR #245 / Build391:** branch `fix/build391-model-download-safety`; exact code head `d3eb90eba5a390bd3f32c8c3710dd16e635d3872`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (131 ahead, 0 behind). Draft, unmerged, and still blocked on independent review and owner acceptance.
+
+### Exact-head gates — all passed
+- Android CI [50591666953](https://github.com/rjmjr69/Nous/actions/runs/50591666953): SUCCESS. Full and Lite each ran 951 unit tests with zero failures, errors or skips; lint, R8 release minification, APK assembly, APK-size gates and SBOM/OSV validation passed.
+- Process-death/no-replay [50591666940](https://github.com/rjmjr69/Nous/actions/runs/50591666940): SUCCESS.
+- Docs hygiene [50591666888](https://github.com/rjmjr69/Nous/actions/runs/50591666888): SUCCESS.
+- Agent continuity [50591666933](https://github.com/rjmjr69/Nous/actions/runs/50591666933): SUCCESS.
+
+### Verified APK pair and signing
+- Build/version: versionCode 391, versionName 1.10.337.
+- Full: 31,586,346 bytes; SHA-256 `23c67889a99684b993f76d080e5d2212c5cb626ac4b4feb183e934a65549c48f`; debug package ID `com.aetherai.app.test`.
+- Lite: 10,988,162 bytes; SHA-256 `bd4c49ca8c2ea71c5d21f0c35d9804c3d31ab11f7457249b35328fac8eef272a`; debug package ID `com.aetherai.app.lite.test`.
+- Exact-head artifact: [run 50591666953 APK archive](https://github.com/rjmjr69/Nous/actions/runs/50591666953).
+- Both APKs are V2-signed with the default Android Debug certificate SHA-256 `553bd994d1065dea2c82ce3beb3bfe2e75bdab13ed4166a6ed0962171200e25e`. The optional owner-controlled development key was not configured for this run. They are separate test package IDs and can coexist with Build380, but repeatable in-place updates across future CI runners are not guaranteed.
+
+### Source and safety state
+- First-run Download Starter Model action and persistent progress/cancel behavior are committed; explicit owner confirmation, metered-data consent, pinned size/hash and explicit activation remain.
+- Model lifecycle is serialized; shared model-use/mutation lease, staged promotion/recovery, exact HTTPS redirect allowlist and byte/hash checks remain in the candidate.
+- Build380 is protected. No merge, release, or install-over-baseline action has been taken.
+- Remaining acceptance: independent completed security review; Galaxy S23 first-run download/cancel/activation/runtime test; stable test signing if repeatable update installs are required; selective GUI PR #230 review/integration.
+
+### Parallel framework and external-agent work
+- PR #247 ADK 2.2.0 test-only spike exact head `de4155a5fc19ab61da9eb28298200eeca1ca0ba6`: Android CI [50592752323](https://github.com/rjmjr69/Nous/actions/runs/50592752323) SUCCESS. Draft and not merged.
+- PR #248 Koog 1.4.0 remains Draft. A real tool-call test exposed missing Kotlin serialization compiler-plugin setup; commit `3b92196` applies the plugin. Android CI [50596728930](https://github.com/rjmjr69/Nous/actions/runs/50596728930) is in progress. Official Maven metadata confirms an Android JVM variant for stable core; MCP/A2A are beta modules despite Android variants. Research notes and source links are in `docs/AGENT_FRAMEWORK_SPIKE_RESULTS.md` on the Koog branch.
+- PR #246 external-agent session continuity CI is being retried after an earlier transient CycloneDX plugin-resolution failure; process-death, docs and continuity had already passed on its current head.
+- Firecrawl currently reports 41 credits remaining. A Spark-2 broad review hit its configured cap and is incomplete; targeted official-source scraping is the workaround currently being used. No incomplete agent result is represented as a completed audit.
+
+### Next action
+Continue exact-head checks on the parallel branches, finish the independent review, and prepare the owner-device acceptance step. Do not merge or release Build391 until those gates are satisfied.
+
+---
+
+## Live checkpoint — 2026-12-20 04:52 UTC
+
+**PR #245:** branch `fix/build391-model-download-safety`; source head before this documentation commit `2c04b2223437bbe372884f4e05a79118bf61d1ca`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (126 ahead, 0 behind). Draft; not merged.
+
+### Material code milestones
+- `4211efb`: fixed Kotlin `val` reassignment in `LocalDeviceProvider.kt`.
+- `839dd0c`: made reply-finally-before-save tests deterministic with `CoroutineStart.UNDISPATCHED`; production coordinator unchanged.
+- `08c8692`: hoisted starter download job/progress/status/cancel state to Activity scope. Closing the guide during a download now leaves a persistent progress/cancel dialog; reopening restores the state.
+- `2c04b22`: added direct first-run **Download Starter Model · 347 MB**, opening the existing explicit confirmation. First-run now prioritizes download and import with the device guide secondary. Activation still requires the explicit **Use** action.
+
+### Latest exact-head validation for `2c04b22`
+- Android CI [50582748277](https://github.com/rjmjr69/Nous/actions/runs/50582748277): IN PROGRESS at last check, Full/Lite tests, lint and APK assembly.
+- Process-death [50582748292](https://github.com/rjmjr69/Nous/actions/runs/50582748292): IN PROGRESS at last check, emulator test stage.
+- Docs hygiene [50582748275](https://github.com/rjmjr69/Nous/actions/runs/50582748275): SUCCESS.
+- Agent continuity [50582748276](https://github.com/rjmjr69/Nous/actions/runs/50582748276): SUCCESS.
+- Earlier 08c8692 Android/process-death runs were cancelled when the branch advanced. No current-head APK is verified. The documentation checkpoint will trigger fresh exact-head gates.
+
+### Independent and parallel work
+- Firecrawl Spark-2 forensic review stopped at its credit limit and remains incomplete. Its stale-head/test-path observations are not accepted as a completed audit. Manual review confirmed `LocalModelPathCoordinatorTest.kt` exists at `AetherAI/app/src/test/java/com/aetherai/app/LocalModelPathCoordinatorTest.kt`.
+- PR #230 GUI branch head `d6f4447277fe909b122c049ecd0437afb94d9c1e` has exact-head Android CI, process-death, docs and continuity SUCCESS. It remains Draft and separate; its 63-file diff overlaps #245 and requires selective integration.
+- PR #245 has no submitted reviews. Stable development signing remains unresolved in issue #256. The `.test` package IDs avoid package collision with Build380, but repeatable in-place test APK updates are not established.
+
+### Source-review notes
+- Full engine operations are serialized on its owner dispatcher; failed native cancellation/close poisons the session and makes unload fail closed.
+- A process-wide model-use/mutation lease protects inference against model promotion/deletion. Download bytes are staged outside that lease, then promoted only after byte-count, pinned SHA-256, network identity and metering checks.
+- Redirects are manual, maximum five hops, HTTPS-only and exact-host/443 allowlisted. Every hop uses the Android Network approved before transfer.
+- Remaining acceptance: current exact-head tests and artifact verification, a completed independent review, stable test signing, and Galaxy S23 download/cancel/explicit-activation/runtime checks.
+
+### Protected baseline and next actions
+Build380 remains untouched. Do not uninstall, overwrite, release or merge. After this documentation commit, rerun all four exact-head workflows, inspect Full/Lite totals and process-death report, then verify APK package IDs, hashes and signing metadata before any owner-device testing.
+
+---
+
+## Live checkpoint — 2026-12-20 04:47:39 UTC
+
+**PR #245:** branch `fix/build391-model-download-safety`; code candidate SHA before this ledger commit `f17a8092b8aa40fdcf304dd079b1792ba69f4d67`; base `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` (123 ahead, 0 behind). Draft; not merged.
+
+### Exact-head workflow observations for f17a809
+- Android CI [50582544546](https://github.com/rjmjr69/Nous/actions/runs/50582544546): IN PROGRESS.
+- Process-death/no-replay [50582544574](https://github.com/rjmjr69/Nous/actions/runs/50582544574): IN PROGRESS.
+- Docs hygiene [50582544558](https://github.com/rjmjr69/Nous/actions/runs/50582544558): SUCCESS.
+- Continuity [50582544588](https://github.com/rjmjr69/Nous/actions/runs/50582544588): FAILED because the prior state checkpoint had a candidate/check SHA alignment error and used `passed` instead of the validator's allowed `success` status. This is a ledger schema error. This checkpoint aligns candidate/check SHA to `f17a809` and uses allowed status tokens; a fresh continuity run must validate it.
+
+### Code evidence
+- `4211efb` fixed the compiler error in `LocalDeviceProvider.kt`.
+- `839dd0c` changed only the two conversation-switch test launch modes to `CoroutineStart.UNDISPATCHED`; production `ConversationSwitchCoordinator` is unchanged.
+- Process-death passed on `4211efb`; latest process-death on `f17a809` is still running.
+- No current-head APK is verified.
+
+### Manual source-review findings
+- Full engine serializes native operations on its owner dispatcher; failed cancellation/close leaves the session poisoned and causes `unloadAndWait` to fail closed rather than deleting a model still in use.
+- A process-wide model-use/mutation mutex spans inference and model-file promotion/deletion. Downloads are staged separately; only the verified promotion phase takes the model mutation lease, so an existing model can continue serving while bytes download.
+- Starter download disables automatic redirects, manually caps redirects at five, enforces HTTPS and an exact host/port allowlist, pins expected byte count and SHA-256, captures the Android Network used for the transfer, and rechecks network identity/metering before promotion.
+- Remaining manual checks: import/delete/recovery call-site coverage, first-run direct-download UX and persistent cancel/progress behavior, signing/package compatibility, and Galaxy S23 runtime acceptance.
+
+### GUI branch #230
+Current head `d6f4447277fe909b122c049ecd0437afb94d9c1e` is Draft and has exact-head green Android CI [50418837431], process-death [50418837555], docs [50418837427], and continuity [50418837489]. This is branch-level evidence only; its 63-file change set overlaps PR #245 and requires selective integration. Its phone capability registry labels SMS inbox access as high sensitivity and requires Android default Assistant role plus READ_SMS; SMS sending uses system composer/notification reply rather than direct SEND_SMS. Review of the manifest and phone action guard remains required before integration.
+
+### External forensic review
+Firecrawl Spark-2 returned an incomplete review and stopped at its credit limit. It did not complete exact-head reconciliation. One reported missing test was a path-resolution mistake: `LocalModelPathCoordinatorTest.kt` exists at `AetherAI/app/src/test/java/com/aetherai/app/LocalModelPathCoordinatorTest.kt`. Treat that agent output as incomplete and continue manual review.
+
+### Next actions
+1. Verify continuity on this corrected ledger head and inspect the still-running Android/process-death jobs.
+2. If tests pass, verify APK metadata, hashes, signing and supply-chain artifacts from the exact current source SHA.
+3. Continue manual source review and selective #230 GUI integration; preserve Build380 and do not merge while any gate or owner acceptance is outstanding.
+
+---
+
+## Live checkpoint — 2026-12-20 04:46:56 UTC
+
+**Active candidate:** PR #245, branch `fix/build391-model-download-safety`, current code/docs head `da65639d13be72228c2596f8f5927d10bd0fb47d`, base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (122 ahead, 0 behind). Draft, not merged.
+
+### New exact-head CI update
+- Docs hygiene [50582483962](https://github.com/rjmjr69/Nous/actions/runs/50582483962): PASS.
+- Process-death [50582484071](https://github.com/rjmjr69/Nous/actions/runs/50582484071): IN PROGRESS at last check.
+- Android CI [50582484017](https://github.com/rjmjr69/Nous/actions/runs/50582484017): QUEUED at last check.
+- Continuity [50582483984](https://github.com/rjmjr69/Nous/actions/runs/50582483984): FAILED before code tests due to ledger schema validation: missing `active_integration_candidate.code_head_before_ledger_commit`, unsupported status value, and missing ahead/behind counts. This is a documentation/state-ledger failure, not an app-code failure. The ledger is being corrected below and must be revalidated on the resulting head.
+
+### Code/test status
+- Commit `839dd0c292f5380ffdc69206d9ea0a02e51896ee` adds deterministic coroutine startup to the two conversation-switch ordering tests. The previous head `4211efb` had 2 failures out of 943 Full unit tests; production coordinator was not changed.
+- Process-death passed on `4211efb`; the newer `da65639` process-death run is still in progress. No current candidate APK is verified.
+- Firecrawl's Spark-2 forensic review remains incomplete due credit limit; manual source review continues.
+
+### Next action
+1. Correct the continuity ledger schema and rerun the four gates on the final docs head.
+2. Inspect current-head Android and process-death outcomes; if tests pass, verify artifact package IDs, hashes and signing metadata.
+3. Continue source review and selective GUI reconciliation. Preserve Build380 and do not merge while any required gate or owner acceptance is outstanding.
+
+---
+
+## Live checkpoint — 2026-12-20 04:15:46 UTC
+
+**Active candidate:** PR [#245](https://github.com/rjmjr69/Nous/pull/245), branch `fix/build391-model-download-safety`. Current code/test head before this documentation checkpoint: `839dd0c292f5380ffdc69206d9ea0a02e51896ee`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Draft; not merged.
+
+### Latest exact-head findings
+- Candidate head `4211efbef4b85b3e330995e3a82b6b21dff7987a`: compiler fix changed the local import result from `val` to `var`; Full/Lite compilation advanced into tests.
+- Android CI run [50579446833](https://github.com/rjmjr69/Nous/actions/runs/50579446833) failed: Full unit tests completed 943 tests with 2 failures in `ConversationSwitchCoordinatorTest`: `replyFinallyCompletesBeforeConversationSaveStarts` and `failedSaveIsReturnedAfterReplyHasBeenJoined`. These tests launched a cancellation-only child with default scheduled start, then assumed its `finally` block had begun. This is a test setup race, not evidence that the production coordinator is wrong.
+- Process-death/no-replay run [50579446808](https://github.com/rjmjr69/Nous/actions/runs/50579446808): PASS on `4211efb`. Docs hygiene [50579446774](https://github.com/rjmjr69/Nous/actions/runs/50579446774): PASS. Continuity [50579446771](https://github.com/rjmjr69/Nous/actions/runs/50579446771): PASS.
+- Corrective test-only commit `839dd0c292f5380ffdc69206d9ea0a02e51896ee`: the two affected tests now use `CoroutineStart.UNDISPATCHED`, ensuring the reply coroutine reaches `awaitCancellation()` before cancellation. Production coordinator and behavior are unchanged.
+- Fresh exact-head workflows for `839dd0c`: Android CI [50582433014], continuity [50582433009], docs hygiene [50582433006], and process-death [50582433082] were queued at last observation. No current-head pass or APK is established yet.
+- No APK artifact from the current candidate is verified. Older Build391 artifacts/hashes belong to different SHAs and must not be reused.
+
+### Forensic review status
+The independent Firecrawl Spark-2 review stopped at its credit limit and returned an incomplete partial result. It did not complete live-head reconciliation or a line-level review. Its note that `LocalModelPathCoordinatorTest.kt` was missing was a path-resolution error: the actual test exists at `AetherAI/app/src/test/java/com/aetherai/app/LocalModelPathCoordinatorTest.kt` on `839dd0c`. Do not treat the external partial as a completed audit or as an authoritative failure report. Continue manual exact-source review and obtain a completed independent review if a usable free allocation is available.
+
+### Protected baseline and blockers
+- Build380 remains the owner's protected working installation. No uninstall, overwrite, release or production migration.
+- PR #245 remains Draft and must not merge until exact-current-head Full/Lite tests, lint, APK assembly/size/SBOM, process-death and docs/continuity gates pass; review and owner/device acceptance remain separate.
+- Existing risks under review: LiteRT-LM engine/session teardown serialization, shared model-use/file-mutation lease, bounded HTTPS redirect allowlist, interrupted promotion recovery, stale engine cache invalidation, first-run starter download affordance, explicit owner activation, and signing compatibility with Build380.
+- PR #230 GUI work remains a separate integration lane. Its 37-path overlap with #245 requires selective reconciliation, not wholesale merge. No current-head GUI acceptance is claimed.
+- ADK/Koog remain isolated experiments; no framework migration.
+
+### Next executable actions
+1. Inspect exact-current-head workflows for `839dd0c`; read failure logs if any.
+2. If the two deterministic tests pass, inspect Full/Lite totals, lint, assembly, SBOM/OSV, artifacts, package IDs and signing metadata.
+3. Continue manual line-level audit of #245 and selective #230 integration; the verified Qwen3 starter now activates its local fallback only after a successful local smoke inference, with no manual Settings → Use step.
+4. Update this handoff and `docs/agent-state.json` on every material milestone; no merge until all gates and owner acceptance are satisfied.
+
+---
+
+# Build381 recovery checkpoint — 2026-12-18
+
+## Current live checkpoint — 2026-12-20 03:48 UTC
+
+**Active candidate:** PR #245, branch `fix/build391-model-download-safety`, code head `f376e4396afd1cbd7c12a0b88b87f2a352b431a1`, base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (105 commits ahead, 0 behind). Draft; GitHub reports mergeable, but no approval or merge authorization. Mainline remains Build378 / 1.10.324 / versionCode 378.
+
+### Build391 exact-head validation — PASS
+- Android run `50576057132`: Full 927 tests, Lite 927 tests; zero failures/errors/skips. Full/Lite lint, R8, APK assembly, size gates and SBOM generation passed.
+- Process-death run `50576057108`: passed. Report artifact `17345503017`; the Lite debug package was derived from AGP metadata as `com.aetherai.app.lite.test`. After force-stop/restart, the duplicate attempt was marked replay/unavailable and handler_count remained 1.
+- Docs hygiene `50576057163`: passed. Agent Continuity `50576057180`: passed.
+- Full APK: 31,553,578 bytes, SHA-256 `c7338e37232fc9c7f23770003d4ae2810408254caaad409f7e618c6083f0369e`, package `com.aetherai.app.test`.
+- Lite APK: 10,955,394 bytes, SHA-256 `c9b3521dc4c37c1be763d029109009e39136d556d481189187f771000eabf9de`, package `com.aetherai.app.lite.test`.
+- Both APKs are DEBUG_TEST_ONLY, signed by the CI-generated Android Debug certificate SHA-256 `E8:AC:3E:5F:B4:56:B8:DC:63:07:DF:1F:7E:7D:9A:17:89:DE:F2:08:AA:95:3D:99:C9:03:0F:09:0F:67:DA:EF`; not release signed or production attested. The `.test` package IDs permit side-by-side installation, not in-place update.
+- CycloneDX 1.6 SBOM: 316 components; OSV findings: 0. Source archive SHA-256 `043cc6d0b486da3dd0dd75750f6e4429a4e949fb322a6c5af63841c1f29fa2b0`. Artifacts: APK `17346062359`, diagnostics `17346376645`, supply chain `17346042752`, source `17346595365`. Merge-source commit `287b163961ed23d39b780862e7b9ae66714c89b2`.
+
+### Parallel workstream
+PR #246 exact head `da36d20ab62211c2590f675a839aff577137f881`: Full 886 tests and Lite 886 tests, zero failures/errors/skips; process-death/no-replay passed; SBOM 296 components; OSV findings empty. Its session registry is still Draft because it must be reconciled with NOUS's existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and AgentTaskCheckpointStore.
+
+### Hard blockers — do not merge
+1. **Conversation attempt race (#253):** current PR245 patch prevents late writes after switching conversations, but a cancelled old request in the same conversation can still race the new request's `finally`/error path. Add a unique request-attempt ID and guard stream, progress, tool trace, result, cancellation, exception and cleanup callbacks. Add regression tests and rerun exact-head CI.
+2. **Model path/session lifecycle (#250):** preserve PR #238's dedicated dispatcher, active Conversation close tracking and `unloadAndWait()`; add one shared `LocalModelPathCoordinator` lease across initialization, the entire stream, import, download promotion/rollback, deletion and unload. Upstream LiteRT-LM `Engine.close()` throws while sessions remain open; swallowing that exception after clearing cache is unsafe.
+3. Restore bounded manual HTTPS redirects (max five) with exact Hugging Face host/port allowlist. Stage imports, recover orphaned `.previous` backups after process death, and invalidate cached engines before same-path replacement.
+4. **First-run setup:** add a direct “Download starter · 347 MB” action to the first-run prompt, opening the existing explicit Wi-Fi/mobile confirmation. Hoist progress/job/cancel state so closing and reopening the guide does not lose cancellation access. Download must remain non-activating until the owner explicitly selects Use.
+5. Independent review and Galaxy S23 owner acceptance remain pending. Firecrawl's source audit was partial due credit limit; CodeRabbit current-head review is requested but has not returned.
+
+### Protected baseline and framework research
+- Build380 Full (versionCode 380) is the owner's working installation. Never instruct uninstall or overwrite. Build391 `.test` debug packages are side-by-side test artifacts only; do not treat them as a safe local-model candidate until blockers above are fixed.
+- ADK PR #247 remains isolated after duplicate `META-INF/INDEX.LIST` packaging failure. Koog PR #248 remains isolated after Lite exceeded its size budget by 3,665,310 bytes. No production framework migration is authorized.
+- No merge or release has occurred. Preserve all existing work and port the proven PR #238 lifecycle into the Build391 candidate rather than discarding it.
+
+### Next actions
+1. Implement per-attempt conversation guards and tests.
+2. Port the PR #238 Full engine lifecycle and shared model-path lease; restore redirect policy and crash recovery; add production-path tests.
+3. Add direct first-run download entry and persistent progress/cancel state.
+4. Rerun Full/Lite, process-death, docs and continuity on the new exact head; obtain independent review.
+5. Verify fresh artifacts and offer side-by-side handset testing only after the local-model safety gates pass.
+
+
+
+**Governing mission:** [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) is now synced to this recovery branch and supersedes the earlier broad JARVIS scope. Android-first, free-first, local/resource-aware and owner-controlled. Development-time free model assistance follows [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md); use sanitized packets only, no secrets, no external model write/merge authority, and no paid fallback.
+
+**PR:** [#238](https://github.com/rjmjr69/Nous/pull/238), Draft, branch `build381/recovery-candidate-20261218`. Code/docs head before this handoff checkpoint: `588d20e6396e089e631c613c41af77436f421037`; base reported by PR: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Compare currently shows the branch ahead of main and not behind; this does not waive validation or owner gates.
+
+**Build381 candidate:** version `1.10.327`, versionCode `381`. Previous exact code head `e6e103d57269208c096a69fbe68724b54523fc70` produced debug-only Full/Lite artifacts in run [50402592669](https://github.com/rjmjr69/Nous/actions/runs/50402592669). Verified artifact IDs: APK archive `17273739654`, diagnostics `17274411891`, supply-chain `17273719845`, source archive `17274856110`. Full: 31,520,794 bytes, SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`. Lite: 10,938,998 bytes, SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`. SBOM: 316 components; OSV: zero findings.
+
+**BLOCKED — signing mismatch:** Do not install Build381 over Build380. Build381 debug APKs use the default Android Debug certificate, while the owner-tested Build380 APK uses the NOUS CI Validation certificate. SHA-256 certificate fingerprints differ: Build380 `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`; Build381 `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d`. Android will reject an in-place update. The original Build380 ephemeral CI private key has not been found in the repository or Dropbox search. Preserve Build380; recover the owner-controlled signing key if possible, otherwise obtain explicit owner approval for a verified backup/reinstall/data migration.
+
+**Last validation on the pre-documentation head:** Android CI run [50407912828](https://github.com/rjmjr69/Nous/actions/runs/50407912828) and continuity [50407912798](https://github.com/rjmjr69/Nous/actions/runs/50407912798) failed at agent-state validation, not yet evidence of Gradle/test failure. Process-death run [50407912839](https://github.com/rjmjr69/Nous/actions/runs/50407912839) passed; docs hygiene [50407912760](https://github.com/rjmjr69/Nous/actions/runs/50407912760) passed. The ledger schema and mandatory pointers were repaired; fresh exact-head checks are required. No new APK is claimed for the documentation-updated head.
+
+**Next actions:** (1) verify latest exact-head continuity/docs/Android CI; (2) search owner-controlled GitHub secrets/backups for the original Build380 signing key without exposing secret values; (3) do not replace Build380 unless signing compatibility is restored or the owner explicitly approves a safe migration; (4) continue other Android-first workstreams in parallel.
+
+---
+
+# Live checkpoint — Build381 CI passed; signing compatibility BLOCKED (2026-12-18)
+
+## State-ledger synchronization — 2026-12-18 23:10 UTC
+
+The signing incompatibility is now recorded in the Build381 changelog, recovery record, PR #238 description and machine-readable state ledger. Latest state-ledger commit: `f060e6cc47f13fe03e5d1a3ec2ae5241dfd99ca4`. The latest branch head before this handoff refresh is that commit. Fresh docs hygiene and continuity checks are required for the new documentation tip; the Build381 application code was not changed after its successful Android run.
+
+The exact Build381 APK metadata and signing comparison are in the sections above. **Do not install Build381 over Build380.** No owner device action is authorized or requested at this stage.
+
+---
+
+
+**PR:** [#238](https://github.com/rjmjr69/Nous/pull/238) — Draft, not merged.  
+**Branch head before this checkpoint refresh:** `9d59889b5ea20aec84251c7766b9d963de30063d`.  
+**Application code head:** `e6e103d57269208c096a69fbe68724b54523fc70`; PR head at the last validation checkpoint: `7f7777daac9d3a2ec97877dfda1f9cfcfba7559b`.  
+**Merge-ref source commit:** `511c0ee458ac320b5cca0e6724e8be53a8fb6de6`.  
+**Build identity:** 1.10.327 / versionCode 381.
+
+## Verified Build381 results
+
+- Android Full/Lite CI #4556 / run `50402592669`, job `155508641308`: passed unit tests, lint, R8, Full/Lite debug APK assembly, size checks and SBOM/OSV.
+- Process-death/no-replay #1751 / run `50402592666`, job `155508617427`: passed.
+- Docs hygiene #1788 / run `50402592748`, job `155508590509`: passed on pre-audit docs tip.
+- Continuity #1792 / run `50402592677`, job `155508590093`: passed on pre-audit docs tip.
+- Full APK: 31,520,794 bytes; SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`.
+- Lite APK: 10,938,998 bytes; SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`.
+- APK artifact `17273739654`; diagnostics `17274411891`; supply-chain evidence `17273719845`; source archive `17274856110`. APK ZIP SHA-256: `f26dfef359eac5f42886473863a8117b3fde1c50d09f69563bf57a418e696d8f`.
+- Build evidence marks these as DEBUG_TEST_ONLY, not production-signed. SBOM: 316 components; OSV findings: none.
+
+## Critical signing incompatibility
+
+APK v2 signing certificates were extracted independently from both Build380 and Build381 Full/Lite APKs:
+- Build380 installed baseline: `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33` (NOUS CI Validation).
+- Build381 candidate: `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d` (Android Debug).
+
+**Build381 cannot update the installed Build380 package in place.** The Build380 CI signing keystore was generated ephemerally and its private key was not found in the APK artifacts, repository, or Dropbox filename search. The public certificate embedded in an APK cannot recreate the private key.
+
+**Disposition:** keep Build380 installed and protected. Do not distribute Build381 as a replacement and do not ask the owner to uninstall Build380. A new stable owner-controlled key can sign future releases but will not match the existing Build380 install unless its original private key is recovered. Any uninstall/reinstall and data-migration plan requires explicit owner approval and a verified backup/restore path.
+
+## Next actions
+
+1. Check owner-controlled GitHub secrets/backups for the original Build380 private keystore; do not expose secret values.
+2. If it cannot be recovered, prepare a clear owner decision about retaining Build380 versus a planned reinstall/migration. No device action without approval.
+3. Continue the existing Android-first trusted execution bridge work from PR #221 as an independent stream; do not duplicate it or merge its 27-behind/468-ahead branch wholesale.
+4. After this documentation update, rerun docs hygiene and continuity on the new exact branch head. Android source validation remains valid for code head `e6e103d`, but must not be represented as a check on subsequent documentation commits.
+5. Keep PR #238 Draft; independent review, owner acceptance and signing compatibility are not satisfied.
+
+---
+
+# NOUS — active checkpoint 2026-12-18: Build381 recovery candidate
+
+**Main baseline:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / versionCode 378.
+**Candidate branch:** `build381/recovery-candidate-20261218`.
+**Candidate source SHA:** `16062dd423e967d0f77db86947772937a092d2d7`.
+**Target identity:** Build381 / `1.10.327` / versionCode `381` (designed to upgrade Build380; not yet APK-verified).
+**Scope:** Build381 GUI and provenance, Gemini Nano keyless-first startup, configured-provider selection when no provider preference exists, owner-controlled first-run setup prompt, unsupported-capability fallback for unary and pre-first-chunk streaming, and corrected vertical model-guide actions.
+**Current validation:** Android Full/Lite, lint, R8 and APK assembly/size are pending; process-death/no-replay and continuity are running; docs hygiene is queued. Evidence is tied to code head `16062dd423e967d0f77db86947772937a092d2d7`. Historical branch checks are not evidence for this reconstructed candidate.
+**Next:** open a PR against main, let exact-head workflows complete, inspect failures and diagnostics, correct and rerun; then retrieve and verify both APKs before owner device testing. Do not merge until independent review and all merge gates are satisfied.
+
+See [BUILD381_RECOVERY_CANDIDATE_2026-12-18.md](BUILD381_RECOVERY_CANDIDATE_2026-12-18.md) for the scoped recovery record.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
@@ -828,3 +1569,236 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+## NOUS recovery checkpoint — 2026-12-18 18:40 UTC
+
+- PR #238 Build381 recovery candidate: current source fixes are committed on `build381/recovery-candidate-20261218`. Initial Android CI run `50361638730` failed at `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata` (ComparisonFailure at line 25; 918 tests, 1 failure). Root cause: adding the built-in `gemini_nano` provider without a matching `ProviderAccountLinker.catalog` entry caused `metadataFor` to return the custom-provider fallback. Added explicit KEYLESS_FREE metadata and a regression assertion in commits `7f8e945bdae7e55faa9f3072427c6cdb45c6116c` and `0ba17f546ae49544db9e80f4d2bb228cf739ce96`. The new exact-head Android, process-death, docs and continuity runs must validate the final docs-synchronized head. No Build381 APK exists yet.
+- PR #238 earlier checks: Docs hygiene `50361638800` and continuity `50361638789` passed on prior head `a9c34474b794a13ca6198193e52e67c2a8650235`; process-death `50361639063` remains in progress on that prior head and cannot validate the subsequent source commits.
+- PR #236: current head `61f0d0c732449f34569201a8db21e315bdbc04bf`, based on main, 5 commits ahead / 0 behind, 3 files. Android CI `50343376984` and docs hygiene `50343376962` passed. Full/Lite debug artifact `17249223144` is available (66,934,273 bytes; Build378 / versionCode 378). APK hashes were previously recorded, but signing-certificate compatibility was not verified. Process-death/no-replay, continuity, independent review and owner acceptance remain open; keep Draft.
+- PR #235: current head `3ed61f5254db1be15b8c3769ba8883a9a4b8900e`, based on main, 23 commits ahead / 0 behind, 9 files. Docs hygiene `50343466067` and continuity `50343465772` passed. No review submissions or threads. Independent approval and owner confirmation of repository protection settings remain required.
+- PR #237: head `67894710a4bcae5f51ca5c62f41e5b4ce47900c6` is stacked on `feature/gui-redesign-20261217`; comparison to main shows 267 commits ahead / 0 behind. Only docs hygiene `50351734172` passed; no current-head Android build or process-death result. Do not merge or retarget this stack independently; recover its focused setup behavior only after the parent GUI integration is resolved.
+- No PR was merged, no branch protection was changed, and no Build380 data or installation was touched.
+
+
+## NOUS recovery checkpoint — 2026-12-18 19:10 UTC
+
+- PR #238 Build381 candidate exact head `a2df122fdf9379cb1050a33c927d74e377052683`. Android CI run `50363082689` completed **failure** at the explicit Lite APK size-budget gate, not compilation or unit-test execution. Full/Lite unit tests, lint, R8 and both APK assemblies completed. Lite APK `NOUS-v1.10.327-lite-debug.apk` measured `31,203,195` bytes against `29,360,128` bytes (over by `1,843,067` bytes). Full APK `NOUS-v1.10.327-full-debug.apk` measured approximately 50 MiB and is below its 57,671,680-byte gate. SHA-256 values from the build log: Full `ded36117478268c5c0bc73b2acb878144dd9cd6b99c632d1fb5ec28c11acc2fa`; Lite `6260b51d1146c61af9342011d1f545678af4dabe37440f18c7237d7e8c5d9524`. The Lite size failure prevented the Full/Lite APK artifact upload; diagnostics artifact `17257776531` (21,706,522 bytes) is available.
+- Process-death/no-replay run `50363082632` completed **success** on the same exact head; host-test artifact `17256469656` is available (610 bytes). Docs hygiene `50363083441` and Agent Continuity `50363082744` passed.
+- APK metadata/signing verification is **not complete**. Build output provides filenames, byte sizes and SHA-256 only; package IDs, manifest metadata and signing certificate fingerprint have not been independently checked. Do not install over Build380 or claim update compatibility.
+- Next action: diagnose the Lite DEX size increase (DEX accounts for `29,012,430` compressed bytes) and make a narrowly scoped size reduction without weakening the budget or removing required functionality; rerun exact-head Full/Lite tests, lint, assembly, size analysis and process-death. Then retrieve and inspect both APKs and compare the Build381 certificate with Build380.
+- PRs #235–#237 remain unchanged: #235 docs/continuity pass but independent review and owner confirmation of protection settings are outstanding; #236 Android/docs pass with Build378 APK artifact available, but process-death/continuity/review/owner acceptance remain outstanding; #237 remains stacked on the broad #230 GUI branch with only docs hygiene passed on its current head. No reviews or inline threads exist on #235–#238. No PR merged and no protection settings or Build380 installation/data changed.
+
+
+## Build381 Lite size-gate diagnosis — 2026-12-18 21:20 UTC
+
+- PR #238 current code head: `e6e103d57269208c096a69fbe68724b54523fc70`; latest validation: Android `50366229980` failed only at the post-build Lite debug APK size gate. Full/Lite tests, lint, R8 release minification, debug APK assembly and SBOM generation completed. Process-death `50366230053`, Docs `50366229999`, and Continuity `50366230058` passed.
+- The CI workflow runs R8 for release variants but gates and uploads debug APKs. Lite debug is 31,203,195 bytes against 29,360,128 bytes (1,843,067 over); DEX contributes 29,012,430 compressed bytes across 12 DEX files. Do not describe this as an R8 failure.
+- Candidate dependency `com.google.mlkit:genai-prompt:1.0.0` is new relative to Build378 and is required for keyless Gemini Nano. Lite release R8 usage output shows GenAI implementation classes removed from release; debug is unminified. This is a plausible contributor to debug DEX growth, not yet a measured byte attribution. Do not remove keyless Lite Nano or move it to Full-only without an evidence-backed replacement.
+- Diagnostics artifact `17258429053` is available; it includes APK size breakdown and R8 mapping/usage files. No Full/Lite APK artifact was uploaded because the gate failed. No Build381 signature or Build380 update-compatibility claim is made.
+- Next: attribute Lite debug DEX size by dependency/package, then make a measured reduction while preserving functionality and the 28 MiB gate. Build380 remains protected and installed.
+
+
+## Build381 debug APK size experiment — 2026-12-18
+
+- PR #238 received commit `2b438a52a2dd5e356349f6fb2c55d770be114d9b`, enabling R8 minification and resource shrinking for debug Full/Lite builds using the existing optimized ProGuard rules. Debug remains debuggable by default.
+- This directly targets the measured Lite debug overage (31,203,195 vs 29,360,128 bytes). It is an experiment, not a confirmed fix. Verify debug mapping outputs, Full/Lite tests, lint, size gate, process-death, docs hygiene and continuity on the exact final head.
+- PR #239 is based on PR #238; its Android CI did not trigger because the Android workflow only runs for PRs targeting main. The experiment was ported to PR #238, which targets main, so normal Android validation can run.
+- No Build381 APK pair, signature match, or owner device acceptance is claimed. Keep Build380 protected.
+
+
+# Build391 integration checkpoint — 2026-12-19
+
+**PR:** [#244](https://github.com/rjmjr69/Nous/pull/244)  
+**Branch:** `integration/build391-starter-download-20261219`  
+**Base:** Build381 PR #238, head `33230aed408427a42796a25dbb22d4704dc19b78`  
+**Candidate:** Build391 / 1.10.337 / versionCode 391.
+
+## Port scope
+- Ported PR #237's `LocalDeviceProvider.kt` starter-download implementation and its focused transfer tests; all three provider hunks and both test hunks applied cleanly against the Build381 source.
+- Ported only the local-model guide composable into Build381 MainActivity, adding explicit Download Starter confirmation and preserving existing import/benefits actions. Did not copy PR #230's full GUI stack or PR #237's entire MainActivity.
+- Build381 already contained the v3 first-run prompt key and owner-action prompt policy; those existing recovery changes were preserved.
+- Added Build391 version metadata and `AetherAI/BUILD391_CHANGELOG.md`.
+
+## Validation and release status
+- PR opened Draft; latest source head at checkpoint: `4926cdf13fa6a8c3f174747d1050449bfead9b38`.
+- GitHub reported the PR mergeable against PR #238's current base when opened. Exact-head checks had not yet appeared at checkpoint.
+- Android Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity are **NOT YET VERIFIED** for PR #244.
+- The external independent security review of PR #237/#243 is still processing. Resolve any findings before promotion.
+- No APK has been verified or device-tested from Build391. Build380 remains the owner-confirmed fallback; Build381 is the validated Q&A recovery candidate but does not include the downloader.
+
+## Required acceptance
+1. Verify PR #244 exact-head Full/Lite tests, lint, APK assembly and artifact generation.
+2. Verify process-death/no-replay, docs hygiene and continuity on the exact final SHA.
+3. Inspect download URL/redirect host validation, byte count, SHA-256, cancellation, partial-file cleanup, storage reserve, transfer serialization, metered consent and lifecycle behavior. Review specialist security findings.
+4. Download exact workflow artifact; verify package IDs, versionName/versionCode, APK size, signature/certificate and SHA-256.
+5. Owner device test on Galaxy S23: ordinary Q&A before and after model download, first-run offer, Wi-Fi download, explicit mobile-data consent path, cancellation, import existing model and narrow-screen layout.
+6. Do not merge/promote or replace Build380 until all gates and owner acceptance pass.
+
+
+## PR #244 targeting correction — 2026-12-19
+
+PR #244 now targets `main` directly so the repository's main-targeted Android Full/Lite and process-death workflows can validate the combined source. Its head contains the Build381 recovery candidate from PR #238 plus the focused Build391 starter-download port. PR #238 remains an independent fallback reference; do not merge #238 separately if #244 passes and is selected for promotion. The base retarget itself did not trigger all path-filtered workflows, so this documentation commit intentionally creates a new pull_request synchronize event. Exact-head validation must use the resulting new SHA, not the pre-retarget SHA.
+
+
+## Build391 downloader hardening continuation — 2026-12-19
+
+- Active repair branch: `fix/build391-model-download-safety`, based on PR #244 source `e7ec884ca8463d950c4010b65c27d4e0ef31abdd`.
+- Commits: `994ac1e050230527d1adbaf0c0a0e1d429f5ffbe` and `948b2e1a587ecaf26a327b61f96a0b02d1be0fc6`.
+- Source changes: preserve existing model until replacement passes exact byte/hash verification; stage/restore old model around promotion; revalidate active network identity/internet/metered status before promotion; always clean partial files in `finally`.
+- Validation status: **NOT YET VERIFIED** on this branch. Trigger and inspect exact-head Android Full/Lite CI, process-death/no-replay, docs hygiene and continuity before any install recommendation.
+- Remaining review gates: bind the transfer to the approved Android Network or use a callback that cancels on network changes (the current identity recheck is defense-in-depth, not full socket binding); prove provider activation is not automatic on download completion; add targeted regression coverage for preserving an existing model and cancellation cleanup.
+- Keep Build380 installed. Build381/391 debug signing incompatibility remains a separate blocker; do not suggest in-place installation.
+- Next action: run exact-head CI on this repair branch, inspect compile/test output, then address any failures and the remaining network/provider lifecycle gates.
+
+- Follow-up source correction: Build391's successful starter download no longer changes the active provider, enables local fallback or writes `provider=local_device`. It refreshes the model list and requires the owner's existing **Use** action. Runtime initialization still needs to be verified when the owner activates it.
+
+- Network binding follow-up: the download socket now uses `downloadNetwork.openConnection(URL(...))` on the exact Android `Network` whose capabilities were approved. Post-transfer identity/capability checks remain. This is stronger than checking the default network only before and after transfer.
+
+- Validation milestone at prior head `fe8f8252fa44628cb4f1d22917b1100030a84897`: all four workflows passed (Android Full/Lite build/tests/lint/assembly, process-death/no-replay, docs hygiene, agent continuity); APK and supply-chain artifacts were produced. Newer network-binding and documentation commits are not covered by those runs and must be revalidated at the latest head.
+- Targeted downloader regression tests for existing-model preservation and cancellation cleanup remain outstanding; existing unit coverage only exercises metered policy and download-gate serialization.
+
+
+## Build391 exact-head validation milestone — 2026-12-19
+
+- PR #245, branch `fix/build391-model-download-safety`, exact source head `35c5980c8c344203ecf5a8f7e8dbce77fac3a797`, remains open, Draft, unmerged and targets `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+- All four exact-head workflows passed: Android Full/Lite run `50533457254`; process-death/no-replay `50533457240`; docs hygiene `50533457352`; agent continuity `50533457317`. Android workflow built synthetic PR merge commit `165aae12edd6fc3246c8a059f99116f2f993370c`, whose parents are the current main base and exact PR head `35c5980c8c344203ecf5a8f7e8dbce77fac3a797`.
+- Full and Lite test XML reports each contain 920 tests, zero failures, zero errors and zero skips. LocalDeviceProviderTest contains 9 passing cases; these cover provider catalog/runtime, tier selection, prompt formatting, supported extensions, metered consent and serialized transfer gate. They do not yet directly test preservation of the previous model after failed replacement or cancellation cleanup.
+- APK artifact `17327579915`; supply-chain artifact `17328870947`; diagnostics artifact `17328242998`. Full APK: 31,553,562 bytes, SHA-256 `a4d94f0ec46517be9ab83953b4b515bbc94968a749a6725f2b0f3989cc213fd2`. Lite APK: 10,955,382 bytes, SHA-256 `c9d2c8ea4fae487864c43c6f1f21f597edb8d490d3a2bce239e5c677767d4c84`. Both hashes independently match the supply-chain manifest and the APK archive bytes.
+- Build metadata: version `1.10.337`, versionCode `391`, AGP `9.1.1`, Gradle `9.3.1`, Java 21. CycloneDX SBOM contains 316 components. OSV scan result list is empty. Both APKs are classified `DEBUG_TEST_ONLY`; release signing is false and attestation is deferred until release.
+- Independent external specialist review was started against the actual PR files and exact head. It is still processing; no review findings or approval are claimed yet. A prior attempt on PR #237/#243 stopped before obtaining implementation source and is not a completed review.
+- Keep Build380 installed. No Build380 certificate comparison, Build391 in-place update compatibility or owner device acceptance is established.
+- Next actions: receive and triage the independent review; add focused tests for prior-model preservation and cancellation cleanup; rerun exact-head workflows after any source changes; then complete owner device testing of download, cancellation, explicit activation and runtime initialization.
+
+
+## External agent review delegation — 2026-12-19
+
+- Requested CodeRabbit manual review on PR #245 after its automated draft-PR notice. CodeRabbit acknowledged and is processing current head `9615fd23a7bdc4a31f649dec40254d38e6bbba35` (review run `2da9cf6a-2da9-4d75-9171-e5676b1be49e`). Scope: downloader safety, lifecycle, network binding, activation, tests and whole-PR regressions. The request explicitly prohibits autofix/push; findings are for maintainer review.
+- Also requested a separate CodeRabbit review on PR #236 for unsupported-capability fallback, user selection, Free Only/no-paid routing and regression coverage. Review request comment `7874694928`; completion not yet observed.
+- The independent Firecrawl reviewer could not retrieve the actual implementation diff and stopped at its credit limit with an incomplete result. It returned no confirmed defects and no approval. Do not cite it as a completed review.
+- Notion Custom Agent discovery was unavailable because the connected workspace requires Business-plan access. No Notion agent was launched.
+- These external agents are advisory reviewers only. They have no repository write/merge authority; no auto-fix was requested or authorized.
+
+
+## Documentation-head revalidation and review-capacity update — 2026-12-19
+
+- Documentation and ledger commits advanced PR #245's current head to `836a3506bf9fab2b210c0e35a694ac5a1ba68cb5`; application source remains unchanged from validated code commit `35c5980c8c344203ecf5a8f7e8dbce77fac3a797`.
+- On documentation head `836a3506...`, docs hygiene run `50539658392` and agent continuity run `50539658393` passed. Android Full/Lite CI `50539658441` and process-death/no-replay `50539658352` are still running. The earlier code-head APK hashes remain valid for the unchanged source commit; do not attribute those artifacts to the docs-only head as a separately assembled artifact.
+- CodeRabbit is actively processing PR #245's full 35-file review. It reports the review snapshot from source/doc head `9615fd23...`; subsequent changes were documentation-only and do not alter application source. Wait for findings before changing code.
+- The separate CodeRabbit request on PR #236 hit the free OSS review rate limit; no review ran. The bot reported the next included review availability after its cooldown. No paid review or billing change was authorized.
+- Firecrawl's independent reviewer stopped with an incomplete result because it could not retrieve the implementation diff; it reported no confirmed defects. This is not a completed review.
+
+
+## Build391 latest-head validation and source-audit checkpoint — 2026-12-19 21:15 UTC
+
+- Current PR #245 branch head at checkpoint: `7ddfed35918b003f248eaba0eb69897d3afc5b9d`; PR remains open, Draft, unmerged, targeting main. The application source remains unchanged at validated code commit `35c5980c8c344203ecf5a8f7e8dbce77fac3a797`; commits after that source are documentation-only.
+- Exact latest-head workflows on `7ddfed35918b003f248eaba0eb69897d3afc5b9d` all completed successfully: Android Full/Lite CI `50539762455`; process-death/no-replay `50539762535`; docs hygiene `50539762402`; agent continuity `50539762450`. This supersedes the earlier pending status on docs head `836a3506...`.
+- CodeRabbit's automated comment explicitly says the Draft PR was not automatically reviewed. A manual `@coderabbitai review` request exists (comment `7874688262`), but no submitted review or inline review threads are present as of this checkpoint. Do not describe this as an active review or approval until a review submission appears. PR #236's review remains rate-limited; no review was performed.
+- Source-level maintainer audit identified a concrete rollback-reporting gap in `LocalDeviceProvider.kt`: when promotion of the verified partial model fails, the code calls `backup.renameTo(target)` without checking its Boolean result, then reports that the previous model was preserved. If restoration also fails, the original model remains under the `.previous` name and the returned error is misleading. Fix by checking restoration success and reporting the backup path/recovery state accurately; add deterministic regression coverage for both successful and failed restoration.
+- Existing `LocalDeviceProviderTest.kt` has 9 cases. It still lacks direct tests for prior-model preservation after failed replacement and partial-file cleanup on cancellation. Add these alongside the rollback restoration test before promotion review.
+- Build391 APKs remain DEBUG_TEST_ONLY, not release-signed; no Build380 signing compatibility or owner-device acceptance is established. Keep Build380 installed and protected; do not recommend in-place installation.
+- Next actions: implement and test rollback restoration reporting plus cancellation cleanup; rerun all exact-head workflows; request/obtain a genuine CodeRabbit review (manual trigger must result in an actual review submission); then perform Galaxy S23 acceptance and Build380 signing-compatibility analysis.
+
+
+## Build391 rollback hardening and regression coverage — 2026-12-19
+
+- Source fix committed as `481eb0df03a0c8df9eae13bfc4a18cceff17e090`: failed promotion now checks whether the previous model backup was actually restored. If restoration fails, the returned error explicitly identifies the retained `.previous` recovery path rather than falsely claiming the old model was preserved.
+- Test commit `6d148b45d6b203f619bd881b11ca97b88e41aafe` adds three focused tests: successful restoration of a known-good prior model, explicit reporting of failed restoration when the backup is unavailable, and idempotent cleanup of a partial model file.
+- These tests exercise the rollback/cleanup helpers directly; they do not yet simulate a real HTTP transfer cancellation end-to-end. Owner-device cancellation testing remains required.
+- The previous latest-head four-workflow success was on `7ddfed35918b003f248eaba0eb69897d3afc5b9d`. The new source/test commits have not yet been validated by CI at this checkpoint. Query exact-head workflow runs for `6d148b45d6b203f619bd881b11ca97b88e41aafe` and the final docs-synchronized head before treating this repair as validated.
+- CodeRabbit review status remains unconfirmed: its bot comment said the draft PR was not automatically reviewed; the manual review request exists but no review submission/inline threads were observed. No external approval is claimed.
+- Build380 remains protected and installed. No Build391 release signature match, in-place update compatibility or Galaxy S23 acceptance is established.
+
+
+- CI scheduling note: the first PR workflow attempt associated with test commit `6d148b45d6b203f619bd881b11ca97b88e41aafe` started Android run `50543319544` and process-death run `50543319536`, but both jobs were cancelled before build/test steps as subsequent documentation synchronization advanced the branch. Docs hygiene `50543319554` and continuity `50543319535` passed on that intermediate head. Re-run/verify Android and process-death on the final documentation-synchronized branch head before treating the new rollback tests as validated.
+
+
+## Build391 compile failure triage and test correction — 2026-12-19
+
+- Android CI run `50543380982` on PR head `5dbc18b22bd17224530f717f8718b602f8cfcd34` failed during Full/Lite unit-test Kotlin compilation. The exact compiler diagnostic was that `createTempDir(...)` is deprecated and treated as an error by this project's Kotlin compiler. This was introduced by the newly added regression tests, not by production Kotlin source.
+- Corrected the three test fixtures to use `kotlin.io.path.createTempDirectory(...).toFile()` in commit `bd241747f1524ea0eafd4384757ea6f7f0f717c2`. This removes the compiler-blocking deprecated calls. The correction is not yet validated by CI at this checkpoint.
+- Docs hygiene run `50543381047` and continuity run `50543380990` passed on the intermediate docs-synchronized head. Process-death run `50543381020` was still running at last poll. Recheck before final reporting.
+- Latest CodeRabbit status: draft PR is not automatically reviewed; manual request comment `7874688262` exists but reviews and inline threads remain empty. No external review/approval.
+- Next: synchronize this compile fix into both continuity documents, then inspect exact-head Android Full/Lite and process-death runs; triage any further compiler/test failure before proceeding.
+
+
+## Build391 latest exact-head validation and artifact checkpoint — 2026-12-19 22:05 UTC
+
+- PR #245 remains open, Draft and unmerged. Current branch head: `1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d`; target main SHA: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Android CI built merge commit `c2a1a16e83b652779c3dd2df6de386ec00589d6a` with the PR head as its source parent.
+- Exact-head Android Full/Lite CI run `50543885818` passed: Full/Lite unit tests, Android lint, release R8 minification, debug APK assembly, APK size gates, CycloneDX SBOM generation and OSV scan. SBOM contains 316 components; OSV scanner exited 0. Exact-head process-death/no-replay run `50543885844` passed. Docs hygiene `50543885816` and agent continuity `50543885878` also passed.
+- APK artifact `17333180590` is available from run `50543885818` (30,851,753-byte archive; expires 2027-01-18). Full APK: `NOUS-v1.10.337-full-debug.apk`, 31,553,570 bytes, SHA-256 `dd34a1a447bf355203fb726faaac5299991bc519c3734aed9ec88743a780a1f7`. Lite APK: `NOUS-v1.10.337-lite-debug.apk`, 10,955,394 bytes, SHA-256 `4e958827c7224c5f573eb3c1b212a47216315fcef1784ac67b2ee675aa913a3b`. Package base `com.aetherai.app`; version `1.10.337`, versionCode 391. Full and Lite are distinct flavors; Lite package suffix is `.lite`.
+- Size gates passed: Full budget 57,671,680 bytes; Lite budget 29,360,128 bytes. Full is approximately 31.55 MB and Lite approximately 10.96 MB. These are debug/test APKs, not release-signed artifacts.
+- The APK CI run checked build outputs and supply-chain evidence; it did not establish Build380 certificate compatibility or owner-device acceptance. Keep Build380 installed. Do not recommend installing either debug APK over it.
+- CodeRabbit latest independent review request remains unfulfilled: PR #245 reviews endpoint is empty; PR #236's manual review was rate-limited. No independent approval is claimed. Firecrawl's earlier attempt was incomplete and returned no implementation diff.
+- Next actions: verify artifact contents/signature metadata and compare with protected Build380 signing identity without exposing signing secrets; obtain a genuine independent review; test download, cancellation, explicit Use and local runtime initialization on the Galaxy S23; then revalidate the integration candidate against current main. No merge is authorized by this checkpoint.
+
+
+## Build391 exact-head green and cleanup-test linkage — 2026-12-19 22:55 UTC
+
+- Current PR #245 head before this checkpoint: `268b43fa6c2e4b75ac4347e18352f2bad9c79d6a`. Exact-head Android Full/Lite run `50545887939`, process-death/no-replay `50545888121`, docs hygiene `50545888079`, and agent continuity `50545888071` all completed successfully on that SHA.
+- Android run `50545887939` uploaded current-head Full/Lite debug APK artifact `17334205556` (30,851,752-byte archive; expires 2027-01-18), supply-chain evidence `17333462548`, source archive `17333547219`, and diagnostics `17333378572`. Artifact metadata is available, but this checkpoint does not claim newly recomputed inner APK SHA-256 values or Build380 signature compatibility. Existing Build391 hashes in the preceding checkpoint refer to the earlier source head and must not be copied forward as hashes for this new artifact.
+- Source audit identified that `cleanupPartialModelDownload(partial)` had a unit test but production cleanup still called `File.delete()` directly. Updated production stale-partial, cancellation, failure and finally cleanup paths to call the tested helper. Stale partial cleanup now fails closed if deletion fails; cancellation remains the thrown result and cleanup is best-effort in cancellation/failure/finally paths.
+- Source commit: `d3df4a1f7d846724b57e464b58f39b779651d9c9`. This change invalidates the prior exact-head CI evidence; trigger and verify fresh Android Full/Lite, process-death, docs hygiene and continuity checks on the new head.
+- PR #245 remains Draft and unmerged. Reviews endpoint and inline review threads were empty at the last check; no independent approval is claimed. Firecrawl's earlier review attempt returned no code diff. Build380 remains protected and installed; no in-place update is authorized.
+- Next action: synchronize this source change in the state ledger, run all exact-head workflows, and then request/review a real independent review. Device download/cancellation/explicit Use/runtime acceptance and signing comparison remain open.
+
+## Owner request — larger local-model download choices — 2026-12-20
+
+- Added browser download links to the model guide for Gemma 3 1B INT4 (~584 MB; Gemma terms/Hugging Face acceptance may apply) and Qwen2.5 1.5B Q8 (~1.6 GB; Apache-2.0, 4096-token context).
+- Qwen2.5 1.5B is now the recommended larger model for 8 GB RAM devices. Gemma 4 E2B is marked 12 GB+ rather than recommended for an 8 GB phone.
+- Links open Hugging Face in the browser. After downloading the `.litertlm` file, the owner returns to NOUS and uses Import. The download itself does not imply that the model will initialize; the Galaxy S23 runtime, memory, speed and multi-turn tests remain outstanding.
+- Source files changed: `LocalDeviceProvider.kt`, `MainActivity.kt`, and `LocalDeviceProviderTest.kt`. Regression coverage checks the source links and RAM tier recommendation.
+- Current code checkpoint: `f9242e0b205ff7ed9a516fb6636392374ec6c239`. Fresh exact-head Full/Lite, process-death, docs hygiene and continuity checks are required after the documentation/state updates. PR #245 remains Draft/unmerged; Build380 is untouched.
+
+## Default-model preference confirmation — 2026-12-20
+
+Owner confirmed: retain the smaller Qwen3 0.6B INT4 (347 MB) as the default starter; larger models are optional downloads only. Updated `recommendedTierForDevice` to keep Qwen3 0.6B as the recommended default on 5.5 GB+ phones, including the 8 GB Galaxy S23 and 12 GB devices. Qwen2.5 1.5B Q8 (~1.6 GB) and Gemma 3 1B INT4 (~584 MB) remain optional browser downloads; the Qwen option is explicitly labelled as a larger option. The Gemma label now accurately says INT4. Regression tests assert the small default remains selected for 8 GB and 12 GB devices. The starter's automatic initialization and smoke-test path is unchanged. Fresh exact-head CI is required before APK delivery; no APK is ready yet and Build380 remains protected.
+
+## Download size verification correction — 2026-12-20
+
+Verified the exact linked Gemma artifact is `gemma3-1b-it-int4.litertlm`, listed by Hugging Face at 700 MB. The previously shown 584 MB figure belongs to a separate `.task` file, so the catalog was corrected to ~700 MB / 700 MiB estimate. Qwen3 0.6B remains the default; larger options are opt-in. App Full dependency is LiteRT-LM 0.20.1, satisfying the Qwen2.5 1.5B model card's stated minimum 0.18.0; actual Galaxy S23 inference remains untested.
+
+
+## Exact-head CI and APK artifact checkpoint — 2026-12-20
+
+- Candidate PR #245 branch head: `8c8300fc358ba6ea3732e935adc4d3ba515249b1`; base main remains `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+- Exact-head Android Full/Lite workflow run `50662236957` passed unit tests, Android lint, release R8 minification, Full/Lite debug APK assembly, APK size budgets and CycloneDX SBOM generation. Process-death/no-replay run `50662236939`, docs hygiene `50662236961`, and agent continuity `50662236947` also passed on the same head.
+- APK artifact archive: [run 50662236957 / artifact 17380783982](https://github.com/rjmjr69/Nous/actions/runs/50662236957/artifacts/17380783982), 30,927,152 bytes; archive SHA-256 `798bc6741a4d29a3186eca3ace061ee938c96e7945ff7edc85982c151b77f609`.
+- Full debug APK `NOUS-v1.10.337-full-debug.apk`: 31,586,346 bytes; SHA-256 `d9553d28fa85cdb9a3fb1418b90c8b59ee64d4aac2c892595d21c1d6a9b8e9ef`; package `com.aetherai.app.test`.
+- Lite debug APK `NOUS-v1.10.337-lite-debug.apk`: 11,004,546 bytes; SHA-256 `165c5b1b9b1f7ba44b4bc2df74f6e69817e905801d2415fb647b17d1a0eb1044`; package `com.aetherai.app.lite.test`.
+- Version metadata: versionCode 391, versionName 1.10.337. Both APKs passed their configured size budgets (Full 55 MiB; Lite 28 MiB). SBOM contained 316 packages; OSV scanner exited 0.
+- Signing mode was `EPHEMERAL_ANDROID_DEBUG` because no owner-controlled test keystore was configured. The certificate digest is not recorded in this checkpoint; repeatable signing and comparison with Build380 remain unresolved. Do not assume update compatibility or install over Build380.
+- Qwen3 0.6B INT4 (347 MB) remains the default starter; Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 (~700 MB) remain optional. This checkpoint validates compilation/tests and artifact production, not real-device model inference.
+- Remaining gates: independent source/security review; owner Galaxy S23 download, activation, local inference and multi-turn acceptance; inspect the APK signer certificate from the artifact; establish repeatable owner-controlled test signing. PR #245 remains Draft/unmerged. Build380 remains protected.
+
+
+## Continuity-ledger validation correction — 2026-12-20
+
+- Documentation synchronization commit `d833a07589633502a91a5e12b039b4261cf94ada` recorded the previous exact-head artifact correctly but set `active_integration_candidate.status` to a descriptive string outside the validator's allowed evidence-state enum.
+- Docs hygiene passed on that head (`50664712271`). Agent continuity rejected the status label (`50664712299`). Android CI stopped at its source-verification gate before Gradle/tests/APK assembly (`50664712459`); do not describe this as an Android source/test failure. Process-death run `50664712342` was still running at last poll.
+- Corrected the status to `INTEGRATION_CANDIDATE_CHECKS_RUNNING` and marked the fresh exact-head gates pending/running. The prior successful APK archive and hashes remain evidence for code head `8c8300fc...` only, not for the docs-only head.
+- Fresh Full/Lite, process-death, docs hygiene and continuity checks are required after this correction. Build380 remains protected; no install-over or merge is authorized.
+
+
+## 2026-12-23 — independent delete-path remediation checkpoint
+
+Source commits added on `fix/build395-review-findings`:
+- `3d1c65d823c1ef54057ee9729ed78acb700b5ada` — `ConversationStore.delete()` now returns a success result, verifies actual transcript-file removal, restores the prior index when file deletion fails, removes the in-memory tombstone when index persistence fails before commit, and retains the tombstone if rollback itself fails.
+- `33f4f0c1882806b23df34a243289cf471357a359` — added deterministic tests for transcript file-delete failure and index-write failure.
+- `a7b20b494289bd322a70f28fff9bafbf85e7c66f` — MainActivity clears/switches the active conversation only when store deletion returns true; failures preserve the active transcript and surface an error.
+
+The change is now the exact PR #280 head. Fresh exact-head workflows: Android Full/Lite `51230047289`, process-death/no-replay `51230047120`, docs hygiene `51230047334`, continuity `51230047118`, release validation `51230047141` — all queued/pending at checkpoint. Previous run `51227516120` and process-death `51227516105` are superseded by this source head.
+
+Still required before PR #280 acceptance: deterministic Full native-engine lifecycle tests for unload/cancel/close ordering and failure poisoning; verify all new deletion tests in Full/Lite; review rollback failure behavior and exact-head CI. No merge.
+
+
+# Build395 follow-up — FreeAI and ConversationStore identity hardening (2026-12-23)
+
+PR #280 (`fix/build395-review-findings`) now includes focused source/test commits for two previously reported review blockers.
+
+- FreeAI device authorization now fails closed on unknown OAuth errors even when a token is present; polling intervals and deadlines are bounded; device/poll/token-test response bodies are capped at 64 KiB; device/user codes and verification URLs are length-limited; trusted verification URLs reject alternate HTTPS ports.
+- ConversationStore canonicalizes UUID identity at load/save/rename/delete boundaries; index parsing normalizes and deduplicates case variants; safe resolution supports legacy uppercase filenames; load requires an indexed or newly allocated ID; preferred ID allocation avoids orphaned legacy files.
+- Tests added for unknown OAuth error plus token, polling bounds/deadline, oversized response bodies, device field limits, alternate ports, and uppercase legacy index/file read/rename/delete plus stale alternate-case operations.
+- Source commits are recorded in [Build395 remediation](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Remaining blocker:** deterministic fake-based Full `LocalEngineHolder` lifecycle tests have not yet been added. Exact-head Android Full/Lite and supporting validation are pending after these changes; do not reuse earlier CI. PR #280 remains branch-only and must not merge directly to main. Preserve Build380/381 and owner signing identity.

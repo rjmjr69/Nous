@@ -12,8 +12,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 378
-        versionName = "1.10.324"
+        versionCode = 395
+        versionName = "1.10.341"
         ndk {
             abiFilters += listOf("arm64-v8a")
             // Host-only emulator test override; release and ordinary debug builds stay ARM64-only.
@@ -57,6 +57,18 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            // Debug/test APKs must coexist with the owner-tested Build380 installation.
+            // The release application IDs remain unchanged; only debug variants are isolated.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            // Build debug/test APKs within the same size discipline as release builds.
+            // Keep debuggable=true (the Android debug default); CI must retain R8 mappings.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
             val releaseStorePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!devStorePath.isNullOrBlank()) {
@@ -112,7 +124,10 @@ android {
             it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -138,6 +153,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
+    // Android-managed Gemini Nano inference; no user API key or bundled model weights.
+    implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")
