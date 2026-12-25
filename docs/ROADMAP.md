@@ -1,3 +1,18 @@
+# Live integration update — 2026-12-25T19:55:46Z
+
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated app Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
+
+- **PR #210 Build380 parent:** `195ff3498b1b65ba4c30dc93c7daba90e6c57231`, 677 ahead / 0 behind. Docs, Continuity, Release validation and process-death passed; Android Full/Lite `51838113810` is still running. Process-death artifact `17868799316` was downloaded and SHA-256 verified: `b4a71bb1c4d86242918b567dd2a1d3f70673b18cf32aa278d61fab132f053054`. Host log confirms no duplicate consequential handler/review after process restart.
+- **PR #283 Connected Agents:** `e8218b77dc980782f126098adcf6428d6116b8bc`, 543 ahead / 7 behind. FreeAI is actively executing the owner-authorized UI task; preserve its work until child handoff.
+- **PR #311 Development Manager:** `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind; Docs, Continuity and Recovery Snapshot passed; Android still running.
+- **PR #329 Process-death scope child:** `75afcab73f2195aa31fce2c7fd6e12d2a7408dd4`, 16 ahead / 0 behind #311; Docs and manager regression tests passed.
+- **PR #337 Docs freshness:** Docs/Continuity passed on `9b5882d687f8e61563b4826e70847a737f50783d`; Android is in progress. This checkpoint update requires new exact-head validation.
+- **PR #320/#326 governance:** shared-document overlaps are recorded; sequence after parent/freshness integration to avoid overwriting handoff/ledger.
+
+Next: finish #210/#311 Android and #337 exact-head CI; then secure independent approval before merging. Preserve FreeAI work and synchronize #283 only after its isolated child handoff. No main merge, release or device acceptance claimed.
+
+---
+
 # Live integration update — 2026-12-25T19:52:44Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated app Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
