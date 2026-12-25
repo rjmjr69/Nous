@@ -170,7 +170,6 @@ class A2aAgentWorkspaceScreenTest {
     @Test
     fun unknownOutcomeRequiresOwnerAcknowledgementBeforeLocalDismissal() {
         val dismissedId = AtomicReference<String?>(null)
-        val dismissedGroupIds = AtomicReference<Set<String>?>(null)
         val now = 1_800_000_000_000L
         val unknown = A2aRemoteTaskJournalEntry(
             localId = "unknown-1",
@@ -227,6 +226,7 @@ class A2aAgentWorkspaceScreenTest {
     @Test
     fun ambiguousIdentityGroupRequiresOwnerReviewAndRemovesAllMatchingLocalRows() {
         val dismissedId = AtomicReference<String?>(null)
+        val dismissedGroupIds = AtomicReference<Set<String>?>(null)
         val now = 1_800_000_000_000L
         val first = A2aRemoteTaskJournalEntry(
             localId = "ambiguous-1",
@@ -268,7 +268,7 @@ class A2aAgentWorkspaceScreenTest {
             composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally").onFirst().assertIsNotEnabled()
+        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")[0].assertIsNotEnabled()
         assertEquals(null, dismissedId.get())
 
         composeRule.onNodeWithText("Paired agent: https://agent.example.com").assertIsDisplayed()
