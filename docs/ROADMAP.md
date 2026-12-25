@@ -1,4 +1,4 @@
-# Live integration update — 2026-12-24 verified repository checkpoint
+# Live integration update — 2026-12-25 verified repository checkpoint
 
 **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`.
 **Main app baseline:** Build378 / `1.10.324` / versionCode `378`. The current main branch's Gradle configuration is the evidence for the version; the latest successful Android CI recorded in the ledger is still tied to app source `b3f969c62f8faea92257b52856cb43a7dbda673f`, not asserted to be an exact build of the current documentation-only main SHA.
