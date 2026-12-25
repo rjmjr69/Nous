@@ -1,3 +1,39 @@
+# Live checkpoint — 2026-12-25T19:42:53Z
+
+**Current main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last verified integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve the owner's working Build380 installation and all Build381 recovery history; no uninstall or replacement is authorized.
+
+## Active integration parent — PR #210
+- Branch: `feature/unified-capability-catalog-20261216`; exact head: `195ff3498b1b65ba4c30dc93c7daba90e6c57231`; base main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; GitHub compare: 677 ahead / 0 behind; current main is an ancestor through a two-parent synchronization commit.
+- The synchronization commit reconciles `.github/workflows/agent-process-death.yml`: retains stacked-PR validation, adopts current main's pinned Gradle setup-gradle v6.5.0, includes the persistence test paths in PR filtering, and preserves the Build380 artifact label.
+- Exact-head checks: Android Full/Lite run `51838113810` pending; process-death/no-replay `51838113781` in progress; Docs Hygiene `51838113671` success; Agent Continuity `51838113757` success; Release validation `51838113775` success. Earlier checks on `6dfe122e` are historical and do not validate this new head.
+- PR #210 remains open. Fresh independent approval and owner Galaxy S23 acceptance remain required. Do not equate passing CI with device acceptance or release readiness.
+
+## Connected-agent child — PR #283 / FreeAI
+- PR #283 remains at `e8218b77dc980782f126098adcf6428d6116b8bc`, stacked on #210; it is now 543 ahead / 7 behind the synchronized parent. Its old exact-head checks are not sufficient for the synchronized tree.
+- The owner confirms FreeAI is actively working under the authorized process. FreeAI owns the Android/UI audit and one isolated UI fix; preserve its assigned child-branch base and owned files. Do not duplicate or edit its UI scope. Record its contribution only from the branch/commit/PR and tests it publishes.
+- After FreeAI reports/pushes the isolated child, reconcile #283 with #210 head `195ff3498b1b65ba4c30dc93c7daba90e6c57231`, selectively resolve the MainActivity/shared-file overlap, and rerun Android Full/Lite, process-death, Docs Hygiene and Agent Continuity on one exact #283 head.
+
+## Documentation freshness — PR #337
+- Exact head before this checkpoint refresh: `f2011812f96ecc0e41cb8015cf784c1ccc9fa4bb`; its Android, Docs and Continuity checks passed on that SHA. This checkpoint update changes the ledger/handoff/roadmap and therefore requires new exact-head validation.
+- Three outdated inline review threads were resolved after source/test verification. One current workflow-identity thread remains open; a fresh independent CodeRabbit review was requested. No approval is recorded.
+
+## External-agent coordination
+- FreeAI: actively working per owner confirmation; wait for GitHub evidence before recording code/test completion. No changes by coordinator to FreeAI-owned UI files.
+- OpenHands: runtime/provider audit assignment remains separate; no public branch/commit/PR evidence found in this checkpoint. Do not claim it is running. Continue independent non-overlapping work.
+
+## Continuity correction
+- Six stale process_registry entries were reconciled against live GitHub run state: `49668097053` success; `49699092316` cancelled; `49699616290` failure; `51727342937` cancelled; `51727563611` failure; `51727563557` cancelled. Exact run IDs and historical SHAs are retained.
+- The five new #210 exact-head runs above are recorded in `docs/agent-state.json` with current states.
+
+## Next executable actions
+1. Finish #210 Android Full/Lite and process-death exact-head gates; inspect failed steps/logs if either fails.
+2. Obtain independent review/approval for #210; then merge only after all current-head and integration gates pass.
+3. Preserve FreeAI's child branch; once delivered, sync #283 to the newly current parent and rerun its four gates.
+4. Finish #337 review and exact-head validation after this checkpoint update; merge documentation policy only with independent approval.
+5. After any application merge, verify exact resulting main CI, APK artifact provenance/metadata/checksums; device acceptance remains a separate owner action.
+
+---
+
 # Live checkpoint — 2026-12-25T08:38:53Z
 
 - Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / versionName `1.10.324` / versionCode 378. Build380 remains the protected owner-installed working build.
