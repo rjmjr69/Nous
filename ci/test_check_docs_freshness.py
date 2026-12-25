@@ -108,6 +108,23 @@ class DocsFreshnessTest(unittest.TestCase):
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live)
             self.assertTrue(any("live head SHA disagrees" in error for error in errors), errors)
 
+    def test_live_pr_base_mismatch_fails_for_pull_request_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": "0" * 40},
+            }
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr=live,
+                require_live_base_match=True,
+            )
+            self.assertTrue(any("live base SHA disagrees" in error for error in errors), errors)
+
     def test_build_metadata_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp), version_code=379)
