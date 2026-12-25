@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T07:04:30Z",
+  "updated_at_utc": "2026-12-25T07:05:04Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4348,10 +4348,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "e5399375ada0ba15aeb2cd79d090f8bf0a7d3ba6",
+      "head_sha": "f98d1edcbdc38009323d57341706dd309ba0375b",
       "status": "docs_updated_exact_head_validation_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 77,
+      "ahead": 80,
       "behind": 0
     }
   ],
@@ -4433,10 +4433,10 @@
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
     "followup_status": "validated_source_head_passed_all_four_gates_docs_followups_need_exact_head_rerun_independent_review_pending",
     "followup_pr": 339,
-    "followup_head_sha": "e5399375ada0ba15aeb2cd79d090f8bf0a7d3ba6",
-    "followup_pr_head_before_ledger_commit": "e5399375ada0ba15aeb2cd79d090f8bf0a7d3ba6",
+    "followup_head_sha": "f98d1edcbdc38009323d57341706dd309ba0375b",
+    "followup_pr_head_before_ledger_commit": "f98d1edcbdc38009323d57341706dd309ba0375b",
     "followup_validation_source_head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
-    "followup_head_note": "The four listed passing runs validate source revision edbb155. Later documentation-only commits updated handoff, roadmap and ledger; this pointer records the PR head immediately before this ledger update. All four gates must be rerun on the resulting PR head before merge.",
+    "followup_head_note": "The four listed passing runs validate source revision edbb155. Subsequent documentation-only commits updated handoff and roadmap; this pointer records the PR head immediately before this ledger update. All four gates must be rerun on the resulting PR head before merge.",
     "followup_checks": [
       {"name": "Android Full/Lite", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828243"},
       {"name": "Process-death/no-replay", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828169"},
