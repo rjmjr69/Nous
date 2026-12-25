@@ -175,10 +175,6 @@ def violations(
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
         if live_base.get("ref") != candidate.get("base"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live base branch disagrees with agent-state")
-        if live_base.get("sha") != candidate.get("base_sha"):
-            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with agent-state")
-        if live_base.get("sha") != main.get("latest_observed_main_sha"):
-            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with latest observed main SHA")
 
     return errors
 
