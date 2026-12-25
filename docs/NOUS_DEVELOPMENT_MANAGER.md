@@ -9,12 +9,16 @@ The recovery snapshot and development manager provide a durable, read-only view 
 The manager reads the changed file paths for each open pull request and selects required validation gates by scope. It then checks only workflow runs whose `head_sha` exactly matches the current pull request head.
 
 Every pull request requires:
-- **Docs hygiene**
-- **NOUS Agent Continuity Gate**
+- **Docs hygiene** (runs on every PR).
 
-Pull requests that change Android application source or Android/Gradle build configuration additionally require:
-- **NOUS Android CI — committed source** (Full/Lite tests, lint, APK assembly and committed-source checks)
-- **NOUS Android agent process-death recovery test**
+Additional gates follow the exact branch and path filters in their workflow files:
+- **NOUS Agent Continuity Gate** only for PRs targeting `main` when changed paths match that workflow's configured path filter (repository instructions, documentation, continuity checker/tests, and relevant repository configuration/workflows).
+- **NOUS Android CI — committed source** only for PRs targeting `main` with paths matching `.github/workflows/build.yml` (`AetherAI/**`, `ci/**`, and the build workflow).
+- **NOUS Android agent process-death recovery test** only for PRs targeting `main` when changed paths match that workflow's explicit filter (agent/A2A lifecycle sources and tests, manifests, Gradle wrapper inputs, and the process-death scripts/workflow).
+- **NOUS Agent Recovery Snapshot** for any PR base branch when changed paths match its explicit filter (`ci/nous_development_manager.py`, its tests, snapshot scripts/tests or its workflow).
+
+Stacked PRs targeting another PR branch defer main-targeted hard gates to their eventual main-targeting parent. Some parent branches may opt into broader stacked-PR workflows, so exact-head child runs are useful additional evidence; however, the manager uses the conservative main-targeting gate set for hard-required status. The parent must still pass its own main-targeted gates after child integration.
+
 
 A required gate is counted as passed only when a workflow run with the expected exact workflow name is completed with conclusion `success` and its `head_sha` equals the current PR head. Missing, queued, in-progress, waiting, skipped, cancelled, timed-out, action-required, and failed checks are not passes. The report distinguishes missing, pending, failed, and passed gates.
 
@@ -39,9 +43,12 @@ The PR `updated_at` value is only an inactivity proxy. It does not prove that no
 ## Verification coverage
 
 The manager's unit tests cover:
-- Documentation-only changes where Docs Hygiene passes but Agent Continuity is missing.
-- Android changes where Android CI is missing despite other checks passing.
-- Android CI passing while process-death validation is absent.
+- Every PR where Docs Hygiene passes but main-targeted Continuity/Android/process-death gates are deferred because the base branch is not main.
+- Main-targeting docs/governance paths where Continuity is required.
+- Main-targeting Android paths where Android CI is required.
+- Main-targeting lifecycle-critical paths where process-death validation is required.
+- Stacked Android child PRs with additional exact-head runs but no hard requirement for main-only gates.
+- Manager/snapshot files where Recovery Snapshot is required on any PR base.
 - Current-head review decisions, failed runs, stale PR signals, and review pagination limits.
 
 ## Safety boundary

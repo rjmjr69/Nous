@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn the NOUS recovery snapshot into a read-only, prioritized project health report."""
 from __future__ import annotations
-import json, os, sys, urllib.request, urllib.error
+import fnmatch, json, os, sys, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "rjmjr69/Nous")
@@ -72,22 +72,79 @@ def latest_head_review_decisions(reviews: list[dict], expected_head_sha: str) ->
 
 
 REQUIRED_CHECKS = {
-    "docs": ("Docs hygiene", "NOUS Agent Continuity Gate"),
-    "android": ("NOUS Android CI — committed source", "NOUS Android agent process-death recovery test"),
+    "docs": ("Docs hygiene",),
+    "continuity": ("NOUS Agent Continuity Gate",),
+    "android": ("NOUS Android CI — committed source",),
+    "process_death": ("NOUS Android agent process-death recovery test",),
+    "recovery_snapshot": ("NOUS Agent Recovery Snapshot",),
 }
 
+# These path sets mirror the pull_request.paths filters on main. Non-main
+# stacked PRs defer main-targeted gates to the eventual integration parent;
+# any exact-head runs on a stacked child are useful extra evidence, not a
+# substitute for the parent's main-targeted validation.
+CONTINUITY_PATHS = (
+    "AGENTS.md", "README.md", "SECURITY.md", "CONTRIBUTING.md", "docs/**",
+    "ci/check_agent_state.py", "ci/test_check_agent_state.py",
+    ".github/pull_request_template.md", ".github/CODEOWNERS",
+    ".github/ISSUE_TEMPLATE/**", ".github/dependabot.yml", ".coderabbit.yaml",
+    ".github/workflows/**", ".github/workflows/agent-continuity.yml",
+)
+ANDROID_CI_PATHS = ("AetherAI/**", "ci/**", ".github/workflows/build.yml")
+RECOVERY_SNAPSHOT_PATHS = (
+    ".github/workflows/agent-recovery-snapshot.yml",
+    "ci/snapshot_agent_processes.py",
+    "ci/test_snapshot_agent_processes.py",
+    "ci/nous_development_manager.py",
+    "ci/test_nous_development_manager.py",
+)
+PROCESS_DEATH_PATHS = (
+    "AetherAI/app/src/debug/**",
+    "AetherAI/app/src/main/java/com/aetherai/app/agent/**",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousCapabilityGrant*.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/A2aRemoteTaskJournal.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/A2aDelegationCoordinator.kt",
+    "AetherAI/app/src/test/java/com/aetherai/app/data/A2aRemoteTaskJournalTest.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousBackgroundLifecycleCoordinator.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousTriggerEngine.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousDeepControlGuard.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/NousApplication.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
+    "AetherAI/app/src/main/AndroidManifest.xml",
+    "AetherAI/app/src/debug/AndroidManifest.xml",
+    "AetherAI/gradlew",
+    "AetherAI/gradle/wrapper/gradle-wrapper.jar",
+    "AetherAI/gradle/wrapper/gradle-wrapper.properties",
+    ".github/workflows/agent-process-death.yml",
+    "scripts/test-agent-process-death.sh",
+    "scripts/run-agent-process-death-ci.sh",
+)
 
-def required_checks_for_paths(paths: list[str]) -> tuple[list[str], str]:
-    """Select required exact-head gates from the changed-file scope."""
-    normalized = [path.lower() for path in paths]
-    android_scope = any(
-        path.startswith(("aetherai/app/", "aetherai/build.gradle", "aetherai/settings.gradle", "gradle/"))
-        or path in {"build.gradle.kts", "settings.gradle.kts", "gradle.properties"}
-        for path in normalized
-    )
+
+def matches_any_path(paths: list[str], patterns: tuple[str, ...]) -> bool:
+    return any(fnmatch.fnmatchcase(path, pattern) for path in paths for pattern in patterns)
+
+
+def required_checks_for_paths(paths: list[str], base_branch: str = "main") -> tuple[list[str], str]:
+    """Select hard-required gates without demanding main-only workflows on stacked PRs."""
+    targets_main = base_branch == "main"
     checks = list(REQUIRED_CHECKS["docs"])
-    if android_scope:
+    android_scope = matches_any_path(paths, ANDROID_CI_PATHS)
+
+    if targets_main and matches_any_path(paths, CONTINUITY_PATHS):
+        checks.extend(REQUIRED_CHECKS["continuity"])
+    if targets_main and android_scope:
         checks.extend(REQUIRED_CHECKS["android"])
+    if targets_main and matches_any_path(paths, PROCESS_DEATH_PATHS):
+        checks.extend(REQUIRED_CHECKS["process_death"])
+
+    # Recovery Snapshot explicitly supports pull_request on any base branch
+    # for these manager/snapshot files and runs the manager's regression tests.
+    if matches_any_path(paths, RECOVERY_SNAPSHOT_PATHS):
+        checks.extend(REQUIRED_CHECKS["recovery_snapshot"])
+
     return list(dict.fromkeys(checks)), ("android" if android_scope else "docs")
 
 
@@ -130,7 +187,7 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         required_checks: list[str] = []
         scope = "unknown"
         if isinstance(changed_paths, list):
-            required_checks, scope = required_checks_for_paths(changed_paths)
+            required_checks, scope = required_checks_for_paths(changed_paths, pr.get("base_branch") or "main")
             check_statuses = exact_head_check_statuses(pr, required_checks)
         severity, reasons, actions = "info", [], []
         if age is not None and age >= 7:
@@ -208,7 +265,9 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         "main_sha":snapshot.get("main_sha"),"open_pr_count":len(prs),
         "finding_counts":counts,"findings":findings,
         "policy":{"read_only":True,"stale_medium_days":3,"stale_high_days":7,
-          "note":"PR updated_at is an inactivity proxy. Required gates are classified from changed paths and must have a completed successful run on the exact current PR head; missing, pending, skipped, cancelled and failed gates are not passes. Review query absence is never treated as zero."}
+          "main_targeted_gates":"Continuity, Android CI and process-death are hard-required only on PRs targeting main; stacked PRs defer these gates to the eventual main-targeting parent. Exact-head child runs remain useful extra evidence.",
+          "recovery_snapshot_scope":"Required for any PR base branch when paths match .github/workflows/agent-recovery-snapshot.yml pull_request.paths.",
+          "note":"PR updated_at is an inactivity proxy. Required gates are classified from changed paths and base branch and must have a completed successful run on the exact current PR head; missing, pending, skipped, cancelled and failed gates are not passes. Review query absence is never treated as zero."}
     }
 
 def markdown(report: dict) -> str:
