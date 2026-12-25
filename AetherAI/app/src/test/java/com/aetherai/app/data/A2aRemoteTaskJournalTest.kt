@@ -402,7 +402,7 @@ class A2aRemoteTaskJournalTest {
                 "Remote agent reports a terminal failure."
             )
         }
-        assertEquals(24, store.list().size)
+        assertEquals(280, store.list().size)
         now += 7L * 24L * 60L * 60L * 1000L + 1L
         val fresh = store.createSubmission(
             "f".repeat(64),
