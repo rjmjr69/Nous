@@ -92,6 +92,14 @@ def fetch_live_workflow_run(repository: str, run_id: str, token: str) -> dict[st
     return _github_json(f"https://api.github.com/repos/{repository}/actions/runs/{run_id}", token)
 
 
+def should_require_live_main_match(event_name: str | None) -> bool:
+    """Only PR validation can compare current main to a committed ledger.
+
+    A main-push workflow cannot know its resulting commit SHA from inside that
+    same commit, so requiring equality there would make every main push fail.
+    """
+    return event_name == "pull_request"
+
 def violations(
     docs: Path,
     *,
@@ -337,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
         live_workflow_runs=live_workflow_runs,
         # A main push cannot embed its resulting SHA in the commit that triggered it.
         # Compare main against the ledger on PR validation; a later PR refreshes the ledger.
-        require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
+        require_live_main_match=should_require_live_main_match(os.environ.get("GITHUB_EVENT_NAME")),
         require_live_workflow_runs=os.environ.get("GITHUB_ACTIONS") == "true",
         skip_candidate_head_match=skip_candidate_head_match,
     )
