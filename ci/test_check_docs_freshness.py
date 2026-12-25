@@ -108,6 +108,32 @@ class DocsFreshnessTest(unittest.TestCase):
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live)
             self.assertTrue(any("live head SHA disagrees" in error for error in errors), errors)
 
+    def test_confirmed_merged_candidate_is_valid_after_mainline_merge(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "closed",
+                "merged": True,
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            self.assertEqual(
+                violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live),
+                [],
+            )
+
+    def test_closed_unmerged_candidate_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "closed",
+                "merged": False,
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live)
+            self.assertTrue(any("neither open nor confirmed merged" in error for error in errors), errors)
+
     def test_live_pr_base_mismatch_fails_for_pull_request_validation(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
