@@ -1,15 +1,16 @@
-# Live integration update — 2026-12-25T04:53:50Z
+# Live integration update — 2026-12-25T08:38:53Z
 
-Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / `1.10.324` / versionCode 378. Build380 remains protected.
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / versionName `1.10.324` / versionCode 378. Preserve the installed Build380.
 
-PR #210 parent `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main; all five exact-head gates passed. PR #283 `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity.
+PR #210 is the current integration parent at head `6dfe122e5b989ff5956677a970061f59acfe7bdc`, 675 ahead / 1 behind main. Android Full/Lite, process-death, Docs Hygiene, Agent Continuity and release validation all passed on this exact head. Fresh independent approval and Galaxy S23 acceptance remain outstanding.
 
-PR #339 head `d0e0e838eb528f28a589f722eb6b6fb4704f59a7`, 70 ahead / 0 behind #283. Rollback cleanup retains two hidden `IDENTITY_AMBIGUOUS` rows per identity; the previous coordinator rejects multiple matches. Quarantine cap 128 identities; journal capacity 280 rows (24 active + 256 sentinels). Docs `51727563654` and Continuity `51727563563` passed; Android Full/Lite `51727563611` and process-death `51727563557` are running. The previous eda8b26 Android/Continuity failures were due to process_registry schema only; job IDs and allowed statuses are now recorded.
+PR #339 was merged into connected-agent PR #283 at merge commit `4725d04ba17bc821112580552c00bdf11487123d`. Current #283 head is `e8218b77dc980782f126098adcf6428d6116b8bc`; its Android Full/Lite, process-death, Docs and Continuity gates passed. It is 543 ahead / 4 behind current #210; synchronize and rerun all four gates before integration.
 
-PR #337 freshness gate's prior c568fbb run exposed the same ledger schema problem. This checkpoint repairs the registry and syncs Dropbox revision pointers. Validation mirror #341 must be updated to the new branch head before final checks.
+PR #337 documentation-freshness gate has a test-fixture repair commit `df75c49aca46c10ba45fca1abbda41f29f40e602` and current-ledger refresh `533e0e580dc922b1c12c38d7f70f1de9eadf47fe`. Fresh exact-head CI is pending. Previous Docs Hygiene failed six unit tests due fixture metadata/token-boundary mismatches; no merge is authorized until current tests pass and independent approval is recorded.
 
-Dropbox continuation handoff/master/control/roadmap are at revisions 181/269/322/249. No merge to main, release signing, new APK or device acceptance is claimed. Protect Build380.
+PR #280 Build395 repair checks passed on its prior exact head but it is 5 commits behind main. PR #311 development-manager checks passed on its exact head but it is also 5 behind main; child #329 has Docs and Recovery Snapshot passing. Both require reconciliation, current-head validation and independent approval.
 
+No feature branch has been merged into main in this checkpoint. Build378 remains the last verified integrated release; no new APK, signing or owner-device acceptance is claimed.
 ---
 
 # Live integration update — 2026-12-25T04:51:24Z
