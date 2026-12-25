@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_docs_freshness import violations  # noqa: E402
+from check_docs_freshness import should_require_live_main_match, violations  # noqa: E402
 
 MAIN_SHA = "8e5f8c990de392563c1bb99f6de516f4b7915c40"
 PR_SHA = "a787dcda3f553d82d45d89d251662c17b59766af"
@@ -52,6 +52,10 @@ class DocsFreshnessTest(unittest.TestCase):
         )
         return docs
 
+    def test_live_main_sha_is_checked_on_prs_not_main_pushes(self) -> None:
+        self.assertTrue(should_require_live_main_match("pull_request"))
+        self.assertFalse(should_require_live_main_match("push"))
+        self.assertFalse(should_require_live_main_match("schedule"))
     def test_current_consistent_checkpoints_pass(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
