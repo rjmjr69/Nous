@@ -96,7 +96,7 @@
       "Verify artifact provenance, checksums and signing continuity before release.",
       "Preserve Build380; do not overwrite the installed owner-tested baseline."
     ],
-    "next": "Finish parent exact-head Android and process-death gates. Integrate the connected-agent child only after its unresolved review findings are fixed and exact-head checks rerun; then synchronize the one-commit main divergence and obtain independent review/owner acceptance.",
+    "next": "Obtain fresh independent approval of PR #339 exact head; integrate #339 into #283 and rerun all four #283 gates; synchronize #283 with #210 and rerun all parent gates. Preserve Build380 and do not merge to main before owner device acceptance.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -4314,7 +4314,7 @@
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-      "status": "exact_head_android_process_death_running_docs_continuity_release_passed",
+      "status": "exact_head_all_five_gates_passed_independent_review_and_device_acceptance_pending",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
     },
     {
@@ -4348,10 +4348,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
-      "status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_pending",
+      "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
+      "status": "all_four_exact_head_gates_passed_independent_review_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 62,
+      "ahead": 72,
       "behind": 0
     }
   ],
@@ -4438,7 +4438,7 @@
       {"name": "Android Full/Lite", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828243"},
       {"name": "Process-death/no-replay", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828169"},
       {"name": "Docs Hygiene", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828199"},
-      {"name": "Agent Continuity", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992d9acc65339fca2", "run_id": "51728828187"}
+      {"name": "Agent Continuity", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828187"}
     ],
     "followup_fixes": [
       "Retain two IDENTITY_AMBIGUOUS legacy journal rows per quarantined identity: the merge-base coordinator blocks only when multiple matching rows exist, so one sentinel would be actionable after rollback.",
