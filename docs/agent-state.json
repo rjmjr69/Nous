@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T01:42:00Z",
+  "updated_at_utc": "2026-12-25T01:48:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -56,33 +56,33 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "success",
+        "status": "in_progress",
         "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51665528458"
+        "run_id": "51702095219"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
+        "status": "in_progress",
         "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51665528428"
+        "run_id": "51702095335"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
         "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51665528370"
+        "run_id": "51702095246"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
         "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51665528368"
+        "run_id": "51702095270"
       },
       {
         "name": "Release workflow validation",
         "status": "success",
         "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51665528426"
+        "run_id": "51702095225"
       },
       {
         "name": "Fresh independent review",
@@ -734,27 +734,31 @@
         "ahead": 450,
         "behind": 0
       },
-      "status": "exact_head_gates_passed_three_open_review_threads_followup_child_in_progress",
+      "status": "exact_head_all_four_checks_passed_three_review_findings_open_followup_339",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "pending",
-          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
+          "status": "success",
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
+          "run_id": "51694830044"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "pending",
-          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
+          "status": "success",
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
+          "run_id": "51694830040"
         },
         {
           "name": "Docs Hygiene",
-          "status": "pending",
-          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
+          "status": "success",
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
+          "run_id": "51694830125"
         },
         {
           "name": "Agent Continuity",
-          "status": "pending",
-          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
+          "status": "success",
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
+          "run_id": "51694830071"
         }
       ],
       "owner_gates": [
@@ -835,44 +839,39 @@
         "ahead": 671,
         "behind": 0
       },
-      "status": "parent_integration_candidate_checks_passed_independent_review_pending",
+      "status": "exact_head_android_full_lite_and_process_death_running_docs_continuity_release_passed",
       "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
       "next": "Integrate the validated Connected Agents child after exact-head checks and fresh review.",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "success",
+          "status": "in_progress",
           "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-          "run_id": "51665528458"
+          "run_id": "51702095219"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "success",
+          "status": "in_progress",
           "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-          "run_id": "51665528428"
+          "run_id": "51702095335"
         },
         {
           "name": "Docs Hygiene",
           "status": "success",
           "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-          "run_id": "51665528370"
+          "run_id": "51702095246"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
           "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-          "run_id": "51665528368"
+          "run_id": "51702095270"
         },
         {
           "name": "Release validation",
           "status": "success",
           "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-          "run_id": "51665528426"
-        },
-        {
-          "name": "Independent review",
-          "status": "unverified",
-          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
+          "run_id": "51702095225"
         }
       ],
       "owner_gates": [
@@ -4125,7 +4124,7 @@
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-      "status": "parser_selective_child_338_merged_parent_exact_head_validation_running",
+      "status": "exact_head_android_process_death_running_docs_continuity_release_passed",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
     },
     {
@@ -4139,7 +4138,7 @@
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
       "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "status": "exact_head_full_lite_process_death_docs_continuity_passed_three_review_findings_open_fix_child_in_progress",
+      "status": "all_four_exact_head_checks_passed_three_review_findings_open_followup_339",
       "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
     },
     {
