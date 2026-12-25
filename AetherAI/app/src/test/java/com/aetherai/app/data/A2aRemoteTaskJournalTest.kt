@@ -325,6 +325,39 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun hiddenRollbackSentinelsLeaveCapacityForTwentyFourActiveTasks() {
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_journal_hidden_sentinel_capacity", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val store = A2aRemoteTaskJournal(prefs, TestCipher(), gate())
+
+        repeat(24) { index ->
+            val fingerprint = index.toString(16).padStart(64, '0')
+            val origin = "https://agent-$index.example.com"
+            val remoteId = "reused-$index"
+            val first = store.createSubmission(fingerprint, origin, "First duplicate")
+            store.recordRemoteTask(first.localId, remoteId, null, A2aRemoteJournalState.WORKING, "Working")
+            val second = store.createSubmission(fingerprint, origin, "Second duplicate")
+            store.recordRemoteTask(second.localId, remoteId, null, A2aRemoteJournalState.WORKING, "Working")
+            assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
+        }
+
+        repeat(24) { index ->
+            store.createSubmission(
+                (index + 100).toString(16).padStart(64, '0'),
+                "https://active-$index.example.com",
+                "Active task $index"
+            )
+        }
+
+        assertEquals(24, store.list().size)
+        val legacyRows = org.json.JSONArray(
+            TestCipher().decrypt(prefs.getString("encrypted_a2a_remote_task_journal_v1", null)!!)
+        )
+        assertEquals(48, legacyRows.length())
+    }
+
+    @Test
     fun ownerCanDismissCompleteAmbiguousIdentityGroupWithoutAffectingOtherAgents() {
         val owner = gate()
         val store = journal("a2a_journal_reviewed_ambiguous_group", owner)
