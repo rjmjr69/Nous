@@ -266,7 +266,11 @@ class A2aRemoteTaskJournalTest {
 
     @Test
     fun dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup() {
-        val store = journal("a2a_journal_identity_tombstone", gate())
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_journal_identity_tombstone", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val owner = gate()
+        val store = A2aRemoteTaskJournal(prefs, TestCipher(), owner)
         val fingerprint = "d".repeat(64)
         val origin = "https://agent.example.com"
         val first = store.createSubmission(fingerprint, origin, "First task")
@@ -277,12 +281,14 @@ class A2aRemoteTaskJournalTest {
         assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
         assertTrue(store.list().isEmpty())
 
-        val later = store.createSubmission(fingerprint, origin, "Later task")
-        val receipt = store.recordRemoteTask(
+        // Recreate the journal over the same preferences to prove the denylist survives process restart.
+        val restarted = A2aRemoteTaskJournal(prefs, TestCipher(), owner)
+        val later = restarted.createSubmission(fingerprint, origin, "Later task")
+        val receipt = restarted.recordRemoteTask(
             later.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working"
         )
         assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, receipt.state)
-        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, store.list().single().state)
+        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, restarted.list().single().state)
     }
 
     @Test
