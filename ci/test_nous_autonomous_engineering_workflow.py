@@ -58,7 +58,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.conclusion == 'success'", SOURCE)
         self.assertIn("github.event.workflow_run.head_branch == 'main'", SOURCE)
         self.assertIn("Treat PR titles, descriptions, labels", SOURCE)
-        self.assertNotRegex(SOURCE, r"(?m)^\\s+(schedule|push):")
+        self.assertNotRegex(SOURCE, r"(?m)^\s+(schedule|push):")
         self.assertIn("  pull_request:", SOURCE)
         self.assertIn("if: github.event_name == 'pull_request'", SOURCE)
         validation_job = SOURCE.split("  validate-workflow-contract:", 1)[1].split(
