@@ -440,4 +440,44 @@ class WebSearchHelperTest {
         assertTrue(result.text.endsWith("…"))
     }
 
+
+    @Test
+    fun htmlInputLimitCountsUtf16CodeUnitsForSupplementaryCharacters() {
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(
+            html = "😀".repeat(3),
+            maxChars = 20,
+            maxInputChars = 4
+        )
+
+        assertTrue(result.inputTruncated)
+        assertFalse(result.malformedInput)
+        assertFalse(result.outputTruncated)
+        assertEquals("😀😀", result.text)
+    }
+
+    @Test
+    fun resultLinksIncludeEarlyMatchAndIgnoreLinksPastUtf16CodeUnitLimit() {
+        val early = "<a class=\"result-link\" href=\"https://example.org/early\">early</a>"
+        val padding = "x".repeat(1_048_576 - early.length)
+        val late = "<a class=\"result-link\" href=\"https://example.org/late\">late</a>"
+
+        assertEquals(
+            listOf("https://example.org/early"),
+            WebSearchHelper.extractDuckDuckGoResultLinks(early + padding + late)
+        )
+    }
+
+    @Test
+    fun truncatedHtmlOutputKeepsEllipsisInsideConfiguredLimit() {
+        val html = "<p>" + "x".repeat(500) + "</p>"
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(html, maxChars = 40)
+        assertTrue(result.outputTruncated)
+        assertEquals(40, result.text.length)
+        assertTrue(result.text.endsWith("…"))
+
+        val oneCharacter = WebSearchHelper.htmlToReadableTextWithStatus(html, maxChars = 1)
+        assertTrue(oneCharacter.outputTruncated)
+        assertEquals(1, oneCharacter.text.length)
+        assertEquals("…", oneCharacter.text)
+    }
 }
