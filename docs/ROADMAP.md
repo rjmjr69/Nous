@@ -1,3 +1,17 @@
+# Live integration update — 2026-12-25T19:47:22Z
+
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
+
+- **#210 Build380 parent:** `195ff3498b1b65ba4c30dc93c7daba90e6c57231`, 677 ahead / 0 behind. Docs, Continuity and Release validation pass; Android `51838113810` and process-death `51838113781` run on exact head. Independent approval and Galaxy S23 acceptance remain pending.
+- **#283 connected agents:** `e8218b77dc980782f126098adcf6428d6116b8bc`, 543 ahead / 7 behind parent. FreeAI is actively executing its owner-authorized UI audit/fix; preserve its work and reconcile after its child branch is delivered.
+- **#311 development manager:** synchronized `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind; Docs/Continuity and Recovery Snapshot passed, Android is running.
+- **#329 process-death scope child:** synchronized `c539c406a7f30c028f2c2ace61df5a978ee8b32e`, 15 ahead / 0 behind #311; Docs Hygiene passed.
+- **#337 freshness:** fixed workflow-name/path binding and added a regression for swapping both run ID and path; corrected exact job start times in process registry. New exact-head checks required after these fixes; no approval yet.
+
+Next: finish current #210/#311 Android and process-death lanes, obtain independent review, then complete #283 after FreeAI's handoff. No merge/release/device acceptance is claimed. CI debug APKs do not replace the installed Build380.
+
+---
+
 # Live integration update — 2026-12-25T19:42:53Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated application Build378 / `1.10.324` / versionCode 378. Preserve working Build380 and Build381 recovery history.
