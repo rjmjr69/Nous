@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -59,6 +60,27 @@ def _line_of(path: Path, token: str) -> int:
     return 1
 
 
+def _contains_exact_fact(label: str, value: str, content: str) -> bool:
+    """Match a complete active-checkpoint token, never a numeric/version prefix."""
+    escaped = re.escape(value)
+    if label in {"main SHA", "active PR head SHA", "active PR", "integrated build"}:
+        pattern = rf"(?<![A-Za-z0-9]){escaped}(?![A-Za-z0-9])"
+    elif label == "version name":
+        pattern = rf"(?<![A-Za-z0-9._-]){escaped}(?![A-Za-z0-9._-])"
+    else:
+        pattern = rf"(?<![A-Za-z0-9]){escaped}(?![A-Za-z0-9])"
+    return re.search(pattern, content) is not None
+
+
+def _gradle_version_metadata(gradle: str) -> tuple[int | None, str | None]:
+    code_match = re.search(r"\bversionCode\s*=\s*(\d+)", gradle)
+    name_match = re.search(r'\bversionName\s*=\s*"([^"]+)"', gradle)
+    return (
+        int(code_match.group(1)) if code_match else None,
+        name_match.group(1) if name_match else None,
+    )
+
+
 def _github_json(url: str, token: str) -> dict[str, Any]:
     request = urllib.request.Request(
         url,
@@ -110,6 +132,8 @@ def violations(
     live_workflow_runs: dict[str, dict[str, Any]] | None = None,
     require_live_main_match: bool = False,
     require_live_workflow_runs: bool = False,
+    require_integrated_source_metadata: bool = False,
+    integrated_gradle_text: str | None = None,
     skip_candidate_head_match: bool = False,
 ) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
@@ -190,27 +214,45 @@ def violations(
     for relative, content in markdown.items():
         path = docs / Path(relative).name
         for label, value in facts:
-            if not value.strip() or value not in content:
+            if not value.strip() or not _contains_exact_fact(label, value, content):
                 errors.append(
                     f"{relative}:{_line_of(path, '# Live')}: active checkpoint does not match "
                     f"agent-state {label} ({value or 'missing'})"
                 )
 
-    gradle_path = docs.parent / "AetherAI" / "app" / "build.gradle.kts"
     build_match = re.search(r"(\d+)", str(main.get("latest_integrated_app_build", "")))
     if not build_match or int(build_match.group(1)) != main.get("version_code"):
         errors.append("docs/agent-state.json: latest_integrated_app_build disagrees with version_code")
 
+    integrated_source_sha = str(main.get("app_source_sha", ""))
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", integrated_source_sha):
+        errors.append("docs/agent-state.json: main_checkpoint.app_source_sha must be a full 40-character commit SHA")
+    if integrated_gradle_text is None:
+        if require_integrated_source_metadata:
+            errors.append("docs/agent-state.json: integrated source Gradle metadata could not be loaded from app_source_sha")
+    else:
+        integrated_code, integrated_name = _gradle_version_metadata(integrated_gradle_text)
+        if integrated_code != main.get("version_code"):
+            errors.append("integrated source Gradle versionCode disagrees with agent-state main_checkpoint.version_code")
+        if integrated_name != main.get("version_name"):
+            errors.append("integrated source Gradle versionName disagrees with agent-state main_checkpoint.version_name")
+
+    gradle_path = docs.parent / "AetherAI" / "app" / "build.gradle.kts"
     try:
-        gradle = gradle_path.read_text(encoding="utf-8")
-        code_match = re.search(r"\bversionCode\s*=\s*(\d+)", gradle)
-        name_match = re.search(r'\bversionName\s*=\s*"([^"]+)"', gradle)
-        if not code_match or int(code_match.group(1)) != main.get("version_code"):
-            errors.append("AetherAI/app/build.gradle.kts: versionCode disagrees with agent-state main_checkpoint.version_code")
-        if not name_match or name_match.group(1) != main.get("version_name"):
-            errors.append("AetherAI/app/build.gradle.kts: versionName disagrees with agent-state main_checkpoint.version_name")
+        candidate_gradle = gradle_path.read_text(encoding="utf-8")
+        candidate_code, candidate_name = _gradle_version_metadata(candidate_gradle)
+        integrated_code = main.get("version_code")
+        integrated_name = main.get("version_name")
+        if candidate_code is None or candidate_code <= 0:
+            errors.append("AetherAI/app/build.gradle.kts: candidate versionCode is missing or invalid")
+        elif isinstance(integrated_code, int) and candidate_code < integrated_code:
+            errors.append("AetherAI/app/build.gradle.kts: candidate versionCode is lower than the integrated baseline")
+        if not candidate_name:
+            errors.append("AetherAI/app/build.gradle.kts: candidate versionName is missing or invalid")
+        elif candidate_code == integrated_code and candidate_name != integrated_name:
+            errors.append("AetherAI/app/build.gradle.kts: candidate versionName changed without a versionCode increase")
     except OSError as exc:
-        errors.append(f"AetherAI/app/build.gradle.kts: cannot read app version metadata ({exc})")
+        errors.append(f"AetherAI/app/build.gradle.kts: cannot read candidate app version metadata ({exc})")
 
     if live_pr is not None:
         live_head = live_pr.get("head") if isinstance(live_pr.get("head"), dict) else {}
@@ -259,6 +301,21 @@ def violations(
                         "belongs to a different head SHA"
                     )
                     continue
+                expected_workflow_path = check_item.get("workflow_path")
+                if not isinstance(expected_workflow_path, str) or not expected_workflow_path:
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} lacks an expected workflow_path"
+                    )
+                else:
+                    live_workflow_path = live_run.get("path")
+                    if isinstance(live_workflow_path, str):
+                        live_workflow_path = live_workflow_path.split("@", 1)[0]
+                    if live_workflow_path != expected_workflow_path:
+                        errors.append(
+                            f"agent-state.json: active candidate check {index} run {run_id} "
+                            f"workflow path {live_workflow_path or 'missing'} does not match "
+                            f"{expected_workflow_path}"
+                        )
                 live_status = live_run.get("status")
                 live_conclusion = live_run.get("conclusion")
                 if expected_status == "success" and (
@@ -309,6 +366,7 @@ def main(argv: list[str] | None = None) -> int:
 
     live_pr = None
     live_workflow_runs: dict[str, dict[str, Any]] = {}
+    integrated_gradle_text: str | None = None
     skip_candidate_head_match = False
     if os.environ.get("GITHUB_ACTIONS") == "true":
         repository = os.environ.get("GITHUB_REPOSITORY", "")
@@ -316,9 +374,23 @@ def main(argv: list[str] | None = None) -> int:
         try:
             state = json.loads((args.docs / "agent-state.json").read_text(encoding="utf-8"))
             candidate = state.get("active_integration_candidate", {})
+            main_checkpoint = state.get("main_checkpoint", {})
             number = candidate.get("pr") if isinstance(candidate, dict) else None
             if not repository or not token or type(number) is not int:
                 raise ValueError("GITHUB_REPOSITORY, GITHUB_TOKEN and active candidate PR number are required")
+            source_sha = main_checkpoint.get("app_source_sha") if isinstance(main_checkpoint, dict) else None
+            if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", source_sha):
+                raise ValueError("main_checkpoint.app_source_sha must be a full commit SHA")
+            try:
+                integrated_result = subprocess.run(
+                    ["git", "show", f"{source_sha}:AetherAI/app/build.gradle.kts"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+            except subprocess.CalledProcessError as exc:
+                raise ValueError(f"unable to read integrated Gradle metadata at {source_sha}") from exc
+            integrated_gradle_text = integrated_result.stdout
             live_pr = fetch_live_pull_request(repository, number, token)
             live_main_sha = fetch_live_main_sha(repository, token)
             for check_item in candidate.get("checks", []):
@@ -347,6 +419,8 @@ def main(argv: list[str] | None = None) -> int:
         # Compare main against the ledger on PR validation; a later PR refreshes the ledger.
         require_live_main_match=should_require_live_main_match(os.environ.get("GITHUB_EVENT_NAME")),
         require_live_workflow_runs=os.environ.get("GITHUB_ACTIONS") == "true",
+        require_integrated_source_metadata=os.environ.get("GITHUB_ACTIONS") == "true",
+        integrated_gradle_text=integrated_gradle_text,
         skip_candidate_head_match=skip_candidate_head_match,
     )
     if errors:
