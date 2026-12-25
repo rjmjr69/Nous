@@ -1,3 +1,16 @@
+# Live checkpoint — 2026-12-25T04:36:37Z (UTC)
+
+- Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified mainline app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the owner's protected working installation; no replacement install or release is claimed.
+- PR #210 integration parent: `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main. Exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation all passed (runs 51702095219, 51702095335, 51702095246, 51702095270, 51702095225). Fresh independent approval and Galaxy S23 acceptance remain outstanding.
+- PR #283 Connected Agents/Jarvis: `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed (51694830044, 51694830040, 51694830125, 51694830071). Three review findings were delegated to child PR #339.
+- PR #339 child branch: `fix/a2a-ambiguous-journal-review-20261225`, current source head `e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba`, 40 ahead / 0 behind #283. It now persists ambiguous journal rows before encrypted tombstones, checks tombstone persistence, verifies quarantine storage before submission egress, blocks refresh/cancel before provider contact when the identity is quarantined, and includes regression tests for unreadable quarantine storage and persistence after cleanup. The Compose duplicate-label test selector was also corrected in commit `037a8c4194c467de88b54fcba127636b4e07950c`.
+- Validation caveat: workflow runs 51725389794 (Docs success), 51725389783 (Continuity success), 51725389790 (process-death cancelled), and 51725389792 (Android still running at last check) belong to the earlier head `037a8c4194c467de88b54fcba127636b4e07950c`, not the latest code head. They do not validate the later journal/coordinator fixes. No exact-head workflow run was returned for `e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba` at this checkpoint.
+- Remaining review blocker: CodeRabbit identified rollback compatibility risk if an older build ignores the separate tombstone key. This is not yet resolved; do not merge #339 or #283 until it is addressed, all exact-head checks pass, and a fresh independent review has no remaining major findings.
+- PR #337 documentation freshness gate: branch `chore/docs-freshness-gate-20261224` is 65 ahead / 0 behind main; exact-head Docs Hygiene, Continuity and Android Full/Lite were reported successful on its recorded head. No independent approval is recorded.
+- Next: resolve rollback-compatible quarantine representation; refresh current PR/ledger head pointers; run Full/Lite, process-death, Docs and Continuity on the final exact #339 head; obtain fresh review; merge #339 into #283, rerun #283 gates, synchronize #283 with #210, then rerun parent gates. Do not merge #210 to main before independent approval and owner device acceptance.
+
+---
+
 # Live checkpoint — 2026-12-25 02:00 UTC
 
 - Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; mainline app baseline is Build378 / 1.10.324 / code 378. Build380 remains protected and unchanged.
