@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T07:03:09Z",
+  "updated_at_utc": "2026-12-25T07:04:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -845,14 +845,14 @@
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
-          "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+          "status": "success",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
           "run_id": "51702095219"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+          "status": "success",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
           "run_id": "51702095335"
         },
         {
@@ -1025,7 +1025,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Corrected process_registry records now carry valid status values and job identifiers. Rerun exact-head Continuity, Android Full/Lite and process-death on the new branch head. If green, obtain fresh independent review, merge #339 into #283, rerun #283, synchronize #283 with #210 and rerun parent gates.",
+  "next_action": "All four gates passed on A2A source revision edbb155. Handoff, roadmap and ledger pointer updates have advanced PR #339 to a documentation-only head; rerun Android Full/Lite, process-death, Docs and Continuity on that final head. Then obtain independent review, integrate #339 into #283, rerun #283, synchronize #283 with #210 and rerun parent gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4348,10 +4348,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
-      "status": "all_four_exact_head_gates_passed_independent_review_pending",
+      "head_sha": "e5399375ada0ba15aeb2cd79d090f8bf0a7d3ba6",
+      "status": "docs_updated_exact_head_validation_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 72,
+      "ahead": 77,
       "behind": 0
     }
   ],
@@ -4431,9 +4431,12 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "all_four_exact_head_gates_passed_independent_review_pending",
+    "followup_status": "validated_source_head_passed_all_four_gates_docs_followups_need_exact_head_rerun_independent_review_pending",
     "followup_pr": 339,
-    "followup_head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
+    "followup_head_sha": "e5399375ada0ba15aeb2cd79d090f8bf0a7d3ba6",
+    "followup_pr_head_before_ledger_commit": "e5399375ada0ba15aeb2cd79d090f8bf0a7d3ba6",
+    "followup_validation_source_head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
+    "followup_head_note": "The four listed passing runs validate source revision edbb155. Later documentation-only commits updated handoff, roadmap and ledger; this pointer records the PR head immediately before this ledger update. All four gates must be rerun on the resulting PR head before merge.",
     "followup_checks": [
       {"name": "Android Full/Lite", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828243"},
       {"name": "Process-death/no-replay", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828169"},
@@ -4484,7 +4487,8 @@
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation"
     ],
     "followup_remaining": [
-      "Obtain fresh independent review of the exact PR #339 head and the two-sentinel rollback invariant.",
+      "Rerun Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the final PR #339 head after documentation-only commits.",
+      "Obtain fresh independent review of the exact PR #339 head and two-sentinel rollback invariant.",
       "After approval, integrate #339 into #283 and rerun all four exact-head gates on #283; then synchronize #283 with #210 and rerun all parent gates."
     ]
   },
