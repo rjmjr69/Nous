@@ -185,6 +185,75 @@ class DocsFreshnessTest(unittest.TestCase):
             )
             self.assertTrue(any("run 123 belongs to a different head SHA" in error for error in errors), errors)
 
+    def test_historical_sha_cannot_satisfy_active_checkpoint_facts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            (docs / "ACTIVE_HANDOFF.md").write_text(
+                "# Live checkpoint — 2026-12-24 current checkpoint\\n"
+                "This active checkpoint intentionally omits current repository facts.\\n"
+                "---\\n"
+                f"Historical section: Main {MAIN_SHA}; PR #210 head {PR_SHA}; Build378; versionName 1.10.324.\\n"
+            )
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("active checkpoint does not match agent-state main SHA" in error for error in errors), errors)
+
+    def test_claimed_success_must_match_live_run_conclusion(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live_pr = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr=live_pr,
+                live_workflow_runs={"123": {"head_sha": PR_SHA, "status": "completed", "conclusion": "failure"}},
+                require_live_workflow_runs=True,
+            )
+            self.assertTrue(any("recorded success but live status is completed/failure" in error for error in errors), errors)
+
+    def test_claimed_success_cannot_be_live_in_progress(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live_pr = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr=live_pr,
+                live_workflow_runs={"123": {"head_sha": PR_SHA, "status": "in_progress", "conclusion": None}},
+                require_live_workflow_runs=True,
+            )
+            self.assertTrue(any("recorded success but live status is in_progress/None" in error for error in errors), errors)
+
+    def test_success_check_requires_run_id(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            state_path = docs / "agent-state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["active_integration_candidate"]["checks"][0].pop("run_id")
+            state_path.write_text(json.dumps(state))
+            live_pr = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr=live_pr,
+                require_live_workflow_runs=True,
+            )
+            self.assertTrue(any("claims success without a workflow run ID" in error for error in errors), errors)
+
     def test_live_workflow_run_exact_candidate_head_passes(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
