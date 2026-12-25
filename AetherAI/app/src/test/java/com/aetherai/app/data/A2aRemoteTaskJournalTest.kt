@@ -236,6 +236,33 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun ownerReviewedAmbiguousGroupCleanupRestoresCapacityForNewSubmissions() {
+        val store = journal("a2a_journal_reviewed_ambiguous_capacity", gate())
+        repeat(22) { index ->
+            store.createSubmission(
+                index.toString().padStart(64, '0'),
+                "https://agent.example.com",
+                "Filler task $index"
+            )
+        }
+        val fingerprint = "e".repeat(64)
+        val first = store.createSubmission(fingerprint, "https://agent.example.com", "First duplicate")
+        store.recordRemoteTask(first.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+        val second = store.createSubmission(fingerprint, "https://agent.example.com", "Second duplicate")
+        store.recordRemoteTask(second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+
+        assertEquals(24, store.list().size)
+        assertTrue(runCatching {
+            store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity blocked")
+        }.isFailure)
+
+        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId))
+        val recovered = store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity recovered")
+        assertEquals(23, store.list().size)
+        assertTrue(store.list().any { it.localId == recovered.localId })
+    }
+
+    @Test
     fun ownerCanDismissCompleteAmbiguousIdentityGroupWithoutAffectingOtherAgents() {
         val owner = gate()
         val store = journal("a2a_journal_reviewed_ambiguous_group", owner)
