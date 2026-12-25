@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:53:50Z",
+  "updated_at_utc": "2026-12-25T08:38:53Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,52 +37,57 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-    "code_head_before_ledger_commit": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+    "head_sha": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
+    "code_head_before_ledger_commit": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
     "base": "main",
-    "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
+    "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": false,
     "purpose": "Build380 keyless-first NOUS integration parent with unified capability catalog, keyless provider routing, privacy-safe messaging, and Build395/396 groundwork.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "EXACT_HEAD_GATES_PASSED_AWAITING_SYNC_REVIEW_AND_OWNER_ACCEPTANCE",
     "ahead_behind": {
-      "ahead": 672,
+      "ahead": 675,
       "behind": 1
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "success",
-        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51702095219"
+        "head_sha": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
+        "run_id": "51746955321",
+        "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Process-death/no-replay",
         "status": "success",
-        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51702095335"
+        "head_sha": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
+        "run_id": "51746955258",
+        "workflow_path": ".github/workflows/agent-process-death.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51702095246"
+        "head_sha": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
+        "run_id": "51746955257",
+        "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51702095270"
+        "head_sha": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
+        "run_id": "51746955372",
+        "workflow_path": ".github/workflows/agent-continuity.yml"
       },
       {
         "name": "Release workflow validation",
         "status": "success",
-        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
-        "run_id": "51702095225"
+        "head_sha": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
+        "run_id": "51746955296",
+        "workflow_path": ".github/workflows/release-validation.yml"
       },
       {
         "name": "Fresh independent review",
         "status": "unverified",
-        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2"
+        "head_sha": "6dfe122e5b989ff5956677a970061f59acfe7bdc"
       }
     ],
     "owner_gates": [
@@ -90,7 +95,7 @@
       "Complete owner Galaxy S23 Full/Lite acceptance; preserve installed Build380.",
       "Verify exact resulting main SHA CI and APK provenance/checksums after mainline merge."
     ],
-    "next": "Finish PR #339 exact-head Full/Lite and process-death validation plus independent review. Then merge #339 into #283, resolve the three addressed findings, synchronize #283 with parent #210 head 4e17202, rerun all four #283 gates, and integrate into #210. Keep #210 out of main until fresh approval and Galaxy S23 owner acceptance."
+    "next": "PR #339 was merged into #283 at merge commit 4725d04ba17bc821112580552c00bdf11487123d. Current #283 head is e8218b77dc980782f126098adcf6428d6116b8bc; synchronize it with current #210 head 6dfe122e5b989ff5956677a970061f59acfe7bdc, rerun its four exact-head gates, then obtain fresh independent approval and Galaxy S23 owner acceptance before any main merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -2056,16 +2061,16 @@
   "latest_connected_agent_parent_sync": {
     "date": "2026-12-25",
     "parent_pr": 210,
-    "parent_head": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+    "parent_head": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-    "validation": "All four exact-head checks passed on #283. Three review findings remain open and are addressed by child PR #339; merge child only after its exact-head gates and independent review pass."
+    "head": "e8218b77dc980782f126098adcf6428d6116b8bc",
+    "validation": "PR #339 merged into #283 at 4725d04ba17bc821112580552c00bdf11487123d. Current #283 exact-head Android Full/Lite, process-death, Docs and Continuity checks passed. #283 remains 543 commits ahead / 4 behind current #210 and must be synchronized and revalidated."
   },
   "latest_a2a_journal_reliability_repair": {
     "date": "2026-12-25",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-    "status": "parent_exact_head_checks_passed_followup_child_validation_running",
+    "head_sha": "e8218b77dc980782f126098adcf6428d6116b8bc",
+    "status": "child_pr_339_merged_into_parent_283_parent_checks_passed_parent_sync_pending",
     "fixes": [
       "Preserve validated remote task IDs when optional contextId is oversized.",
       "Quarantine duplicate remote task IDs and disable remote controls.",
@@ -2084,21 +2089,22 @@
       "ambiguousIdentityGroupRequiresOwnerReviewAndRemovesAllMatchingLocalRows"
     ],
     "remaining": [
-      "Exact-head Full/Lite and process-death validation for child PR #339",
-      "Fresh independent review of exact child head",
-      "Merge #339 into #283, then synchronize #283 with #210 and rerun all four exact-head gates"
+      "Synchronize #283 with current #210 head 6dfe122e5b989ff5956677a970061f59acfe7bdc (current comparison: 543 ahead / 4 behind).",
+      "Rerun Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the synchronized #283 exact head.",
+      "Obtain fresh independent approval before integrating the #210/#283 feature stack into main.",
+      "Complete owner Galaxy S23 acceptance while preserving installed Build380."
     ],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "docs_continuity_passed_android_full_lite_and_process_death_running",
+    "followup_status": "merged_into_parent_pr_283",
     "followup_pr": 339,
-    "followup_head_sha": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
+    "followup_head_sha": "64c6319faf8690699d897a82462d0bd8c37af91a",
     "followup_fixes": [
       "Retain two IDENTITY_AMBIGUOUS legacy journal rows per quarantined identity; the previous coordinator rejects only multiple matches.",
       "Cap quarantine at 128 identities and journal at 280 rows (24 active plus 256 sentinels).",
       "Correct Compose visibility assertions, fill 280-row capacity tests, and include A2A journal paths in process-death workflow triggers.",
       "Persist ambiguous journal rows before encrypted tombstone persistence in both receipt paths and verify tombstone writes.",
       "Verify encrypted quarantine storage before task submission egress; reject quarantined identities before refresh/cancel network calls.",
-      "Retain one hidden IDENTITY_AMBIGUOUS legacy journal sentinel after cleanup for rollback safety; current app hides it using encrypted hidden-identity set.",
+      "Retain two hidden IDENTITY_AMBIGUOUS legacy journal sentinels after cleanup for rollback safety; current app hides it using encrypted hidden-identity set.",
       "Bound journal to 280 rows and 192 KiB plaintext / 300,000 encrypted characters for 24 active tasks plus 256 hidden sentinels."
     ],
     "followup_tests": [
@@ -2112,8 +2118,8 @@
       "hiddenRollbackSentinelsLeaveCapacityForTwentyFourActiveTasks"
     ],
     "followup_remaining": [
-      "Complete Android Full/Lite and process-death/no-replay on exact head d0e0e83.",
-      "Obtain fresh independent review of the two-sentinel rollback invariant."
+      "Synchronize parent PR #283 with current PR #210 head and rerun all required exact-head gates.",
+      "Obtain fresh independent review/approval for the integrated parent stack."
     ]
   }
 }
