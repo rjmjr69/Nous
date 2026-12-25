@@ -1,12 +1,13 @@
-# Live checkpoint — 2026-12-25 01:52 UTC
+# Live checkpoint — 2026-12-25 03:50 UTC
 
-- Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; mainline app baseline is Build378 / 1.10.324 / code 378. Build380 remains protected.
-- Parent PR #210 head is `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main. PR #338's selective parser port is merged. Parent Docs, Continuity and release validation passed; Android Full/Lite and process-death are running.
-- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed all four exact-head checks. Three review findings remain open; draft PR #339 addresses them.
-- PR #337 now also verifies that each recorded active-candidate workflow run ID actually belongs to the candidate's exact head SHA. Regression tests cover stale run evidence. This extends the gate beyond checking that a ledger SHA merely matches itself.
-- The previous Docs Hygiene failure on PR #337 was caused by the stale #210 head after #338 merged. The active checkpoint and exact run IDs are now refreshed; this latest change needs fresh exact-head validation.
+- Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; mainline app baseline remains Build378 / 1.10.324 / code 378. Build380 remains protected and unchanged.
+- Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main. Exact-head Android Full/Lite `51702095219`, process-death/no-replay `51702095335`, Docs Hygiene `51702095246`, Agent Continuity `51702095270`, and release validation `51702095225` all passed.
+- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity. Three review findings remain open pending child integration.
+- Draft PR #339 current head `45cb7057b38c608b839e3b021a2feaf2ef12e183` preserves per-row timestamps; stores encrypted persistent identity-quarantine tombstones; binds owner cleanup to exact reviewed group membership; identifies the paired agent; and blocks coordinator refresh/cancel for a single tombstoned identity. Docs `51719709855` and Continuity `51719709709` passed; Android Full/Lite `51719709767` and process-death `51719709769` are running.
+- PR #337 docs freshness gate head `8d89bccf407cd96350efae7ef896e62b060ad661`: Docs Hygiene `51703224375`, Agent Continuity `51703224390`, and Android Full/Lite `51703224392` all passed. The branch now records the completed parent gates and the current #339 follow-up head.
+- PR #306 is closed as superseded by #338; its branch remains retained for audit.
 
-No merge of #210 to main, release signing, or new device acceptance is claimed.
+No mainline merge of #210, production signing, release or new device acceptance is claimed.
 
 ---
 
