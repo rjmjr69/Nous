@@ -167,6 +167,10 @@ def violations(
                 )
 
     gradle_path = docs.parent / "AetherAI" / "app" / "build.gradle.kts"
+    build_match = re.search(r"(\d+)", str(main.get("latest_integrated_app_build", "")))
+    if not build_match or int(build_match.group(1)) != main.get("version_code"):
+        errors.append("docs/agent-state.json: latest_integrated_app_build disagrees with version_code")
+
     try:
         gradle = gradle_path.read_text(encoding="utf-8")
         code_match = re.search(r"\bversionCode\s*=\s*(\d+)", gradle)
