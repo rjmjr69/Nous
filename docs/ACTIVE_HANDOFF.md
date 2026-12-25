@@ -1,3 +1,15 @@
+# Live checkpoint — 2026-12-25 01:35 UTC
+
+- **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d` after PR #215. Last verified mainline app baseline remains Build378 / 1.10.324 / versionCode 378. Build380 remains protected as the owner-installed working build.
+- **PR #210 integration parent:** head `4e17202dbfab768254c6d57c94d9acc65339fca2`; 672 ahead / 1 behind main. Selective parser child PR #338 is merged here. Docs Hygiene, Agent Continuity and release workflow validation passed on this head; Android Full/Lite and process-death are running.
+- **PR #283 Connected Agents/Jarvis GUI:** head `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity all passed. Three review threads remain open: per-row duplicate-quarantine timestamps under clock rollback; owner-reviewed cleanup for ambiguous task-ID groups; and inconsistent head fields in the ledger.
+- **A2A review-fix child:** `fix/a2a-ambiguous-journal-review-20261225`. Changes and regression tests are committed for the two A2A code findings. It is not yet merged; exact-head CI must pass. Ledger head alignment is being corrected in this child.
+- **PR #337 Documentation Freshness Gate:** new merge-synchronized head `0528ab32615fc539b503c8246068fab3b70beb07`. Agent Continuity passed; Docs Hygiene failed because the ledger still named the old #210 head after #338 merged. This is an expected detection of stale checkpoint data, not a parser or Android source failure. Refresh the active parent SHA in the gate branch, then rerun.
+- **PR #338:** merged into #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its exact-head Android Full/Lite, Docs and Agent Continuity checks passed.
+- **No mainline merge of #210, release signing, or new owner device acceptance is claimed.**
+
+---
+
 # Live checkpoint — 2026-12-24 recovery guard regression tests
 
 Concurrent recovery callers are tested to wait for durable completion; failed recovery remains retryable. Test commit: `e48cf15dc37978cb4a5c3cec63f63fdc1d47d150`. Exact-head CI pending.
