@@ -7502,6 +7502,10 @@ private fun NousApp(
                         requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
                             .dismissA2aUnknownOutcomeAfterOwnerReview(localId)
                     },
+                    onDismissAmbiguousGroup = { localId ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .dismissA2aAmbiguousTaskGroupAfterOwnerReview(localId)
+                    },
                     onListTasks = {
                         if (ownerUnlocked && !guestMode) agentToolRuntime?.listA2aRemoteTasks().orEmpty()
                         else emptyList()
