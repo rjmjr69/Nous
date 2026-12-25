@@ -1,10 +1,10 @@
-# Live integration update — 2026-12-25T07:32:26Z
+# Live integration update — 2026-12-25T07:33:42Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build378 / `1.10.324` / versionCode 378 remains the last verified integrated app. Build380 remains protected.
 
 PR #339 is merged into PR #283 at `4725d04ba17bc821112580552c00bdf11487123d`. Child head `64c6319faf8690699d897a82462d0bd8c37af91a` passed Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity. Build396 / 1.10.342 debug Full/Lite artifacts are test-only; `releaseSigned=false`.
 
-PR #283's current docs-synchronized head is `916d0a6203ca934b23c46f866833c74c561aaf4c`, with A2A code merge source `4725d04ba17bc821112580552c00bdf11487123d`; it is 540 ahead / 4 behind PR #210. On `4725d04ba17bc821112580552c00bdf11487123d`, Android Full/Lite 51747498545 and process-death/no-replay 51747498433 are running. On `916d0a6203ca934b23c46f866833c74c561aaf4c`, Docs Hygiene 51747976033 and Agent Continuity 51747975908 passed. Synchronize with #210 only after parent Android/process-death gates finish, then rerun all four parent gates.
+PR #283 contains A2A merge source `4725d04ba17bc821112580552c00bdf11487123d`; its current exact validation head before this ledger update is `b4ac3cebb1515d060f1f3a2b7ce6ec7a12e30c33`, 540 ahead / 4 behind PR #210. On `b4ac3cebb1515d060f1f3a2b7ce6ec7a12e30c33`, Android Full/Lite 51748095446 is queued, process-death/no-replay 51748095527 is running, Docs Hygiene 51748095491 passed and Agent Continuity 51748095458 passed. Resolve the live branch ref after this documentation-only commit for the newest SHA.
 
 PR #210 current head `6dfe122e5b989ff5956677a970061f59acfe7bdc`, 675 ahead / 1 behind main. Docs Hygiene 51746955257, Continuity 51746955372 and release validation 51746955296 passed; Android Full/Lite 51746955321 and process-death 51746955258 are running. FreeAI token persistence-before-verification is fixed; transient service failures no longer discard the approved credential.
 
