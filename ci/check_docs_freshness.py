@@ -35,6 +35,20 @@ def _first_checkpoint_date(path: Path, pattern: re.Pattern[str]) -> tuple[date |
     return None, None, "no dated live checkpoint heading found in the first 30 lines"
 
 
+def _active_checkpoint_block(content: str, pattern: re.Pattern[str]) -> str:
+    """Return only the current top checkpoint, excluding historical sections."""
+    lines = content.splitlines()
+    start = next((index for index, line in enumerate(lines[:30]) if pattern.match(line)), None)
+    if start is None:
+        return ""
+    end = len(lines)
+    for index in range(start + 1, len(lines)):
+        if lines[index].strip() == "---" or re.match(r"^#\s", lines[index]):
+            end = index
+            break
+    return "\\n".join(lines[start:end])
+
+
 def _line_of(path: Path, token: str) -> int:
     try:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -100,7 +114,8 @@ def violations(
         path = docs / Path(relative).name
         checkpoint, line, error = _first_checkpoint_date(path, pattern)
         try:
-            markdown[relative] = path.read_text(encoding="utf-8")
+            raw_markdown = path.read_text(encoding="utf-8")
+            markdown[relative] = _active_checkpoint_block(raw_markdown, pattern)
         except OSError:
             markdown[relative] = ""
         if error or checkpoint is None or line is None:
@@ -209,18 +224,62 @@ def violations(
             for index, check_item in enumerate(candidate.get("checks", [])):
                 if not isinstance(check_item, dict) or check_item.get("status") in {"unverified", "not_required"}:
                     continue
+                expected_status = check_item.get("status")
+                recorded_head = check_item.get("head_sha")
+                candidate_head = candidate.get("head_sha")
+                if recorded_head and recorded_head != candidate_head:
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} recorded head SHA "
+                        "disagrees with the candidate head"
+                    )
                 run_id = check_item.get("run_id")
                 if run_id is None:
+                    if expected_status == "success":
+                        errors.append(
+                            f"agent-state.json: active candidate check {index} claims success without a workflow run ID"
+                        )
                     continue
                 live_run = (live_workflow_runs or {}).get(str(run_id))
                 if live_run is None:
                     errors.append(
                         f"agent-state.json: active candidate check {index} run {run_id} could not be verified"
                     )
-                elif live_run.get("head_sha") != candidate.get("head_sha"):
+                    continue
+                if live_run.get("head_sha") != candidate_head:
                     errors.append(
                         f"agent-state.json: active candidate check {index} run {run_id} "
                         "belongs to a different head SHA"
+                    )
+                    continue
+                live_status = live_run.get("status")
+                live_conclusion = live_run.get("conclusion")
+                if expected_status == "success" and (
+                    live_status != "completed" or live_conclusion != "success"
+                ):
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"is recorded success but live status is {live_status}/{live_conclusion}"
+                    )
+                elif expected_status in {"failure", "failed"} and (
+                    live_status != "completed" or live_conclusion != "failure"
+                ):
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"does not match recorded failure ({live_status}/{live_conclusion})"
+                    )
+                elif expected_status == "cancelled" and (
+                    live_status != "completed" or live_conclusion != "cancelled"
+                ):
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"does not match recorded cancellation ({live_status}/{live_conclusion})"
+                    )
+                elif expected_status in {"queued", "pending", "in_progress", "running"} and (
+                    live_status not in {"queued", "pending", "in_progress", "requested", "waiting"}
+                ):
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"is recorded active but live status is {live_status}/{live_conclusion}"
                     )
     if require_live_main_match and live_main_sha != main.get("latest_observed_main_sha"):
         errors.append(
@@ -276,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
         live_pr=live_pr,
         live_main_sha=locals().get("live_main_sha"),
         live_workflow_runs=live_workflow_runs,
-        require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
+        require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") in {"pull_request", "push"},
         require_live_workflow_runs=os.environ.get("GITHUB_ACTIONS") == "true",
         skip_candidate_head_match=skip_candidate_head_match,
     )
