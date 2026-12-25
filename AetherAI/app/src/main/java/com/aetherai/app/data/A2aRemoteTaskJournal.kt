@@ -63,7 +63,7 @@ class A2aRemoteTaskJournal(
         private const val KEY = "encrypted_a2a_remote_task_journal_v1"
         private const val QUARANTINE_KEY = "encrypted_a2a_quarantined_identity_keys_v1"
         private const val HIDDEN_IDENTITY_KEY = "encrypted_a2a_hidden_identity_keys_v1"
-        private const val MAX_QUARANTINED_IDENTITIES = 256
+        private const val MAX_QUARANTINED_IDENTITIES = 128
         // Keep room for 24 active tasks plus up to 256 rollback-safe hidden identity sentinels.
         private const val MAX_ENTRIES = 280
         private const val MAX_PLAINTEXT_BYTES = 192 * 1024
@@ -412,11 +412,17 @@ class A2aRemoteTaskJournal(
             )
             if (!writeQuarantinedIdentityKeys(readQuarantinedIdentityKeys() + identityKey)) return false
 
-            // Keep one IDENTITY_AMBIGUOUS sentinel row in the legacy journal. Older app versions
-            // do not understand the separate tombstone preference, but they do understand this
-            // row state and will continue to block remote controls after an app rollback.
-            // The current app hides that sentinel using the separately encrypted hidden set.
-            val rollbackSafeRows = current.filter { it.localId !in groupIds || it.localId == selected.localId }
+            // Keep two IDENTITY_AMBIGUOUS sentinel rows in the legacy journal. The previous
+            // coordinator blocks a task only when more than one matching row exists; a single
+            // sentinel would become actionable after rollback. The current app hides both rows
+            // using the separately encrypted hidden set.
+            val sentinelLocalIds = current
+                .filter { it.localId in groupIds }
+                .take(2)
+                .map { it.localId }
+                .toSet()
+            check(sentinelLocalIds.size == 2) { "An ambiguous identity requires two legacy sentinel rows." }
+            val rollbackSafeRows = current.filter { it.localId !in groupIds || it.localId in sentinelLocalIds }
             if (!write(rollbackSafeRows)) return false
             return writeHiddenIdentityKeys(readHiddenIdentityKeys() + identityKey)
         }
