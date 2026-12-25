@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T20:08:27Z",
+  "updated_at_utc": "2026-12-25T20:09:21Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -112,11 +112,24 @@
         "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231"
       }
     ],
-    "owner_gates": {
-      "independent_review_approval": "PENDING",
-      "galaxy_s23_device_acceptance": "PENDING",
-      "production_signing_release": "NOT_AUTHORIZED"
-    },
+    "owner_gates": [
+      {
+        "name": "independent_review_approval",
+        "status": "PENDING",
+        "pr": 210,
+        "reason": "No independent approval is recorded on the current exact head."
+      },
+      {
+        "name": "galaxy_s23_device_acceptance",
+        "status": "PENDING",
+        "reason": "Physical-device acceptance is separate from CI; preserve the installed Build380."
+      },
+      {
+        "name": "production_signing_release",
+        "status": "NOT_AUTHORIZED",
+        "reason": "Current Full/Lite artifacts are DEBUG_TEST_ONLY; no signing or release is authorized."
+      }
+    ],
     "next": "All five exact-head gates pass on 195ff3498b1b65ba4c30dc93c7daba90e6c57231. Obtain independent review/approval and owner Galaxy S23 acceptance before merge; preserve installed Build380. Build396 Full/Lite debug artifacts are verified but are not a production release.",
     "last_checked_at": "2026-12-25T20:08:27Z",
     "merge_ready": false,
@@ -555,7 +568,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish exact-head Android Full/Lite and process-death/no-replay on #339 head d0e0e83. If all pass, obtain independent review, merge #339 into #283 and rerun; then synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next_action": "Finish exact-head Android CI for PR #312 run 51840659481 and PR #337 run 51839739448; obtain independent review/approval for PR #210 and #311/#329; preserve installed Build380 and require owner Galaxy S23 acceptance before GUI integration. Keep the Gemini worker draft until the owner verifies GEMINI_API_KEY; do not change secrets, sign, or release.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
