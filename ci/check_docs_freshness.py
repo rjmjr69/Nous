@@ -46,7 +46,7 @@ def _active_checkpoint_block(content: str, pattern: re.Pattern[str]) -> str:
         if lines[index].strip() == "---" or re.match(r"^#\s", lines[index]):
             end = index
             break
-    return "\\n".join(lines[start:end])
+    return "\n".join(lines[start:end])
 
 
 def _line_of(path: Path, token: str) -> int:
