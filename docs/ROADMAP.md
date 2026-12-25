@@ -1,3 +1,19 @@
+# Live integration update — 2026-12-25T19:52:44Z
+
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated app Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
+
+- **PR #210 Build380 parent:** `195ff3498b1b65ba4c30dc93c7daba90e6c57231`, 677 ahead / 0 behind; Docs, Continuity and Release passed; Android `51838113810` and process-death `51838113781` running.
+- **PR #283 Connected Agents:** `e8218b77dc980782f126098adcf6428d6116b8bc`, 543 ahead / 7 behind. FreeAI is actively executing its owner-authorized UI task; preserve its ownership and wait for child handoff before syncing.
+- **PR #311 Development Manager:** `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind; Docs, Continuity and Recovery Snapshot passed; Android running.
+- **PR #329 Process-death scope child:** `75afcab73f2195aa31fce2c7fd6e12d2a7408dd4`, 16 ahead / 0 behind #311; Docs Hygiene and manager regression suite passed.
+- **PR #337 Docs freshness:** checker workflow identity and process timestamps repaired; Docs/Continuity passed on `ea0523b35835f77342c4a1729afe35ddc96ff0f1`, Android run `51839191548` in progress. Latest ledger refresh requires new exact-head checks.
+- **PR #320 Fleet governance:** 11 ahead / 14 behind current #210, overlaps handoff and agent-state; wait for parent integration before shared-doc reconciliation.
+- **PR #326 Master Directive:** 69 ahead / 1 behind main, overlaps #337's handoff, roadmap and agent-state; sequence after #337.
+
+Next: finish #210/#311 Android and process-death gates, #329 review, #337 exact-head checks and independent approval; preserve FreeAI's current work before #283 synchronization. No main merge/release/device acceptance claimed.
+
+---
+
 # Live integration update — 2026-12-25T19:50:59Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
