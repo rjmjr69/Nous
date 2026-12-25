@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -95,6 +96,26 @@ def _github_json(url: str, token: str) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError("GitHub returned a non-object API response")
     return payload
+
+
+def fetch_integrated_gradle_text(repository: str, source_sha: str, token: str) -> str:
+    """Fetch the integrated build metadata by immutable commit SHA.
+
+    The docs workflow uses a shallow checkout, so git-show cannot be relied on
+    to find an older integrated source commit. The Contents API resolves the
+    exact file at the supplied immutable SHA without fetching repository history.
+    """
+    payload = _github_json(
+        f"https://api.github.com/repos/{repository}/contents/AetherAI/app/build.gradle.kts?ref={source_sha}",
+        token,
+    )
+    encoded = payload.get("content")
+    if payload.get("encoding") != "base64" or not isinstance(encoded, str):
+        raise ValueError(f"GitHub did not return base64 Gradle content at {source_sha}")
+    try:
+        return base64.b64decode(encoded).decode("utf-8")
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise ValueError(f"GitHub returned invalid Gradle content at {source_sha}") from exc
 
 
 def fetch_live_pull_request(repository: str, number: int, token: str) -> dict[str, Any]:
@@ -381,16 +402,7 @@ def main(argv: list[str] | None = None) -> int:
             source_sha = main_checkpoint.get("app_source_sha") if isinstance(main_checkpoint, dict) else None
             if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", source_sha):
                 raise ValueError("main_checkpoint.app_source_sha must be a full commit SHA")
-            try:
-                integrated_result = subprocess.run(
-                    ["git", "show", f"{source_sha}:AetherAI/app/build.gradle.kts"],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                )
-            except subprocess.CalledProcessError as exc:
-                raise ValueError(f"unable to read integrated Gradle metadata at {source_sha}") from exc
-            integrated_gradle_text = integrated_result.stdout
+            integrated_gradle_text = fetch_integrated_gradle_text(repository, source_sha, token)
             live_pr = fetch_live_pull_request(repository, number, token)
             live_main_sha = fetch_live_main_sha(repository, token)
             for check_item in candidate.get("checks", []):
