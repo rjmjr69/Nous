@@ -1,12 +1,14 @@
 ## 2026-12-25 active integration checkpoint
 
-The documentation freshness gate now checks that every recorded workflow run ID for the active integration candidate belongs to the exact candidate head SHA, in addition to checkpoint dates, cross-document SHA agreement, live main SHA, live PR branch/head and build metadata. Regression tests cover stale run evidence.
+The docs freshness gate validates active checkpoint dates, cross-document agreement, live main and PR #210 head, Gradle build metadata, and each recorded workflow run ID against the exact candidate SHA.
 
-PR #338 is merged into PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs Hygiene, Agent Continuity and release validation passed; Android Full/Lite and process-death are running. PR #283 passed all four exact-head checks but has three open review findings; follow-up PR #339 is fixing them.
+PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2` has passed all five exact-head gates: Android Full/Lite `51702095219`, process-death/no-replay `51702095335`, Docs Hygiene `51702095246`, Agent Continuity `51702095270`, and release validation `51702095225`. It remains 672 ahead / 1 behind main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; do not merge to main until review, owner approval and device acceptance.
 
-PR #337's earlier Docs failure correctly detected stale parent SHA data after #338 merged. The active ledger is now refreshed to the current parent head and exact workflow run IDs. Fresh validation is required on the latest gate head.
+PR #283 passed all four exact-head checks on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. Draft child PR #339 at `45cb7057b38c608b839e3b021a2feaf2ef12e183` adds encrypted persistent identity quarantine, exact group-membership acknowledgement, agent identity disclosure and coordinator-level rejection of status/cancel for tombstoned tasks. Docs and Continuity passed; Full/Lite and process-death are running.
 
-Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected. No mainline merge of #210 or release is claimed.
+PR #337's docs gate at `8d89bccf407cd96350efae7ef896e62b060ad661` passed Docs Hygiene, Agent Continuity and Android Full/Lite. Its active docs are refreshed to the completed parent gates and latest child status; fresh exact-head validation is required after this documentation update.
+
+PR #306 is closed as superseded by #338; its branch remains for audit. Build380 remains protected and unchanged.
 
 ---
 
