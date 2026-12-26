@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T17:25:41Z",
+  "updated_at_utc": "2026-12-26T17:28:07Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -120,37 +120,34 @@
     "pr": 337,
     "url": "https://github.com/rjmjr69/Nous/pull/337",
     "branch": "chore/docs-freshness-gate-20261224",
-    "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb",
-    "code_head_before_ledger_commit": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb",
+    "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
+    "code_head_before_ledger_commit": "639d9755e149bd3b288164a84676f171fbb356f4",
     "base": "main",
     "base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
     "main_is_ancestor": true,
     "purpose": "Documentation freshness/checkpoint consistency gate, with active handoff, roadmap and agent-state reconciled to the merged Build396 mainline.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 137,
+      "ahead": 138,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb",
-        "run_id": "51981113223",
+        "status": "unverified",
+        "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
         "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
-        "status": "success",
-        "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb",
-        "run_id": "51981113284",
+        "status": "unverified",
+        "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
-        "status": "success",
-        "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb",
-        "run_id": "51981113219",
+        "status": "unverified",
+        "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -162,8 +159,8 @@
         "reason": "No independent human approval is recorded."
       }
     ],
-    "next": "Wait for Android Full/Lite on source baseline; refresh candidate ledger after main sync and obtain independent review/owner approval.",
-    "last_checked_at": "2026-12-26T17:25:41Z",
+    "next": "Fresh exact-head CI will run on the next checkpoint commit; record its completed run IDs only after they finish.",
+    "last_checked_at": "2026-12-26T17:28:07Z",
     "merge_ready": false
   },
   "component_branch_evidence": {
@@ -538,7 +535,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Get fresh Copilot/CodeRabbit reviews on #311/#337/#283; owner @rjmjr69 approval is required by CODEOWNERS. Synchronize #311 with current main, rerun exact-head gates, then merge #311 and #337 when all hard gates pass. Preserve Build380 and reconcile #283 selectively after external-agent child evidence.",
+  "next_action": "Refresh #337's candidate ledger against source baseline 639d975 after its previous Docs run rejected a cancelled old Android run. Run fresh exact-head checks, then record exact run IDs and request independent approval.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -2690,34 +2687,31 @@
     {
       "pr": 337,
       "branch": "chore/docs-freshness-gate-20261224",
-      "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb",
+      "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
       "base": "main",
       "base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
       "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-      "ahead": 137,
+      "ahead": 138,
       "behind": 0,
       "checks": [
         {
           "name": "Docs Hygiene",
-          "status": "success",
-          "run_id": "51981113284",
-          "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb"
+          "status": "unverified",
+          "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4"
         },
         {
           "name": "Agent Continuity",
-          "status": "success",
-          "run_id": "51981113219",
-          "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb"
+          "status": "unverified",
+          "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4"
         },
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
-          "run_id": "51981113223",
-          "head_sha": "74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb"
+          "status": "unverified",
+          "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4"
         }
       ],
       "review": "No APPROVED review. CODEOWNERS requires @rjmjr69, who authored this PR; a second eligible collaborator is needed.",
-      "next_action": "Complete Android validation, refresh exact candidate ledger after main sync, and obtain independent review before merge."
+      "next_action": "Run fresh exact-head Android, Docs and Continuity checks; record run IDs only after completion; obtain eligible independent review before merge."
     },
     {
       "pr": 280,

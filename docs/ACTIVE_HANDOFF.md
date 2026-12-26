@@ -1,22 +1,22 @@
-# Live checkpoint — 2026-12-26T17:25:41Z
+# Live checkpoint — 2026-12-26T17:28:07Z
 
 **Main SHA:** `744cdba207ae6064b1c4228785a5c06ac81db9f6`. **Integrated application:** Build396 / `1.10.342` / versionCode `396`. **Latest dependency merge:** PR #218, Coroutines 1.11.0, at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains the protected working installation; Build396 artifacts are debug/test-only and are not device acceptance or a production release.
 
 ## Mainline
 - PR #210 Build396 integration remains at `d01483a7703d05338029a2b28957d03ad67d02b4`; PR #218 subsequently merged the Android coroutines dependency update at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. VersionCode 396 / versionName 1.10.342 are unchanged.
-- Main push after #218: Docs Hygiene `51981935275` passed; Agent Recovery Snapshot `51981935271` passed; Android Full/Lite `51981935280` is in progress. Do not claim the latest main push fully validated until its Android run completes.
+- Main push after #218: Docs Hygiene `51981935275` passed; Agent Recovery Snapshot `51981935271` passed; Android Full/Lite `51981935280` remains in progress.
 - Build380 remains the protected owner-installed working build. Build381 recovery history remains preserved.
 
 ## Development Manager — PR #311
 - Current synchronized head: `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`; base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; compare 22 ahead / 0 behind.
 - Child #329 merged at `76ecadff3160b7b8d9018b2b48beb32d517f9376`; child #342 merged at `0e550dfd72c14e44dcf070845d2d1d77a31725a4`.
-- Exact-head runs: Docs `51982024427` passed; Continuity `51982024371` passed; Recovery Snapshot `51982024369`, Android Full/Lite `51982024377`, and process-death `51982024372` are running. Earlier manager path-parity failure was corrected; latest validation is on the new main-synchronized head.
+- Exact-head Docs `51982024427`, Continuity `51982024371`, and Recovery Snapshot `51982024369` passed. Android Full/Lite `51982024377` and process-death `51982024372` remain in progress.
 - No independent APPROVED review is recorded. CODEOWNERS names only `@rjmjr69`; the PR author cannot approve their own PR.
 
 ## Documentation freshness — PR #337
-- Source baseline immediately before this main-sync/checkpoint refresh: `74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb`; base main is `744cdba207ae6064b1c4228785a5c06ac81db9f6`.
-- Exact-head runs on that source baseline: Docs `51981113284` passed; Continuity `51981113219` passed; Android `51981113223` remains in progress.
-- This refresh aligns handoff, roadmap and ledger with main `744cdba207ae6064b1c4228785a5c06ac81db9f6`, #311 head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`, and merged #218. No independent APPROVED review is recorded.
+- Active PR: **#337**. Current source baseline before this ledger refresh: `639d9755e149bd3b288164a84676f171fbb356f4`; base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; compare 138 ahead / 0 behind.
+- The previous Docs Hygiene run `51982447765` failed because the ledger still referenced Android run `51981113223`, which had been cancelled when the branch synchronized with new main. This refresh resets the candidate check entries to unverified and triggers fresh exact-head validation; it does not claim prior cancelled runs passed.
+- No independent APPROVED review is recorded. CODEOWNERS requires an eligible independent reviewer; the PR author cannot approve their own PR.
 
 ## Jarvis / connected agents — PR #283
 - Head `e8218b77dc980782f126098adcf6428d6116b8bc`; base `feature/unified-capability-catalog-20261216`, not main. Preserve unique GUI/A2A functionality and do not wholesale merge.
@@ -24,20 +24,21 @@
 
 ## Dependency branches
 - #218 Coroutines 1.11.0: merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6` after exact-head Android/Docs success and owner APPROVED review.
-- #216 org.json 20261213 and #220 AndroidX Browser 1.10.0: synchronized with latest main while preserving Build396 metadata and Coroutines 1.11.0; exact-head Android/Docs checks are pending.
+- #216 org.json 20261213 and #220 AndroidX Browser 1.10.0: synchronized with latest main while preserving Build396 metadata and Coroutines 1.11.0; exact-head Android checks are running, Docs checks passed.
 - #217 Kotlin 2.5.0: older base/unmergeable; requires deliberate toolchain reconciliation.
 - #219 AGP 9.5.3: Android CI failed at source-verification; coordinate wrapper and guard repair before reconsideration.
 - #312/#313 remain drafts pending owner-controlled secret authorization and independent security review. #320/#326 overlap shared handoff/ledger policy files; reconcile after #337/#311.
 
 ## Next actions
-1. Complete exact-head checks on #311 and #337; refresh the ledger after final tested heads are known.
+1. Complete exact-head checks on #311 and #337; record only live successful run IDs.
 2. Obtain eligible independent technical review and approval. The sole CODEOWNER is the PR author on #311/#337; a second eligible collaborator is needed. Do not self-approve or bypass protections.
 3. After approval and all gates pass, merge #311 and #337.
-4. Complete exact-head checks and review #216/#220; merge only after approval. #218 is already merged.
+4. Complete exact-head checks and merge #216/#220 only after their approvals and tests. #218 is already merged.
 5. Reconcile #283 selectively after FreeAI/OpenHands publish attributable child evidence.
 6. Keep Build380 installed; no production release or device acceptance is claimed.
 
 ---
+
 
 
 

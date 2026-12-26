@@ -1,18 +1,21 @@
-# Live integration update — 2026-12-26T17:25:41Z
+# Live integration update — 2026-12-26T17:28:07Z
 
-Main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; Build396 / `1.10.342` / versionCode 396 remains the integrated application. **Active integration candidate: PR #337**, source baseline head `74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb` (documentation checkpoint/synchronization commits follow that code baseline). PR #218's Coroutines 1.11.0 dependency update is merged at main `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains protected; Build396 artifacts are debug/test-only.
+Main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; Build396 / `1.10.342` / versionCode 396 remains integrated. PR #218's Coroutines 1.11.0 update is merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains protected; Build396 artifacts are debug/test-only.
 
-- **Mainline:** Docs Hygiene `51981935275` and Recovery Snapshot `51981935271` passed on the #218 merge push; Android Full/Lite `51981935280` is still running.
-- **#311 Development Manager:** synchronized head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`, 22 ahead / 0 behind main. #329 and #342 are merged into it. Docs `51982024427` and Continuity `51982024371` passed; Recovery Snapshot `51982024369`, Android `51982024377`, and process-death `51982024372` are running. Approval remains outstanding.
-- **#337 Docs freshness:** source baseline before this synchronization is `74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb`; base main is `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Docs `51981113284` and Continuity `51981113219` passed; Android `51981113223` remains in progress. Handoff/roadmap/ledger are reconciled to current main and #311 head.
-- **#216 org.json / #220 AndroidX Browser:** both branches are synchronized with current main while retaining Build396 metadata and Coroutines 1.11.0. New exact-head Android/Docs checks are pending.
-- **#218 Coroutines 1.11.0:** merged after owner review and exact-head Android/Docs success.
-- **#283 Jarvis:** remains a selective-integration workstream, not a wholesale merge. FreeAI and OpenHands have separate scopes; no attributable child implementation evidence yet.
+**Active integration candidate: PR #337**, source baseline `639d9755e149bd3b288164a84676f171fbb356f4`, base main `744cdba207ae6064b1c4228785a5c06ac81db9f6` (138 ahead / 0 behind). The previous Docs Hygiene run failed because its ledger still referenced a cancelled Android run from before main synchronization. This checkpoint resets those stale run references to unverified and triggers fresh exact-head validation.
+
+- **Mainline:** Docs `51981935275` and Recovery Snapshot `51981935271` passed on the #218 merge push; Android Full/Lite `51981935280` is in progress.
+- **#311 Development Manager:** head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`, 22 ahead / 0 behind. #329/#342 merged. Docs `51982024427`, Continuity `51982024371`, Recovery Snapshot `51982024369` passed; Android `51982024377` and process-death `51982024372` are running.
+- **#337 Docs freshness:** new fresh exact-head validation is required after the candidate-ledger reset. The prior 51982447765 Docs failure is explained by a cancelled old Android run, not a checker unit-test failure; 29 checker tests passed.
+- **#216/#220:** current main synchronized, Build396 metadata and Coroutines 1.11.0 preserved; Docs passed and Android is running. Owner approvals submitted.
+- **#218:** merged after owner review and exact-head Android/Docs success.
+- **#283 Jarvis:** selective integration only. FreeAI and OpenHands scopes remain separate; no attributable child implementation evidence yet.
 - **#312/#313:** remain drafts pending owner-controlled configuration and security review. #320/#326 have shared-document overlap. #217/#219 remain toolchain blockers.
 
-Next: complete #311/#337 exact-head checks; obtain an eligible independent reviewer and owner approval; merge only after all hard gates pass. Complete #216/#220 reviews and CI. Preserve Build380; do not claim device acceptance or production release.
+Next: complete exact-head checks; obtain an eligible independent reviewer and owner approval for owner-authored PRs; merge only after all hard gates pass. Preserve Build380; no device acceptance or production release is claimed.
 
 ---
+
 
 
 
