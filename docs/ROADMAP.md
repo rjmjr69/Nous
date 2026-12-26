@@ -1,6 +1,6 @@
 # Live integration update — 2026-12-26T17:25:41Z
 
-Main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; Build396 / `1.10.342` / versionCode 396 remains the integrated application. PR #218's Coroutines 1.11.0 dependency update is merged at main `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains protected; Build396 artifacts are debug/test-only.
+Main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; Build396 / `1.10.342` / versionCode 396 remains the integrated application. **Active integration candidate: PR #337**, source baseline head `74875215f9b55d02cd2cccbb2a7f9ba8a0113fcb` (documentation checkpoint/synchronization commits follow that code baseline). PR #218's Coroutines 1.11.0 dependency update is merged at main `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains protected; Build396 artifacts are debug/test-only.
 
 - **Mainline:** Docs Hygiene `51981935275` and Recovery Snapshot `51981935271` passed on the #218 merge push; Android Full/Lite `51981935280` is still running.
 - **#311 Development Manager:** synchronized head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`, 22 ahead / 0 behind main. #329 and #342 are merged into it. Docs `51982024427` and Continuity `51982024371` passed; Recovery Snapshot `51982024369`, Android `51982024377`, and process-death `51982024372` are running. Approval remains outstanding.
