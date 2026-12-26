@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T03:55:57.656Z",
+  "updated_at_utc": "2026-12-26T17:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -130,13 +130,13 @@
     "pr": 337,
     "url": "https://github.com/rjmjr69/Nous/pull/337",
     "branch": "chore/docs-freshness-gate-20261224",
-    "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e",
+    "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883",
     "code_head_before_ledger_commit": "b114e216c3026157c6375f8ccc6fbd79a59fc06e",
     "base": "main",
     "base_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
     "main_is_ancestor": true,
     "purpose": "Documentation freshness/checkpoint consistency gate, with active handoff, roadmap and agent-state reconciled to the merged Build396 mainline.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "EXACT_HEAD_CHECKS_PASSED_AWAITING_FRESH_REVIEW_AND_OWNER_APPROVAL",
     "ahead_behind": {
       "ahead": 123,
       "behind": 0
@@ -144,18 +144,21 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "unverified",
-        "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e"
+        "status": "success",
+        "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883",
+        "run_id": "51893378967"
       },
       {
         "name": "Docs Hygiene",
-        "status": "unverified",
-        "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e"
+        "status": "success",
+        "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883",
+        "run_id": "51893378949"
       },
       {
         "name": "Agent Continuity",
-        "status": "unverified",
-        "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e"
+        "status": "success",
+        "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883",
+        "run_id": "51893378973"
       }
     ],
     "owner_gates": [
@@ -166,8 +169,8 @@
         "reason": "No independent human approval is recorded."
       }
     ],
-    "next": "Run exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on this refreshed checkpoint; obtain independent human approval before merge.",
-    "last_checked_at": "2026-12-26T03:54:05.314Z",
+    "next": "Fresh independent Copilot/CodeRabbit technical reviews requested on exact current head. Obtain owner @rjmjr69 approval; merge only after review and exact-head gates remain green.",
+    "last_checked_at": "2026-12-26T17:12:00Z",
     "merge_ready": false
   },
   "component_branch_evidence": {
@@ -542,7 +545,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify exact-head CI for PR #337 after the checkpoint refresh; obtain independent review; then integrate the reviewed #342 repair into #311 and rerun all parent gates.",
+  "next_action": "Get fresh Copilot/CodeRabbit reviews on #311/#337/#283; owner @rjmjr69 approval is required by CODEOWNERS. Synchronize #311 with current main, rerun exact-head gates, then merge #311 and #337 when all hard gates pass. Preserve Build380 and reconcile #283 selectively after external-agent child evidence.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -2595,35 +2598,45 @@
     {
       "pr": 311,
       "branch": "automation/nous-development-manager-20261223",
-      "head_sha": "717fc7a06dd71e6852cdf1021b20d979b9264f3d",
+      "head_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4",
       "base": "main",
-      "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
-      "status": "EXACT_HEAD_ALL_CHECKS_PASSED",
-      "ahead": 17,
-      "behind": 0,
+      "base_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+      "status": "BLOCKED_BY_HARD_GATE_BASE_SYNC_AND_OWNER_APPROVAL",
+      "ahead": 19,
+      "behind": 1,
       "checks": [
         {
           "name": "Android Full/Lite",
           "status": "success",
-          "run_id": "51838454064"
+          "run_id": "51893920751",
+          "head_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4"
         },
         {
-          "name": "Docs Hygiene",
+          "name": "Recovery Snapshot",
           "status": "success",
-          "run_id": "51838454107"
+          "run_id": "51893920798",
+          "head_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "run_id": "51838454164"
+          "run_id": "51893920786",
+          "head_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4"
         },
         {
-          "name": "Recovery Snapshot/manager tests",
+          "name": "Docs Hygiene",
           "status": "success",
-          "run_id": "51838454119"
+          "run_id": "51893920711",
+          "head_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4"
+        },
+        {
+          "name": "Process-death",
+          "status": "success",
+          "run_id": "51893920843",
+          "head_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4"
         }
       ],
-      "next_action": "Review/integrate child #329 first; obtain independent approval before main merge."
+      "next_action": "Child PRs #329 and #342 are merged. Synchronize branch with current main, rerun all five gates on resulting exact head, and obtain owner approval before merge."
     },
     {
       "pr": 329,
@@ -2631,7 +2644,7 @@
       "head_sha": "75afcab73f2195aa31fce2c7fd6e12d2a7408dd4",
       "base": "automation/nous-development-manager-20261223",
       "base_sha": "717fc7a06dd71e6852cdf1021b20d979b9264f3d",
-      "status": "EXACT_HEAD_DOCS_AND_MANAGER_TESTS_PASSED",
+      "status": "MERGED_INTO_PR_311",
       "ahead": 16,
       "behind": 0,
       "checks": [
@@ -2646,7 +2659,9 @@
           "run_id": "51839070724"
         }
       ],
-      "next_action": "Obtain independent review/approval; keep stacked under #311 until parent is integrated."
+      "next_action": "Completed; retain as parent integration evidence.",
+      "merge_commit_sha": "76ecadff3160b7b8d9018b2b48beb32d517f9376",
+      "merged_at": "2026-12-25T21:07:03Z"
     },
     {
       "pr": 320,
@@ -2682,31 +2697,34 @@
     {
       "pr": 337,
       "branch": "chore/docs-freshness-gate-20261224",
-      "head_sha": "1f81af2b3ad984252778494aa96698383a6e81f1",
+      "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883",
       "base": "main",
-      "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
-      "status": "INTEGRATION_CANDIDATE_ANDROID_RUNNING",
-      "ahead": 119,
+      "base_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+      "status": "EXACT_HEAD_CHECKS_PASSED_AWAITING_REVIEW_AND_OWNER_APPROVAL",
+      "ahead": 123,
       "behind": 0,
       "checks": [
         {
           "name": "Docs Hygiene",
           "status": "success",
-          "run_id": "51841334694"
+          "run_id": "51893378949",
+          "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "run_id": "51841334658"
+          "run_id": "51893378973",
+          "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883"
         },
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
-          "run_id": "51841334670"
+          "status": "success",
+          "run_id": "51893378967",
+          "head_sha": "eaac10670b9fc556bb174d6409bc7409acdf6883"
         }
       ],
-      "review": "CodeRabbit findings repaired; fresh independent approval not recorded; Copilot review requested.",
-      "next_action": "Finish exact-head Android CI and obtain independent review/approval."
+      "review": "Fresh Copilot and CodeRabbit reviews requested on exact current head; no APPROVED review. CODEOWNERS requires @rjmjr69.",
+      "next_action": "Obtain fresh technical findings and owner approval; merge only while exact-head gates remain green."
     },
     {
       "pr": 280,
@@ -2859,25 +2877,29 @@
       "pr": 342,
       "head_sha": "63f603bee2216d9c20fd032a430dc7a7c02817f5",
       "base": "automation/nous-development-manager-20261223",
-      "status": "ready_for_independent_review",
+      "status": "MERGED_INTO_PR_311",
       "checks": {
         "docs": 51881824058,
         "recovery_snapshot": 51881824119
       },
-      "merge_allowed": false
+      "merge_allowed": false,
+      "merge_commit_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4",
+      "merged_at": "2026-12-26T04:01:23Z"
     },
     {
       "pr": 311,
-      "head_sha": "76ecadff3160b7b8d9018b2b48beb32d517f9376",
+      "head_sha": "0e550dfd72c14e44dcf070845d2d1d77a31725a4",
       "base": "main",
-      "status": "recovery_snapshot_failed_repair_child_342_pending_review",
+      "status": "BLOCKED_BY_HARD_GATE_BASE_SYNC_AND_OWNER_APPROVAL",
       "checks": {
-        "android": 51848100720,
-        "process_death": 51848100602,
-        "docs": 51848100626,
-        "continuity": 51848100606,
-        "recovery_snapshot": 51848100549
-      }
+        "android": 51893920751,
+        "process_death": 51893920843,
+        "docs": 51893920711,
+        "continuity": 51893920786,
+        "recovery_snapshot": 51893920798
+      },
+      "ahead": 19,
+      "behind": 1
     },
     {
       "pr": 312,
