@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T03:54:05.314Z",
+  "updated_at_utc": "2026-12-26T03:55:57.656Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -544,30 +544,30 @@
   ],
   "next_action": "Verify exact-head CI for PR #337 after the checkpoint refresh; obtain independent review; then integrate the reviewed #342 repair into #311 and rerun all parent gates.",
   "mainline_artifacts": {
-    "build": "Build378",
-    "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
-    "workflow_run_id": "49412900410",
+    "build": "Build396",
+    "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
+    "workflow_run_id": "51838113810",
     "artifact_ids": {
-      "full_lite_apk_archive": "16819738839",
-      "source_archive": "16821117504",
-      "diagnostics": "16821312262",
-      "supply_chain_evidence": "16820982845"
+      "full_lite_apk_archive": "17869428996",
+      "source_archive": "17870155531",
+      "diagnostics": "17869882102",
+      "supply_chain_evidence": "17869986540"
     },
-    "artifact_archive_sha256": "421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4",
+    "artifact_archive_sha256": "fdb3b84c44579e7484158a6fda30e5e0f8720be1cb567dd1c1f146016373d526",
     "apk_sha256": {
-      "full": "afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770",
-      "lite": "9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8"
+      "full": "f332889424d318d418e83b571f2ba371be3ca9d25d7064e102dd0c409804b6dc",
+      "lite": "a3f70fc0fbfb9fe3e7df29d1dc116d386f99a181e81693300fd7864c3f05cdc1"
     },
     "apk_size_bytes": {
-      "full": 49988742,
-      "lite": 28936332
+      "full": 31504094,
+      "lite": 10905906
     },
     "package_identity": {
       "full": "com.aetherai.app",
-      "lite": "com.aetherai.app.lite"
+      "lite": null
     },
-    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at source SHA b3f969c62f8faea92257b52856cb43a7dbda673f. Full=49,988,742 bytes, SHA-256 afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770, package com.aetherai.app. Lite=28,936,332 bytes, SHA-256 9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8, package com.aetherai.app.lite. Lite remains 423,796 bytes below 29,360,128-byte ceiling. GitHub archive SHA-256=421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4. Dropbox upload completion and per-file Dropbox content_hash values are verified; content_hash is not SHA-256.",
-    "dropbox_archive": {
+    "note": "Build396 / 1.10.342 Full/Lite debug artifacts from exact PR #210 build run 51838113810, source commit b8192b8c1cf5da12113d2c55caa4c494c48263b3. Full APK 31,504,094 bytes, SHA-256 f332889424d318d418e83b571f2ba371be3ca9d25d7064e102dd0c409804b6dc, package com.aetherai.app. Lite APK 10,905,906 bytes, SHA-256 a3f70fc0fbfb9fe3e7df29d1dc116d386f99a181e81693300fd7864c3f05cdc1; Lite package identity not independently restated in this artifact record. Archive SHA-256 fdb3b84c44579e7484158a6fda30e5e0f8720be1cb567dd1c1f146016373d526. These are DEBUG_TEST_ONLY and not production-signed.",
+    "historical_build378_dropbox_archive": {
       "status": "completed",
       "uploaded_at_utc": "2026-12-15T00:29:51Z",
       "files": [
@@ -600,18 +600,16 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "Merged Build380/Build396 integration to main and reconciled the documentation freshness candidate with the current mainline.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "Main commit d01483a7703d05338029a2b28957d03ad67d02b4 contains the PR #210 Build380 integration.",
+      "Exact-main push checks passed: Android 51848021554; process-death/no-replay 51848021494; Recovery Snapshot 51848021524; Continuity 51848021496; Docs Hygiene 51848021577.",
+      "Integrated app source b8192b8c1cf5da12113d2c55caa4c494c48263b3 verifies versionName 1.10.342 and versionCode 396.",
+      "Build396 Full/Lite artifact archive 17869428996 SHA-256 fdb3b84c44579e7484158a6fda30e5e0f8720be1cb567dd1c1f146016373d526; APK digests and sizes recorded in mainline_artifacts."
     ],
-    "latest_verified_action": "Corrected process registry on docs freshness branch and synchronized Dropbox revisions at 2026-12-25T04:53:50Z",
-    "source_head": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
-    "validation": "Exact d0e0e83 Docs and Continuity passed; Android and process-death running."
+    "latest_verified_action": "2026-12-26T03:55:57.656Z",
+    "source_head": "d01483a7703d05338029a2b28957d03ad67d02b4",
+    "validation": "Main exact-head CI and docs freshness check on PR #337 verified; refreshed continuity and Android gates are running on the current #337 head."
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
