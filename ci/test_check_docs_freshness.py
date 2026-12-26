@@ -166,6 +166,27 @@ class DocsFreshnessTest(unittest.TestCase):
             )
             self.assertTrue(any("pull_request event is missing a valid head SHA" in error for error in errors), errors)
 
+    def test_other_pr_event_does_not_fail_on_candidate_ledger_self_reference(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live_candidate = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": "0" * 40},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            self.assertEqual(
+                violations(
+                    docs,
+                    today=date(2026, 12, 24),
+                    max_age_days=3,
+                    live_pr=live_candidate,
+                    skip_candidate_head_match=True,
+                    event_pr_number=344,
+                    event_pr_head_sha="2" * 40,
+                ),
+                [],
+            )
+
     def test_live_pr_head_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
