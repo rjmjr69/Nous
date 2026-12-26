@@ -1,4 +1,4 @@
-# Live integration update — 2026-12-26T03:54:05.314Z
+# Live integration update — 2026-12-26T03:55:57.656Z
 
 Main `d01483a7703d05338029a2b28957d03ad67d02b4`; integrated application Build396 / `1.10.342` / versionCode 396. Active documentation candidate: PR #337, code head before this ledger refresh `b114e216c3026157c6375f8ccc6fbd79a59fc06e`. Build380 remains the protected working installation; Build396 artifacts are debug/test-only.
 
