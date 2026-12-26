@@ -1,4 +1,34 @@
-# Live checkpoint — 2026-12-26T17:33:36Z
+# Live checkpoint — 2026-12-26T23:18:47Z
+
+**Main:** `b1a036244cadbfd9f186e63c4476075d6d8ce308` — Build396 / `1.10.342` / versionCode `396`. Main exact-head Android Full/Lite `51984608728`, Docs Hygiene `51984608694`, and Agent Recovery Snapshot `51984608699` all passed. Build380 remains the protected owner installation. Build396 artifacts are CI debug/test-only; no production release or new device acceptance is claimed.
+
+## Active documentation gate — PR #337
+- Branch: `chore/docs-freshness-gate-20261224`.
+- Code checkpoint before the current ledger/handoff refresh: `d201cd152f248b30c7d85971a7dcac09b2d69248`; base is current main `b1a036244cadbfd9f186e63c4476075d6d8ce308`, with main as an ancestor.
+- Synced the seven documentation/CI paths from the PR onto current main while retaining main's newer `androidx.browser:browser:1.10.0` dependency in `AetherAI/app/build.gradle.kts`.
+- Fixed the self-candidate exception: a PR may skip comparison against its own ledger head to avoid self-reference, but the workflow now requires the current `pull_request.head.sha` from the event payload to match the live GitHub PR head. Added regression tests for mismatched and missing event-head SHA.
+- Final exact-head Android Full/Lite, Docs Hygiene and Agent Continuity runs must pass after this checkpoint refresh. No independent approval is recorded; do not merge until eligible independent approval exists.
+
+## Security fix — PR #344
+- Exact head: `054d2857bf4e622855d92037659d2a7649350bb1`.
+- `ProviderAccountLinker.validateOAuthState` now compares exact UTF-8 bytes using `MessageDigest.isEqual`; whitespace and case mutations are rejected. Regression tests and `docs/security/OPENROUTER_OAUTH_STATE_VALIDATION.md` are included.
+- Docs Hygiene `52023608827` and Agent Continuity `52023608828` passed; Android Full/Lite `52023608822` is in progress. Independent review is pending. Callback URI suitability, OpenRouter account identity and key expiry remain separate issue #249 work.
+
+## Other active integration work
+- **PR #311:** head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`; its five exact-head checks passed on that head, but its base is older than current main and it has no independent approval. It overlaps 66 paths with stale Build395 PR #280; do not merge either wholesale.
+- **PR #283:** head `e8218b77dc980782f126098adcf6428d6116b8bc`, still based on the old feature parent and substantially divergent from current main. Green historical CI is not merge permission. FreeAI's uploaded audit draft is not an accepted source-verified audit.
+- **PR #280:** preserve as historical Build395 work; its 522-commit divergent branch is superseded in material runtime areas by the Build380 parent. Do not merge standalone.
+
+## External-agent evidence
+- **OpenHands:** no acknowledgement, report branch, commit or PR is visible for the Dec 26 issue #249 assignment. The OAuth state implementation is now coordinator-owned in PR #344; OpenHands was asked to continue a read-only runtime/auth audit only.
+- **FreeAI:** no acknowledgement, report branch, commit or PR is visible for the Dec 26 issue #225 assignment. The uploaded draft was source-checked; multiple findings were unsupported and the report was not accepted.
+
+## Next exact action
+Finish PR #337's final exact-head Android/Docs/Continuity gates and independent review; in parallel finish PR #344 Android CI and independent security review. Preserve Build380 and do not claim release/device acceptance.
+
+---
+
+## Historical checkpoint — 2026-12-26T17:33:36Z (superseded by the current checkpoint above)
 
 **Main SHA:** `744cdba207ae6064b1c4228785a5c06ac81db9f6`. **Integrated application:** Build396 / `1.10.342` / versionCode `396`. PR #218's Coroutines 1.11.0 update is merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains the protected working installation; Build396 artifacts are debug/test-only, not device acceptance or production release.
 
