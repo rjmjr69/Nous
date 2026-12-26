@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T23:18:47Z",
+  "updated_at_utc": "2026-12-26T23:20:28Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -30,9 +30,9 @@
       "source_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "head_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "conclusion": "success",
-      "note": "Exact-main Android Full/Lite CI passed on b1a036244cadbfd9f186e63c4476075d6d8ce308. Docs Hygiene 51984608694 and Agent Recovery Snapshot 51984608699 also passed on the same main SHA. Build396 / 1.10.342 / versionCode 396 remains integrated; dependency-only main commits do not change app version."
+      "note": "Exact-main Android Full/Lite CI passed on b1a0362. Docs Hygiene 51984608694 and Agent Recovery Snapshot 51984608699 also passed on the same SHA."
     },
-    "note": "Main is b1a036244cadbfd9f186e63c4476075d6d8ce308. Android Full/Lite 51984608728, Docs Hygiene 51984608694 and Agent Recovery Snapshot 51984608699 passed on this exact main SHA. Build396 / 1.10.342 / versionCode 396 remains integrated. Latest main artifacts are debug/test-only; Build380 remains the protected owner installation.",
+    "note": "Main is b1a036244cadbfd9f186e63c4476075d6d8ce308. Android Full/Lite 51984608728, Docs Hygiene 51984608694 and Agent Recovery Snapshot 51984608699 passed on this exact main SHA. Build396 / 1.10.342 / versionCode 396 remains integrated. Latest main artifacts are debug/test-only; Build380 remains protected.",
     "latest_main_push_validation": {
       "head_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "checks": [
@@ -132,34 +132,34 @@
     "pr": 337,
     "url": "https://github.com/rjmjr69/Nous/pull/337",
     "branch": "chore/docs-freshness-gate-20261224",
-    "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
-    "code_head_before_ledger_commit": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+    "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+    "code_head_before_ledger_commit": "acc959a22c5301459e04242b8cb8d2b0218627c6",
     "base": "main",
     "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "main_is_ancestor": true,
     "purpose": "Documentation freshness/checkpoint gate synchronized to current Build396 main, with self-candidate PR event-head validation and current operational handoff/roadmap/ledger.",
-    "status": "SYNCED_TO_CURRENT_MAIN_REVIEW_FIX_VALIDATION_PENDING",
+    "status": "CURRENT_MAIN_SYNCED_SELF_HEAD_GUARD_AND_TESTS_ADDED_VALIDATION_PENDING",
     "ahead_behind": {
-      "ahead": 143,
+      "ahead": 150,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+        "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
         "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "unverified",
-        "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+        "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "unverified",
-        "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+        "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -171,8 +171,8 @@
         "reason": "No independent human approval is recorded; CODEOWNERS names only the PR author."
       }
     ],
-    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this ledger refresh; accept only runs associated with PR #337 and the event/live PR exact head. Then obtain independent approval. Do not merge until all gates pass.",
-    "last_checked_at": "2026-12-26T23:18:47Z",
+    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this ledger refresh. For PR #337, require pull_request event head to equal live PR head; for sibling PRs, do not fail on the candidate's intentionally pre-ledger checkpoint SHA. Then obtain independent approval.",
+    "last_checked_at": "2026-12-26T23:20:28Z",
     "merge_ready": false
   },
   "component_branch_evidence": {
@@ -547,7 +547,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the final PR #337 ledger-refresh head; verify the pull_request event head equals the live PR head. Obtain independent approval before any merge. In parallel, finish PR #344 Android Full/Lite and read-only security review. Preserve Build380; no release or device acceptance.",
+  "next_action": "Complete exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the final PR #337 ledger-refresh head. Verify the PR event SHA equals the live PR head. Obtain independent approval before merge. In parallel, finish PR #344 Android Full/Lite and read-only security review. Preserve Build380; no release/device acceptance.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -617,16 +617,16 @@
     }
   },
   "last_completed": {
-    "action": "Merged Build380/Build396 integration to main and reconciled the documentation freshness candidate with the current mainline.",
+    "action": "Verified Build396 mainline checks, confirmed FreeAI stale-attempt guard is already integrated, created isolated exact OAuth-state fix PR #344, and synchronized/fixed the documentation freshness candidate.",
     "evidence": [
-      "Main commit d01483a7703d05338029a2b28957d03ad67d02b4 contains the PR #210 Build380 integration.",
-      "Exact-main push checks passed: Android 51848021554; process-death/no-replay 51848021494; Recovery Snapshot 51848021524; Continuity 51848021496; Docs Hygiene 51848021577.",
-      "Integrated app source b8192b8c1cf5da12113d2c55caa4c494c48263b3 verifies versionName 1.10.342 and versionCode 396.",
-      "Build396 Full/Lite artifact archive 17869428996 SHA-256 fdb3b84c44579e7484158a6fda30e5e0f8720be1cb567dd1c1f146016373d526; APK digests and sizes recorded in mainline_artifacts."
+      "Main b1a036244cadbfd9f186e63c4476075d6d8ce308: Android 51984608728, Docs 51984608694, Recovery Snapshot 51984608699 passed.",
+      "FreeAI stale-attempt race is fixed in current MainActivity by AuthorizationAttemptGeneration; PR #316 merged into parent #210.",
+      "PR #344 exact head 054d2857bf4e622855d92037659d2a7649350bb1: Docs 52023608827 and Continuity 52023608828 passed; Android 52023608822 in progress.",
+      "PR #337 now includes current-main sync, event/live head verification and sibling-PR self-reference handling; final checks and independent approval pending."
     ],
-    "latest_verified_action": "2026-12-26T03:55:57.656Z",
-    "source_head": "d01483a7703d05338029a2b28957d03ad67d02b4",
-    "validation": "Main exact-head CI and docs freshness check on PR #337 verified; refreshed continuity and Android gates are running on the current #337 head."
+    "latest_verified_action": "2026-12-26T23:20:28Z",
+    "source_head": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+    "validation": "No final PR #337 exact-head validation or independent approval claimed."
   },
   "mainline_validation": {
     "latest_main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
@@ -638,7 +638,7 @@
     "recovery_snapshot_status": "success",
     "continuity_status": "not_triggered_for_dependency_only_main_push",
     "process_death_status": "not_triggered_for_dependency_only_main_update",
-    "note": "Exact-main Android, Docs and Recovery Snapshot gates passed on b1a0362. Dependency-only commits after Build380/Build396 do not require a process-death rerun."
+    "note": "Exact-main Android, Docs and Recovery Snapshot passed on b1a0362. Main dependency-only commits did not trigger process-death."
   },
   "dependency_merges": [
     {
@@ -714,7 +714,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "PR #337 documentation freshness gate is synchronized to current main and its self-candidate event-head guard is repaired; final exact-head validation and independent approval remain. PR #344 exact OAuth-state fix is under Android CI. PR #311 and #283 remain separate, stale/divergent integration work; do not wholesale merge.",
+  "next": "PR #337 is synced to current main and now validates the event/live head on its own PR while allowing sibling PR checks to run against the pre-ledger checkpoint. Final exact-head checks and independent approval remain. PR #344 exact OAuth state fix awaits Android CI and independent review. PR #311/#283 remain stale/divergent and must be reconciled selectively.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2896,7 +2896,7 @@
       "pr": 311,
       "head_sha": "fe56be77a863eba10f4048395c6c1e6ac45e0b0f",
       "base": "main",
-      "status": "VERIFYING_AFTER_LATEST_MAIN_SYNC",
+      "status": "EXACT_HEAD_CHECKS_PASSED_BASE_STALE_INDEPENDENT_APPROVAL_PENDING",
       "checks": {
         "android": 51982024377,
         "process_death": 51982024372,
@@ -2906,7 +2906,7 @@
       },
       "ahead": 22,
       "behind": 0,
-      "base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6"
+      "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d"
     },
     {
       "pr": 312,
@@ -2934,9 +2934,9 @@
       "pr": 283,
       "head_sha": "e8218b77dc980782f126098adcf6428d6116b8bc",
       "base": "feature/unified-capability-catalog-20261216",
-      "status": "validated_divergent_preserve_and_reconcile",
+      "status": "DIVERGENT_OLD_FEATURE_BASE_UI_AUDIT_UNACCEPTED",
       "ahead": 1214,
-      "behind": 2,
+      "behind": 4,
       "checks": {
         "android": 51748265858,
         "process_death": 51748266064,
@@ -2959,6 +2959,18 @@
       "status": "divergent_shared_docs_overlap_preserve",
       "ahead": 11,
       "behind": 14
+    },
+    {
+      "pr": 344,
+      "head_sha": "054d2857bf4e622855d92037659d2a7649350bb1",
+      "base": "main",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "OPEN_SECURITY_FIX_ANDROID_CI_IN_PROGRESS_REVIEW_PENDING",
+      "checks": {
+        "android": 52023608822,
+        "docs": 52023608827,
+        "continuity": 52023608828
+      }
     }
   ],
   "contributor_attribution": {
@@ -2968,12 +2980,12 @@
   },
   "latest_owner_direction_pointer": {
     "branch": "chore/docs-freshness-gate-20261224",
-    "commit": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+    "commit": "acc959a22c5301459e04242b8cb8d2b0218627c6",
     "pr": 337,
-    "note": "Current operational documentation candidate; this is the exact code checkpoint immediately before the current ledger/handoff refresh. The final pull_request event SHA is independently checked against the live PR head."
+    "note": "Current operational documentation candidate; this is the exact code checkpoint before the final ledger/handoff refresh. Current pull_request event SHA is independently checked against the live PR head."
   },
   "current_session_checkpoint": {
-    "observed_at_utc": "2026-12-26T23:18:47Z",
+    "observed_at_utc": "2026-12-26T23:20:28Z",
     "main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "integrated_build": {
       "name": "Build396",
@@ -2987,17 +2999,23 @@
     },
     "pr337": {
       "branch": "chore/docs-freshness-gate-20261224",
-      "code_head_before_ledger_refresh": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+      "code_head_before_ledger_refresh": "acc959a22c5301459e04242b8cb8d2b0218627c6",
       "status": "final_ledger_refresh_and_exact_head_validation_pending"
     },
     "pr344": {
       "url": "https://github.com/rjmjr69/Nous/pull/344",
       "head": "054d2857bf4e622855d92037659d2a7649350bb1",
-      "status": "Android Full/Lite in progress; Docs Hygiene and Agent Continuity passed"
+      "checks": {
+        "android": "in_progress",
+        "docs": "success",
+        "continuity": "success"
+      },
+      "review": "independent read-only review requested"
     },
+    "freeai_attempt_generation": "RESOLVED_IN_MAIN via PR #316 merged into PR #210 parent, then integrated by PR #210; current MainActivity contains generation ownership guards.",
     "external_agents": {
-      "openhands": "No acknowledgement, report branch, commit or PR observed on issue #249; read-only audit requested, isolated state fix taken by coordinator in PR #344.",
-      "freeai": "No acknowledgement or report branch/PR observed on issue #225; uploaded draft was reviewed but not accepted as source-verified."
+      "openhands": "No acknowledgement/report branch/commit/PR visible for Dec 26 issue #249; read-only audit requested.",
+      "freeai": "No acknowledgement/report branch/commit/PR visible for Dec 26 issue #225; uploaded draft not accepted as source-verified."
     },
     "owner_device_acceptance": "Build380 remains protected; Build396 is not owner-device accepted."
   }
