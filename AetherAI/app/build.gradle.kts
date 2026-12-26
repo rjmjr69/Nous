@@ -170,7 +170,7 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     // 20260719 is the first patched JSON-java release for CVE-2026-59171 / GHSA-ghc9-756g-vrcv.
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
 
