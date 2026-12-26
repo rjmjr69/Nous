@@ -1,3 +1,38 @@
+# Live checkpoint — 2026-12-26T03:54:05.314Z
+
+**Main SHA:** `d01483a7703d05338029a2b28957d03ad67d02b4`. **Integrated application:** Build396 / `1.10.342` / versionCode `396`. **Active PR:** PR #337. **PR #337 code head before this checkpoint refresh:** `b114e216c3026157c6375f8ccc6fbd79a59fc06e`. **This branch includes main as a merge parent** at `d01483a7703d05338029a2b28957d03ad67d02b4`.
+
+## Mainline / Build380 integration
+- PR #210 is merged; its integration commit is main `d01483a7703d05338029a2b28957d03ad67d02b4`. Main push validation on that exact SHA passed Android Full/Lite (`51848021554`), process-death/no-replay (`51848021494`), Agent Recovery Snapshot (`51848021524`), Agent Continuity (`51848021496`) and Docs Hygiene (`51848021577`).
+- Integrated app metadata was read from `b8192b8c1cf5da12113d2c55caa4c494c48263b3`: package `com.aetherai.app`, versionName `1.10.342`, versionCode `396`. The verified Build396 Full/Lite artifacts are DEBUG_TEST_ONLY, not production-signed. Do not install over or uninstall the working Build380 installation. Owner device acceptance and any production signing/release remain separate and unauthorized.
+- The Build396 evidence is retained in `docs/agent-state.json`; this documentation PR changes no app runtime code.
+
+## Development Manager — PR #311 and repair child #342
+- #311 head `76ecadff3160b7b8d9018b2b48beb32d517f9376`: Android `51848100720`, process-death `51848100602`, Docs `51848100626`, and Continuity `51848100606` passed; Recovery Snapshot `51848100549` failed.
+- Child #342 head `63f603bee2216d9c20fd032a430dc7a7c02817f5` repairs the process-death workflow path parity. Docs Hygiene `51881824058` and Recovery Snapshot `51881824119` passed on that exact child head. #342 is ready for review but has no independent review/approval recorded. Do not integrate it into #311 until that review is obtained; then rerun #311's full required gates on the resulting parent head.
+
+## Gemini worker / publisher — PR #312 and #313
+- #312 head `88c1aeb2129530b316926256780ccce8a162e289`: Android `51840659481`, Docs `51840659307`, Continuity `51840659304`, and worker contract `51840659343` passed. PR remains draft; owner-controlled secret presence/authorization is unverified and no secret was inspected or changed.
+- #313 head `ccb15da030f41399ac385ded7ac8b0512a852298`: Docs `51842007538` and worker/publisher security `51842007541` passed. PR remains draft and needs independent security review.
+
+## Connected agents / Jarvis — PR #283
+- #283 head `e8218b77dc980782f126098adcf6428d6116b8bc`: Android `51748265858`, process-death `51748266064`, Docs `51748265976`, and Continuity `51748265898` passed.
+- The branch remains substantially divergent (1,214 commits ahead / 2 behind main in the current tree comparison). Preserve the existing connected-agent/UI work; do not retarget or merge wholesale. No commit in the current inspected author trail could be reliably attributed to OpenHands; the user's report that OpenHands is contributing remains an integration constraint, not proof of commit authorship.
+
+## Documentation and governance
+- #337 adds the active-checkpoint freshness checker/tests and workflow permissions. Its prior exact-head checks passed on `b114e216c3026157c6375f8ccc6fbd79a59fc06e`: Android `51841577205`, Docs `51841577168`, Continuity `51841577264`. This checkpoint refresh changes docs/ledger, so exact-head validation must run again before merge.
+- #326 master directive/fleet governance and #320 external-agent fleet remain divergent and overlap shared handoff/ledger files. Preserve both workstreams and reconcile them only after this checkpoint is validated; do not overwrite their unique policy/research content.
+- No independent approval is recorded for #337, #342, #312, #313, #326 or #320. Automated reviews are not human approval.
+
+## Next actions
+1. Run and verify Docs Hygiene, Agent Continuity and Android Full/Lite on the refreshed #337 exact head.
+2. Obtain independent human review for #337 and #342; then integrate #342 into #311 and rerun the parent gates.
+3. Keep #312/#313 draft until security/owner gates are resolved.
+4. Reconcile #283 with a controlled three-way integration, preserving concurrent agent work and exact source ownership.
+5. Reconcile #320/#326 shared docs after #337 is integrated and validated.
+
+---
+
 # Live checkpoint — 2026-12-25T20:11:21Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve installed Build380 and Build381 recovery history.
