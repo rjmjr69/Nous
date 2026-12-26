@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T23:20:28Z",
+  "updated_at_utc": "2026-12-26T23:21:13Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -138,7 +138,7 @@
     "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "main_is_ancestor": true,
     "purpose": "Documentation freshness/checkpoint gate synchronized to current Build396 main, with self-candidate PR event-head validation and current operational handoff/roadmap/ledger.",
-    "status": "CURRENT_MAIN_SYNCED_SELF_HEAD_GUARD_AND_TESTS_ADDED_VALIDATION_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 150,
       "behind": 0
@@ -171,8 +171,8 @@
         "reason": "No independent human approval is recorded; CODEOWNERS names only the PR author."
       }
     ],
-    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this ledger refresh. For PR #337, require pull_request event head to equal live PR head; for sibling PRs, do not fail on the candidate's intentionally pre-ledger checkpoint SHA. Then obtain independent approval.",
-    "last_checked_at": "2026-12-26T23:20:28Z",
+    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this ledger refresh. For PR #337, require pull_request event head to equal live PR head; for sibling PRs, allow the candidate's pre-ledger checkpoint while verifying the candidate branch/base.",
+    "last_checked_at": "2026-12-26T23:21:13Z",
     "merge_ready": false
   },
   "component_branch_evidence": {
@@ -2985,7 +2985,7 @@
     "note": "Current operational documentation candidate; this is the exact code checkpoint before the final ledger/handoff refresh. Current pull_request event SHA is independently checked against the live PR head."
   },
   "current_session_checkpoint": {
-    "observed_at_utc": "2026-12-26T23:20:28Z",
+    "observed_at_utc": "2026-12-26T23:21:13Z",
     "main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "integrated_build": {
       "name": "Build396",
