@@ -41,6 +41,10 @@ The owner should only need to say: **Continue NOUS.**
 That phrase means: recover live state, resume unfinished work, keep independent workstreams moving, checkpoint progress, and continue toward verified merges and release artifacts. It is not a request for a status-only response.
 
 
+## Current-state precedence — 2026-12-26
+
+The dated execution queue below is a historical checkpoint, not the live work queue. Always read `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json` from current `main`, then verify GitHub refs and exact-head runs. The latest verified main at this checkpoint is `b1a036244cadbfd9f186e63c4476075d6d8ce308` (Build396 / 1.10.342 / versionCode 396). Do not reuse the Dec 23 branch heads or workflow IDs as current validation evidence.
+
 ## Active execution queue — 2026-12-23 20:38 UTC
 
 The current parent and child branch heads/checks are recorded at the top of `docs/ACTIVE_HANDOFF.md` and in `docs/agent-state.json`. Treat that ledger as live state and refresh it before using these references if a newer commit exists.
