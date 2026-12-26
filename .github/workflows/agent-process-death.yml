@@ -89,6 +89,9 @@ jobs:
       - name: Test emulator ADB readiness recovery policy
         run: bash scripts/test-agent-emulator-readiness.sh
 
+      - name: Test emulator ADB readiness recovery policy
+        run: bash scripts/test-agent-emulator-readiness.sh
+
       - name: Prepare host process-death report
         run: |
           mkdir -p AetherAI/app/build/reports
