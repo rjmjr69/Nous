@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T20:11:06Z",
+  "updated_at_utc": "2026-12-26T03:54:05.314Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,120 +20,50 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
-    "latest_integrated_app_build": "Build378",
-    "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
-    "version_name": "1.10.324",
-    "version_code": 378,
+    "latest_observed_main_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+    "latest_integrated_app_build": "Build396",
+    "app_source_sha": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
+    "version_name": "1.10.342",
+    "version_code": 396,
     "latest_successful_android_ci": {
-      "run_id": "49412900410",
-      "source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+      "run_id": "51848021554",
+      "source_sha": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
+      "head_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
       "conclusion": "success",
-      "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
+      "note": "Main push Android Full/Lite CI passed on exact main SHA d01483a7703d05338029a2b28957d03ad67d02b4. The same main push also passed process-death/no-replay, Agent Recovery Snapshot, Agent Continuity and Docs Hygiene."
     },
-    "note": "Main remains 55aec770c2639f39f17dd0978d2c1dfcb1d0f34d. Last verified integrated application remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed working build; Build381 recovery history remains preserved."
-  },
-  "active_integration_candidate": {
-    "pr": 210,
-    "url": "https://github.com/rjmjr69/Nous/pull/210",
-    "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
-    "code_head_before_ledger_commit": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
-    "base": "main",
-    "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
-    "main_is_ancestor": true,
-    "purpose": "Build380 keyless-first NOUS integration parent with unified capability catalog, keyless provider routing, privacy-safe messaging, and Build395/396 groundwork.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
-    "ahead_behind": {
-      "ahead": 677,
-      "behind": 0
+    "note": "Main is d01483a7703d05338029a2b28957d03ad67d02b4. Integrated app is Build396 / 1.10.342 / versionCode 396, sourced from b8192b8c1cf5da12113d2c55caa4c494c48263b3. Build380 remains the protected owner-installed working build. Build396 Full/Lite artifacts are DEBUG_TEST_ONLY and not production-signed.",
+    "latest_main_push_validation": {
+      "head_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "run_id": "51848021554",
+          "conclusion": "success"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "run_id": "51848021494",
+          "conclusion": "success"
+        },
+        {
+          "name": "Agent Recovery Snapshot",
+          "run_id": "51848021524",
+          "conclusion": "success"
+        },
+        {
+          "name": "Agent Continuity",
+          "run_id": "51848021496",
+          "conclusion": "success"
+        },
+        {
+          "name": "Docs Hygiene",
+          "run_id": "51848021577",
+          "conclusion": "success"
+        }
+      ]
     },
-    "checks": [
-      {
-        "name": "Android Full/Lite CI",
-        "status": "success",
-        "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
-        "run_id": "51838113810",
-        "workflow_path": ".github/workflows/build.yml",
-        "artifact_ids": [
-          "17869428996",
-          "17869882102",
-          "17869986540",
-          "17870155531"
-        ],
-        "artifact_names": [
-          "nous-source-build-full-lite-apks-run-5663",
-          "nous-source-build-diagnostics-run-5663",
-          "nous-supply-chain-evidence-run-5663",
-          "nous-source-archive-run-5663"
-        ]
-      },
-      {
-        "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
-        "run_id": "51838113781",
-        "workflow_path": ".github/workflows/agent-process-death.yml",
-        "artifact_id": "17868799316",
-        "artifact_name": "NOUS-Build380-process-death-host-test",
-        "artifact_sha256": "b4a71bb1c4d86242918b567dd2a1d3f70673b18cf32aa278d61fab132f053054",
-        "note": "Emulator process-death replay protection passed; report artifact downloaded and SHA-256 verified.",
-        "artifact_ids": [
-          "17868799316"
-        ],
-        "artifact_names": [
-          "NOUS-Build380-process-death-host-test"
-        ]
-      },
-      {
-        "name": "Docs Hygiene",
-        "status": "success",
-        "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
-        "run_id": "51838113671",
-        "workflow_path": ".github/workflows/docs-hygiene.yml"
-      },
-      {
-        "name": "Agent Continuity",
-        "status": "success",
-        "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
-        "run_id": "51838113757",
-        "workflow_path": ".github/workflows/agent-continuity.yml"
-      },
-      {
-        "name": "Release workflow validation",
-        "status": "success",
-        "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
-        "run_id": "51838113775",
-        "workflow_path": ".github/workflows/release-validation.yml"
-      },
-      {
-        "name": "Fresh independent review",
-        "status": "unverified",
-        "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231"
-      }
-    ],
-    "owner_gates": [
-      {
-        "name": "independent_review_approval",
-        "status": "PENDING",
-        "pr": 210,
-        "reason": "No independent approval is recorded on the current exact head."
-      },
-      {
-        "name": "galaxy_s23_device_acceptance",
-        "status": "PENDING",
-        "reason": "Physical-device acceptance is separate from CI; preserve the installed Build380."
-      },
-      {
-        "name": "production_signing_release",
-        "status": "NOT_AUTHORIZED",
-        "reason": "Current Full/Lite artifacts are DEBUG_TEST_ONLY; no signing or release is authorized."
-      }
-    ],
-    "next": "All five exact-head gates pass on 195ff3498b1b65ba4c30dc93c7daba90e6c57231. Obtain independent review/approval and owner Galaxy S23 acceptance before merge; preserve installed Build380. Build396 Full/Lite debug artifacts are verified but are not a production release.",
-    "last_checked_at": "2026-12-25T20:08:27Z",
-    "merge_ready": false,
-    "build_evidence": {
+    "integrated_build_evidence": {
       "workflow_run_id": "51838113810",
       "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
       "source_commit_parents": [
@@ -195,6 +125,50 @@
         "sha256": "b4a71bb1c4d86242918b567dd2a1d3f70673b18cf32aa278d61fab132f053054"
       }
     }
+  },
+  "active_integration_candidate": {
+    "pr": 337,
+    "url": "https://github.com/rjmjr69/Nous/pull/337",
+    "branch": "chore/docs-freshness-gate-20261224",
+    "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e",
+    "code_head_before_ledger_commit": "b114e216c3026157c6375f8ccc6fbd79a59fc06e",
+    "base": "main",
+    "base_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+    "main_is_ancestor": true,
+    "purpose": "Documentation freshness/checkpoint consistency gate, with active handoff, roadmap and agent-state reconciled to the merged Build396 mainline.",
+    "status": "CHECKPOINT_REFRESH_PENDING_EXACT_HEAD_VALIDATION",
+    "ahead_behind": {
+      "ahead": 123,
+      "behind": 0
+    },
+    "checks": [
+      {
+        "name": "Android Full/Lite CI",
+        "status": "unverified",
+        "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e"
+      },
+      {
+        "name": "Docs Hygiene",
+        "status": "unverified",
+        "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e"
+      },
+      {
+        "name": "Agent Continuity",
+        "status": "unverified",
+        "head_sha": "b114e216c3026157c6375f8ccc6fbd79a59fc06e"
+      }
+    ],
+    "owner_gates": [
+      {
+        "name": "independent_review_approval",
+        "status": "PENDING",
+        "pr": 337,
+        "reason": "No independent human approval is recorded."
+      }
+    ],
+    "next": "Run exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the refreshed checkpoint head; obtain independent human approval before merge.",
+    "last_checked_at": "2026-12-26T03:54:05.314Z",
+    "merge_ready": false
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -2881,5 +2855,88 @@
       "Synchronize parent PR #283 with current PR #210 head and rerun all required exact-head gates.",
       "Obtain fresh independent review/approval for the integrated parent stack."
     ]
+  },
+  "current_workstreams": [
+    {
+      "pr": 342,
+      "head_sha": "63f603bee2216d9c20fd032a430dc7a7c02817f5",
+      "base": "automation/nous-development-manager-20261223",
+      "status": "ready_for_independent_review",
+      "checks": {
+        "docs": 51881824058,
+        "recovery_snapshot": 51881824119
+      },
+      "merge_allowed": false
+    },
+    {
+      "pr": 311,
+      "head_sha": "76ecadff3160b7b8d9018b2b48beb32d517f9376",
+      "base": "main",
+      "status": "recovery_snapshot_failed_repair_child_342_pending_review",
+      "checks": {
+        "android": 51848100720,
+        "process_death": 51848100602,
+        "docs": 51848100626,
+        "continuity": 51848100606,
+        "recovery_snapshot": 51848100549
+      }
+    },
+    {
+      "pr": 312,
+      "head_sha": "88c1aeb2129530b316926256780ccce8a162e289",
+      "base": "main",
+      "status": "draft_all_observed_checks_passed_secret_unverified",
+      "checks": {
+        "android": 51840659481,
+        "docs": 51840659307,
+        "continuity": 51840659304,
+        "worker_contract": 51840659343
+      }
+    },
+    {
+      "pr": 313,
+      "head_sha": "ccb15da030f41399ac385ded7ac8b0512a852298",
+      "base": "automation/gemini-background-worker-20261223",
+      "status": "draft_security_review_pending",
+      "checks": {
+        "docs": 51842007538,
+        "worker_security": 51842007541
+      }
+    },
+    {
+      "pr": 283,
+      "head_sha": "e8218b77dc980782f126098adcf6428d6116b8bc",
+      "base": "feature/unified-capability-catalog-20261216",
+      "status": "validated_divergent_preserve_and_reconcile",
+      "ahead": 1214,
+      "behind": 2,
+      "checks": {
+        "android": 51748265858,
+        "process_death": 51748266064,
+        "docs": 51748265976,
+        "continuity": 51748265898
+      }
+    },
+    {
+      "pr": 326,
+      "head_sha": "773a4fd09814613e75431d682b28c022689c583e",
+      "base": "main",
+      "status": "divergent_shared_docs_overlap_review_pending",
+      "ahead": 69,
+      "behind": 2
+    },
+    {
+      "pr": 320,
+      "head_sha": "440e13316baa42146e0cca31d5ac331a59513506",
+      "base": "feature/unified-capability-catalog-20261216",
+      "status": "divergent_shared_docs_overlap_preserve",
+      "ahead": 11,
+      "behind": 14
+    }
+  ],
+  "contributor_attribution": {
+    "user_reported_contributor": "OpenHands",
+    "observed_attribution": "No distinct OpenHands branch or commit identity was established in the inspected GitHub author/committer trail.",
+    "handling": "Treat OpenHands as an active concurrent contributor; refresh live refs before integration and do not overwrite or duplicate unverified in-flight work."
   }
 }
