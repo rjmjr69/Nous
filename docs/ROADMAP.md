@@ -1,3 +1,20 @@
+# Live integration update — 2026-12-26T03:54:05.314Z
+
+Main `d01483a7703d05338029a2b28957d03ad67d02b4`; integrated application Build396 / `1.10.342` / versionCode 396. Active documentation candidate: PR #337, code head before this ledger refresh `b114e216c3026157c6375f8ccc6fbd79a59fc06e`. Build380 remains the protected working installation; Build396 artifacts are debug/test-only.
+
+- **Mainline #210:** merged as `d01483a7703d05338029a2b28957d03ad67d02b4`. Main push Android Full/Lite `51848021554`, process-death `51848021494`, Recovery Snapshot `51848021524`, Continuity `51848021496`, and Docs Hygiene `51848021577` all passed on the exact main SHA. Integrated Gradle source `b8192b8c1cf5da12113d2c55caa4c494c48263b3` reports `1.10.342` / code 396.
+- **#337 Docs freshness:** checker, tests and workflow permissions are present. Prior exact-head Android `51841577205`, Docs `51841577168`, Continuity `51841577264` passed on `b114e216c3026157c6375f8ccc6fbd79a59fc06e`; rerun after this checkpoint refresh. Independent review remains pending.
+- **#342 Development Manager repair:** Docs `51881824058` and Recovery Snapshot `51881824119` passed on `63f603bee2216d9c20fd032a430dc7a7c02817f5`. No independent approval yet. #311 parent exact head has Android/process-death/Docs/Continuity passes but Recovery Snapshot `51848100549` failed; merge the repair only after review, then rerun parent gates.
+- **#312 Gemini worker:** Android `51840659481`, Docs `51840659307`, Continuity `51840659304`, Worker contract `51840659343` passed. Draft; secret status owner-controlled and unverified.
+- **#313 publisher security:** Docs `51842007538` and Worker/publisher security `51842007541` passed. Draft; independent security review pending.
+- **#283 Connected Agents/Jarvis:** Android `51748265858`, process-death `51748266064`, Docs `51748265976`, Continuity `51748265898` passed. Branch remains 1,214 ahead / 2 behind; retain and reconcile carefully, not wholesale.
+- **#320 external-agent fleet / #326 master directive:** both remain divergent with shared-document overlap. Sequence after #337 to prevent stale handoff/ledger overwrites.
+- **OpenHands attribution:** user reports OpenHands is working on NOUS. The inspected branch/commit author trail does not establish a distinct OpenHands identity; preserve concurrent work and do not infer authorship.
+
+Next: validate refreshed #337 exact head; obtain independent review; integrate #342 into #311 only after review and rerun parent checks; then reconcile #283 and the governance stack. No new install-ready APK, production signing, or owner device acceptance is claimed.
+
+---
+
 # Live integration update — 2026-12-25T20:11:21Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve working Build380 and Build381 recovery.
