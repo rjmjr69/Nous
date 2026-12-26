@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T17:33:36Z",
+  "updated_at_utc": "2026-12-26T23:18:47Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,35 +20,35 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
+    "latest_observed_main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "latest_integrated_app_build": "Build396",
     "app_source_sha": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
     "version_name": "1.10.342",
     "version_code": 396,
     "latest_successful_android_ci": {
-      "run_id": "51848021554",
-      "source_sha": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
-      "head_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+      "run_id": "51984608728",
+      "source_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "head_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "conclusion": "success",
-      "note": "Main push Android Full/Lite CI passed on exact main SHA d01483a7703d05338029a2b28957d03ad67d02b4. The same main push also passed process-death/no-replay, Agent Recovery Snapshot, Agent Continuity and Docs Hygiene."
+      "note": "Exact-main Android Full/Lite CI passed on b1a036244cadbfd9f186e63c4476075d6d8ce308. Docs Hygiene 51984608694 and Agent Recovery Snapshot 51984608699 also passed on the same main SHA. Build396 / 1.10.342 / versionCode 396 remains integrated; dependency-only main commits do not change app version."
     },
-    "note": "Main is 744cdba207ae6064b1c4228785a5c06ac81db9f6. PR #218 merged kotlinx-coroutines-android 1.11.0; Build396 / 1.10.342 / versionCode 396 unchanged. Build380 remains protected. Main push Docs and Recovery Snapshot passed; Android Full/Lite run 51981935280 is in progress.",
+    "note": "Main is b1a036244cadbfd9f186e63c4476075d6d8ce308. Android Full/Lite 51984608728, Docs Hygiene 51984608694 and Agent Recovery Snapshot 51984608699 passed on this exact main SHA. Build396 / 1.10.342 / versionCode 396 remains integrated. Latest main artifacts are debug/test-only; Build380 remains the protected owner installation.",
     "latest_main_push_validation": {
-      "head_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
+      "head_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "run_id": "51981935280",
-          "conclusion": "in_progress"
+          "run_id": "51984608728",
+          "conclusion": "success"
         },
         {
           "name": "Docs Hygiene",
-          "run_id": "51981935275",
+          "run_id": "51984608694",
           "conclusion": "success"
         },
         {
           "name": "Agent Recovery Snapshot",
-          "run_id": "51981935271",
+          "run_id": "51984608699",
           "conclusion": "success"
         }
       ]
@@ -114,40 +114,52 @@
         "artifact_id": "17868799316",
         "sha256": "b4a71bb1c4d86242918b567dd2a1d3f70673b18cf32aa278d61fab132f053054"
       }
+    },
+    "latest_main_push_artifacts": {
+      "workflow_run_id": "51984608728",
+      "source_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "artifacts": {
+        "full_lite_apk_archive": 17926284466,
+        "source_archive": 17926813888,
+        "supply_chain_evidence": 17927157409,
+        "diagnostics": 17927500068
+      },
+      "note": "Artifacts are available from the exact-main Build396 CI run. They are CI debug/test evidence, not a production-signed release or Galaxy S23 acceptance; archive/APK checksums have not been independently reverified in this checkpoint."
     }
   },
   "active_integration_candidate": {
     "pr": 337,
     "url": "https://github.com/rjmjr69/Nous/pull/337",
     "branch": "chore/docs-freshness-gate-20261224",
-    "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
-    "code_head_before_ledger_commit": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
+    "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+    "code_head_before_ledger_commit": "d201cd152f248b30c7d85971a7dcac09b2d69248",
     "base": "main",
-    "base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
+    "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "main_is_ancestor": true,
-    "purpose": "Documentation freshness/checkpoint consistency gate, with active handoff, roadmap and agent-state reconciled to the merged Build396 mainline.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "purpose": "Documentation freshness/checkpoint gate synchronized to current Build396 main, with self-candidate PR event-head validation and current operational handoff/roadmap/ledger.",
+    "status": "SYNCED_TO_CURRENT_MAIN_REVIEW_FIX_VALIDATION_PENDING",
     "ahead_behind": {
-      "ahead": 138,
+      "ahead": 143,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
+        "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
         "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "unverified",
-        "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
+        "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "unverified",
-        "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
+        "head_sha": "d201cd152f248b30c7d85971a7dcac09b2d69248",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -156,11 +168,11 @@
         "name": "independent_review_approval",
         "status": "PENDING",
         "pr": 337,
-        "reason": "No independent human approval is recorded."
+        "reason": "No independent human approval is recorded; CODEOWNERS names only the PR author."
       }
     ],
-    "next": "Run fresh exact-head Android, Docs and Continuity checks on the review-fix commit; record their IDs only after success.",
-    "last_checked_at": "2026-12-26T17:33:36Z",
+    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this ledger refresh; accept only runs associated with PR #337 and the event/live PR exact head. Then obtain independent approval. Do not merge until all gates pass.",
+    "last_checked_at": "2026-12-26T23:18:47Z",
     "merge_ready": false
   },
   "component_branch_evidence": {
@@ -535,7 +547,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run fresh exact-head Docs Hygiene, Agent Continuity and Android Full/Lite validation on the PR #337 review-fix commit. Expected result: all three pass and recorded workflow runs are proven to belong to PR #337 at the same candidate head. Stop on any failed gate or missing PR association; do not merge without independent approval.",
+  "next_action": "Complete exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the final PR #337 ledger-refresh head; verify the pull_request event head equals the live PR head. Obtain independent approval before any merge. In parallel, finish PR #344 Android Full/Lite and read-only security review. Preserve Build380; no release or device acceptance.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -590,6 +602,18 @@
         }
       ],
       "note": "All four Build378 archives uploaded and confirmed by Dropbox metadata. File IDs, byte sizes and Dropbox content_hash values are recorded per file; these values use Dropbox's block-hash scheme and are not SHA-256. The exact-main APK Full/Lite SHA-256 values and GitHub archive SHA-256 are recorded separately."
+    },
+    "latest_main_push": {
+      "workflow_run_id": "51984608728",
+      "source_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "artifacts": {
+        "full_lite_apk_archive": 17926284466,
+        "source_archive": 17926813888,
+        "supply_chain_evidence": 17927157409,
+        "diagnostics": 17927500068
+      },
+      "note": "Artifacts are available from the exact-main Build396 CI run. They are CI debug/test evidence, not a production-signed release or Galaxy S23 acceptance; archive/APK checksums have not been independently reverified in this checkpoint."
     }
   },
   "last_completed": {
@@ -605,25 +629,16 @@
     "validation": "Main exact-head CI and docs freshness check on PR #337 verified; refreshed continuity and Android gates are running on the current #337 head."
   },
   "mainline_validation": {
-    "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
-    "android_ci_run_id": "49701433471",
-    "process_death_run_id": "49373621544",
-    "docs_hygiene_run_id": "49701433442",
-    "continuity_run_id": "49701433483",
-    "android_ci_status": "failed_timezone_import_missing",
-    "process_death_status": "historical_success_on_cb82bdb_not_build378",
+    "latest_main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+    "android_ci_run_id": "51984608728",
+    "android_ci_status": "success",
+    "docs_hygiene_run_id": "51984608694",
     "docs_hygiene_status": "success",
-    "continuity_status": "failed_timezone_import_missing",
-    "latest_main_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
-    "latest_process_death_harness_run_id": "49400529060",
-    "latest_process_death_harness_status": "in_progress",
-    "note": "Docs hygiene and recovery snapshot passed on 7d06a77. Android CI source verification and continuity both failed with NameError because timezone was not imported in ci/check_agent_state.py; import corrected in the next commit.",
-    "docs_hygiene_job_id": "153099478950",
-    "continuity_job_id": "153099479065",
-    "recovery_snapshot_run_id": "49701433434",
-    "recovery_snapshot_job_id": "153099478914",
+    "recovery_snapshot_run_id": "51984608699",
     "recovery_snapshot_status": "success",
-    "android_ci_job_id": "153099478429"
+    "continuity_status": "not_triggered_for_dependency_only_main_push",
+    "process_death_status": "not_triggered_for_dependency_only_main_update",
+    "note": "Exact-main Android, Docs and Recovery Snapshot gates passed on b1a0362. Dependency-only commits after Build380/Build396 do not require a process-death rerun."
   },
   "dependency_merges": [
     {
@@ -699,7 +714,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Finish exact-head Android Full/Lite and process-death/no-replay on #339 head d0e0e83. If all pass, obtain independent review, merge #339 into #283 and rerun; then synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next": "PR #337 documentation freshness gate is synchronized to current main and its self-candidate event-head guard is repaired; final exact-head validation and independent approval remain. PR #344 exact OAuth-state fix is under Android CI. PR #311 and #283 remain separate, stale/divergent integration work; do not wholesale merge.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2484,7 +2499,7 @@
     "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
     "exact_head_validation": "pending"
   },
-  "latest_observed_main_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
+  "latest_observed_main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -2948,13 +2963,42 @@
   ],
   "contributor_attribution": {
     "user_reported_contributor": "OpenHands",
-    "observed_attribution": "No distinct OpenHands branch or commit identity was established in the inspected GitHub author/committer trail.",
-    "handling": "Treat OpenHands as an active concurrent contributor; refresh live refs before integration and do not overwrite or duplicate unverified in-flight work."
+    "observed_attribution": "No distinct OpenHands-authored branch or commit was observed for the Dec 26 issue #249 assignment. The older FreeAI attempt-generation commits were authored by rjmjr69 and are already integrated in main through PR #316/#210.",
+    "handling": "Do not attribute coordinator-authored fixes to external agents. Continue to require explicit agent acknowledgement and branch/commit evidence."
   },
   "latest_owner_direction_pointer": {
     "branch": "chore/docs-freshness-gate-20261224",
-    "commit": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
+    "commit": "d201cd152f248b30c7d85971a7dcac09b2d69248",
     "pr": 337,
-    "note": "Source checkpoint carrying the latest owner-authorized documentation and workstream direction; review-fix commit will be a descendant."
+    "note": "Current operational documentation candidate; this is the exact code checkpoint immediately before the current ledger/handoff refresh. The final pull_request event SHA is independently checked against the live PR head."
+  },
+  "current_session_checkpoint": {
+    "observed_at_utc": "2026-12-26T23:18:47Z",
+    "main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+    "integrated_build": {
+      "name": "Build396",
+      "version": "1.10.342",
+      "version_code": 396
+    },
+    "main_checks": {
+      "android": 51984608728,
+      "docs": 51984608694,
+      "recovery_snapshot": 51984608699
+    },
+    "pr337": {
+      "branch": "chore/docs-freshness-gate-20261224",
+      "code_head_before_ledger_refresh": "d201cd152f248b30c7d85971a7dcac09b2d69248",
+      "status": "final_ledger_refresh_and_exact_head_validation_pending"
+    },
+    "pr344": {
+      "url": "https://github.com/rjmjr69/Nous/pull/344",
+      "head": "054d2857bf4e622855d92037659d2a7649350bb1",
+      "status": "Android Full/Lite in progress; Docs Hygiene and Agent Continuity passed"
+    },
+    "external_agents": {
+      "openhands": "No acknowledgement, report branch, commit or PR observed on issue #249; read-only audit requested, isolated state fix taken by coordinator in PR #344.",
+      "freeai": "No acknowledgement or report branch/PR observed on issue #225; uploaded draft was reviewed but not accepted as source-verified."
+    },
+    "owner_device_acceptance": "Build380 remains protected; Build396 is not owner-device accepted."
   }
 }
