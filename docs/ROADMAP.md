@@ -2,6 +2,9 @@
 
 Main `b1a036244cadbfd9f186e63c4476075d6d8ce308`; Build396 / `1.10.342` / versionCode 396 remains integrated. Exact-main Android `51984608728`, Docs `51984608694`, and Recovery Snapshot `51984608699` passed. Build380 remains protected; CI artifacts are debug/test-only.
 
+
+**Active candidate checkpoint:** PR #337, branch `chore/docs-freshness-gate-20261224`, code checkpoint before the final ledger commit `acc959a22c5301459e04242b8cb8d2b0218627c6`, based on current main `b1a036244cadbfd9f186e63c4476075d6d8ce308`. The pull-request event head is checked against the live PR head; final exact-head checks remain pending.
+
 ## Current delivery priorities
 1. **PR #337 — documentation freshness gate:** synchronized its seven changed CI/docs paths onto current main, preserving the newer AndroidX Browser 1.10.0 dependency. The self-candidate bypass now still verifies the pull-request event head against the live PR head. Fresh exact-head Android/Docs/Continuity and independent approval remain required.
 2. **PR #344 — OpenRouter OAuth state:** exact opaque UTF-8 state comparison and regression tests are implemented; Docs/Continuity passed, Android Full/Lite is running, independent review pending. Callback URI, account identity and key-expiry requirements remain separate.
