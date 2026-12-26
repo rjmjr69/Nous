@@ -108,7 +108,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 [],
             )
 
-    def test_self_candidate_pr_skips_self_referential_head_sha_check(self) -> None:
+    def test_self_candidate_pr_skips_ledger_head_but_checks_event_head(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
             live = {
@@ -123,9 +123,48 @@ class DocsFreshnessTest(unittest.TestCase):
                     max_age_days=3,
                     live_pr=live,
                     skip_candidate_head_match=True,
+                    event_pr_number=210,
+                    event_pr_head_sha="0" * 40,
                 ),
                 [],
             )
+
+    def test_self_candidate_pr_rejects_event_head_that_disagrees_with_live_pr(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": "0" * 40},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr=live,
+                skip_candidate_head_match=True,
+                event_pr_number=210,
+                event_pr_head_sha="1" * 40,
+            )
+            self.assertTrue(any("pull_request event head SHA disagrees with live PR head" in error for error in errors), errors)
+
+    def test_self_candidate_pr_requires_event_head_sha(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": "0" * 40},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr=live,
+                skip_candidate_head_match=True,
+                event_pr_number=210,
+            )
+            self.assertTrue(any("pull_request event is missing a valid head SHA" in error for error in errors), errors)
 
     def test_live_pr_head_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
