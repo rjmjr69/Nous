@@ -1,37 +1,42 @@
-# Live checkpoint — 2026-12-26T03:55:57.656Z
+# Live checkpoint — 2026-12-26T17:12:00Z
 
-**Main SHA:** `d01483a7703d05338029a2b28957d03ad67d02b4`. **Integrated application:** Build396 / `1.10.342` / versionCode `396`. **Active PR:** PR #337. **PR #337 code head before this checkpoint refresh:** `b114e216c3026157c6375f8ccc6fbd79a59fc06e`. **This branch includes main as a merge parent** at `d01483a7703d05338029a2b28957d03ad67d02b4`.
+**Main SHA:** `d01483a7703d05338029a2b28957d03ad67d02b4`. **Integrated application:** Build396 / `1.10.342` / versionCode `396`. **Active documentation PR:** #337, current head `eaac10670b9fc556bb174d6409bc7409acdf6883` (checkpoint code before ledger refresh: `b114e216c3026157c6375f8ccc6fbd79a59fc06e`). Build380 remains the protected working installation; Build396 artifacts are debug/test-only and are not device acceptance or a production release.
 
-## Mainline / Build380 integration
-- PR #210 is merged; its integration commit is main `d01483a7703d05338029a2b28957d03ad67d02b4`. Main push validation on that exact SHA passed Android Full/Lite (`51848021554`), process-death/no-replay (`51848021494`), Agent Recovery Snapshot (`51848021524`), Agent Continuity (`51848021496`) and Docs Hygiene (`51848021577`).
-- Integrated app metadata was read from `b8192b8c1cf5da12113d2c55caa4c494c48263b3`: package `com.aetherai.app`, versionName `1.10.342`, versionCode `396`. The verified Build396 Full/Lite artifacts are DEBUG_TEST_ONLY, not production-signed. Do not install over or uninstall the working Build380 installation. Owner device acceptance and any production signing/release remain separate and unauthorized.
-- The Build396 evidence is retained in `docs/agent-state.json`; this documentation PR changes no app runtime code.
+## Mainline
+- PR #210 is merged at `d01483a7703d05338029a2b28957d03ad67d02b4`. Exact-main push runs passed: Android Full/Lite `51848021554`, process-death/no-replay `51848021494`, Recovery Snapshot `51848021524`, Agent Continuity `51848021496`, Docs Hygiene `51848021577`.
+- Build396 metadata source: `b8192b8c1cf5da12113d2c55caa4c494c48263b3`; package `com.aetherai.app`, versionName `1.10.342`, versionCode `396`. Artifacts are DEBUG_TEST_ONLY. Do not install over or uninstall working Build380; Build381 recovery history remains preserved.
 
-## Development Manager — PR #311 and repair child #342
-- #311 head `76ecadff3160b7b8d9018b2b48beb32d517f9376`: Android `51848100720`, process-death `51848100602`, Docs `51848100626`, and Continuity `51848100606` passed; Recovery Snapshot `51848100549` failed.
-- Child #342 head `63f603bee2216d9c20fd032a430dc7a7c02817f5` repairs the process-death workflow path parity. Docs Hygiene `51881824058` and Recovery Snapshot `51881824119` passed on that exact child head. #342 is ready for review but has no independent review/approval recorded. Do not integrate it into #311 until that review is obtained; then rerun #311's full required gates on the resulting parent head.
+## Development Manager — PR #311
+- Current PR head: `0e550dfd72c14e44dcf070845d2d1d77a31725a4`. Both child fixes are already merged: #329 at `76ecadff3160b7b8d9018b2b48beb32d517f9376` and #342 at `0e550dfd72c14e44dcf070845d2d1d77a31725a4`. #342 is closed/merged, not awaiting review.
+- Five exact-head gates passed on #311: Android `51893920751`, Recovery Snapshot `51893920798`, Agent Continuity `51893920786`, Docs Hygiene `51893920711`, process-death `51893920843`. Full/Lite artifact `17892000913`; recovery artifact `17891460361`.
+- Current main is one commit ahead of the PR branch (compare: 19 ahead / 1 behind; merge base `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`). Synchronize with current main and rerun all applicable exact-head gates. No independent APPROVED review is recorded. The repository CODEOWNERS file names only `@rjmjr69`; an external bot review/comment does not satisfy owner approval.
 
-## Gemini worker / publisher — PR #312 and #313
-- #312 head `88c1aeb2129530b316926256780ccce8a162e289`: Android `51840659481`, Docs `51840659307`, Continuity `51840659304`, and worker contract `51840659343` passed. PR remains draft; owner-controlled secret presence/authorization is unverified and no secret was inspected or changed.
-- #313 head `ccb15da030f41399ac385ded7ac8b0512a852298`: Docs `51842007538` and worker/publisher security `51842007541` passed. PR remains draft and needs independent security review.
+## Documentation freshness — PR #337
+- Current head: `eaac10670b9fc556bb174d6409bc7409acdf6883`, base main `d01483a7703d05338029a2b28957d03ad67d02b4`; changed files include the freshness checker/tests, workflow, handoff, roadmap and agent-state ledger.
+- Exact-head gates passed: Android `51893378967`, Docs Hygiene `51893378949`, Agent Continuity `51893378973`. Full/Lite artifact `17890849819`.
+- This checkpoint corrects previously stale #311/#342 and candidate-head records. Fresh independent Copilot and CodeRabbit reviews have been requested against this exact head. No APPROVED review is recorded; CODEOWNERS requires owner `@rjmjr69`.
 
-## Connected agents / Jarvis — PR #283
-- #283 head `e8218b77dc980782f126098adcf6428d6116b8bc`: Android `51748265858`, process-death `51748266064`, Docs `51748265976`, and Continuity `51748265898` passed.
-- The branch remains substantially divergent (1,214 commits ahead / 2 behind main in the current tree comparison). Preserve the existing connected-agent/UI work; do not retarget or merge wholesale. No commit in the current inspected author trail could be reliably attributed to OpenHands; the user's report that OpenHands is contributing remains an integration constraint, not proof of commit authorship.
+## Jarvis / connected agents — PR #283
+- Head `e8218b77dc980782f126098adcf6428d6116b8bc`; base is the integration branch `feature/unified-capability-catalog-20261216`, not main. Exact-head Android `51748265858`, process-death `51748266064`, Docs `51748265976`, Continuity `51748265898` passed. All 34 inline review threads were resolved at last review-thread inspection; no independent APPROVED review is recorded.
+- The branch is highly divergent from main (1,214 ahead / 2 behind in the main comparison). Preserve its unique GUI, A2A and connected-agent work; do not wholesale merge. Fresh Copilot and CodeRabbit reviews have been requested.
+- FreeAI owns the Android/UI audit and one isolated UI fix. OpenHands owns the runtime/provider/auth/routing audit and one isolated runtime fix. No attributable new child branch/commit/PR evidence was found in this checkpoint; do not infer private agent progress.
 
-## Documentation and governance
-- #337 adds the active-checkpoint freshness checker/tests and workflow permissions. Its prior exact-head checks passed on `b114e216c3026157c6375f8ccc6fbd79a59fc06e`: Android `51841577205`, Docs `51841577168`, Continuity `51841577264`. This checkpoint refresh changes docs/ledger, so exact-head validation must run again before merge.
-- #326 master directive/fleet governance and #320 external-agent fleet remain divergent and overlap shared handoff/ledger files. Preserve both workstreams and reconcile them only after this checkpoint is validated; do not overwrite their unique policy/research content.
-- No independent approval is recorded for #337, #342, #312, #313, #326 or #320. Automated reviews are not human approval.
+## Other active workstreams
+- #312 Gemini worker: exact-head Android `51840659481`, Docs `51840659307`, Continuity `51840659304`, worker contract `51840659343` passed; remains draft pending owner-controlled secret authorization.
+- #313 publisher security: Docs `51842007538` and publisher security `51842007541` passed; remains draft pending independent security review.
+- #320/#326 governance PRs overlap shared handoff/ledger policy files; reconcile after #337 and #311 without overwriting either branch.
+- #217 Kotlin 2.5 checks passed on its exact head but branch is unmergeable/stale-base. #219 AGP upgrade failed Android CI run `50010291564`; repair the Gradle wrapper/source guard before reconsideration.
+- #218 Coroutines 1.11 and #220 AndroidX Browser 1.10 are mergeable but still require owner review and fresh dependency/security compatibility review.
 
 ## Next actions
-1. Run and verify Docs Hygiene, Agent Continuity and Android Full/Lite on the refreshed #337 exact head.
-2. Obtain independent human review for #337 and #342; then integrate #342 into #311 and rerun the parent gates.
-3. Keep #312/#313 draft until security/owner gates are resolved.
-4. Reconcile #283 with a controlled three-way integration, preserving concurrent agent work and exact source ownership.
-5. Reconcile #320/#326 shared docs after #337 is integrated and validated.
+1. Obtain current independent technical reviews from Copilot/CodeRabbit; owner `@rjmjr69` must provide the required approval.
+2. Synchronize #311 with main, rerun exact-head gates, then merge only after owner approval and clean checks.
+3. Confirm #337's corrected active checkpoint, fresh review findings and owner approval; rerun checks after any source change, then merge.
+4. Reconcile #283 selectively after FreeAI/OpenHands publish attributable child evidence; preserve separate file ownership.
+5. Finish governance and dependency branches in dependency order. Never bypass review protection or call branch-only code integrated.
 
 ---
+
 
 # Live checkpoint — 2026-12-25T20:11:21Z
 
