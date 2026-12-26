@@ -12,8 +12,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 396
-        versionName = "1.10.342"
+        versionCode = 378
+        versionName = "1.10.324"
         ndk {
             abiFilters += listOf("arm64-v8a")
             // Host-only emulator test override; release and ordinary debug builds stay ARM64-only.
@@ -57,18 +57,6 @@ android {
     }
     buildTypes {
         getByName("debug") {
-            // Debug/test APKs must coexist with the owner-tested Build380 installation.
-            // The release application IDs remain unchanged; only debug variants are isolated.
-            applicationIdSuffix = ".test"
-            versionNameSuffix = "-test"
-            // Build debug/test APKs within the same size discipline as release builds.
-            // Keep debuggable=true (the Android debug default); CI must retain R8 mappings.
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
             val releaseStorePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!devStorePath.isNullOrBlank()) {
@@ -124,10 +112,7 @@ android {
             it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
         }
     }
-    buildFeatures {
-        compose = true
-        buildConfig = true
-    }
+    buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -138,7 +123,7 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core:1.19.1")
-    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.browser:browser:1.10.0")
     implementation("androidx.appfunctions:appfunctions:1.0.0")
     // Keep the Android Guava artifact at the patched version required by OSV GHSA-xxph-c9ww-hj94.
     implementation("com.google.guava:guava:33.8.0-android")
@@ -151,12 +136,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
-    testImplementation("com.squareup.okhttp3:okhttp-tls:5.5.1")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
-    // Android-managed Gemini Nano inference; no user API key or bundled model weights.
-    implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")
