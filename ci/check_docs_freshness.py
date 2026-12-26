@@ -167,6 +167,8 @@ def violations(
     require_integrated_source_metadata: bool = False,
     integrated_gradle_text: str | None = None,
     skip_candidate_head_match: bool = False,
+    event_pr_number: int | None = None,
+    event_pr_head_sha: str | None = None,
 ) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
     today = today or datetime.now(timezone.utc).date()
@@ -298,6 +300,11 @@ def violations(
             errors.append(f"GitHub PR #{candidate.get('pr')}: candidate is neither open nor confirmed merged")
         if live_head.get("ref") != candidate.get("branch"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head branch disagrees with agent-state")
+        if event_pr_number == candidate.get("pr"):
+            if not isinstance(event_pr_head_sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", event_pr_head_sha):
+                errors.append("current pull_request event is missing a valid head SHA")
+            elif event_pr_head_sha != live_head.get("sha"):
+                errors.append("current pull_request event head SHA disagrees with live PR head")
         if not skip_candidate_head_match and live_head.get("sha") != candidate.get("head_sha"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
         if live_base.get("ref") != candidate.get("base"):
@@ -460,11 +467,15 @@ def main(argv: list[str] | None = None) -> int:
                     run_id = str(check_item["run_id"])
                     live_workflow_runs[run_id] = fetch_live_workflow_run(repository, run_id, token)
             event_number = None
+            event_head_sha = None
             event_path = os.environ.get("GITHUB_EVENT_PATH")
             if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" and event_path:
                 event_payload = json.loads(Path(event_path).read_text(encoding="utf-8"))
                 event_pull = event_payload.get("pull_request", {})
-                event_number = event_pull.get("number") if isinstance(event_pull, dict) else None
+                if isinstance(event_pull, dict):
+                    event_number = event_pull.get("number")
+                    event_head = event_pull.get("head", {})
+                    event_head_sha = event_head.get("sha") if isinstance(event_head, dict) else None
             skip_candidate_head_match = event_number == number or live_pr.get("merged") is True
         except (OSError, json.JSONDecodeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
             print(f"docs freshness: unable to verify live GitHub PR/main state ({exc})", file=sys.stderr)
@@ -484,6 +495,8 @@ def main(argv: list[str] | None = None) -> int:
         require_integrated_source_metadata=os.environ.get("GITHUB_ACTIONS") == "true",
         integrated_gradle_text=integrated_gradle_text,
         skip_candidate_head_match=skip_candidate_head_match,
+        event_pr_number=locals().get("event_number"),
+        event_pr_head_sha=locals().get("event_head_sha"),
     )
     if errors:
         for error in errors:
