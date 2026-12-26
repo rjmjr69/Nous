@@ -1,21 +1,17 @@
-# Live integration update — 2026-12-26T17:33:36Z
+# Live integration update — 2026-12-26T23:18:47Z
 
-Main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; Build396 / `1.10.342` / versionCode 396 remains integrated. PR #218's Coroutines 1.11.0 update is merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains protected; Build396 artifacts are debug/test-only.
+Main `b1a036244cadbfd9f186e63c4476075d6d8ce308`; Build396 / `1.10.342` / versionCode 396 remains integrated. Exact-main Android `51984608728`, Docs `51984608694`, and Recovery Snapshot `51984608699` passed. Build380 remains protected; CI artifacts are debug/test-only.
 
-**Active integration candidate: PR #337**, source baseline `82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2`, base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`. The review-fix commit will add live run-to-PR/head association checks and refresh stale historical checkpoint labels, process-registry PR associations and A2A sentinel wording.
+## Current delivery priorities
+1. **PR #337 — documentation freshness gate:** synchronized its seven changed CI/docs paths onto current main, preserving the newer AndroidX Browser 1.10.0 dependency. The self-candidate bypass now still verifies the pull-request event head against the live PR head. Fresh exact-head Android/Docs/Continuity and independent approval remain required.
+2. **PR #344 — OpenRouter OAuth state:** exact opaque UTF-8 state comparison and regression tests are implemented; Docs/Continuity passed, Android Full/Lite is running, independent review pending. Callback URI, account identity and key-expiry requirements remain separate.
+3. **PR #311 — development manager:** exact-head CI passed on `fe56be77`; current-main synchronization and independent approval remain outstanding. It overlaps 66 paths with #280; preserve both histories and do not wholesale merge.
+4. **PR #283 — Jarvis connected-agent UI:** remains highly divergent from main. Its uploaded FreeAI audit draft was not accepted; no FreeAI acknowledgement/report branch/PR is visible. Require corrected source evidence and selective integration only.
+5. **Build395 PR #280:** preserve as historical/superseded work; do not merge standalone.
 
-- **Mainline:** Docs `51981935275` and Recovery Snapshot `51981935271` passed on the #218 merge push; Android `51981935280` remains in progress.
-- **#311:** synchronized head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`; Docs, Continuity and Recovery Snapshot passed; Android and process-death remain in progress.
-- **#337:** fresh exact-head validation is required after the review-fix commit. Previous 82a0 runs will not be reused as proof for the new head.
-- **#216/#220:** owner approvals submitted; Docs passed; Android builds remain in progress.
-- **#218:** merged.
-- **#283:** selective integration only; FreeAI/OpenHands child implementation evidence not yet published.
-- **#312/#313:** drafts pending owner-controlled configuration/security review. #320/#326 shared-document overlap. #217/#219 toolchain blockers.
+No release, production signing, Galaxy S23 acceptance or replacement of Build380 is claimed.
 
-
-
-
-
+---
 ## Historical integration update — 2026-12-25T20:11:21Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve working Build380 and Build381 recovery.
