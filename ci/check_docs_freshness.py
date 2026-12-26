@@ -476,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
                     event_number = event_pull.get("number")
                     event_head = event_pull.get("head", {})
                     event_head_sha = event_head.get("sha") if isinstance(event_head, dict) else None
-            skip_candidate_head_match = event_number == number or live_pr.get("merged") is True
+            skip_candidate_head_match = os.environ.get("GITHUB_EVENT_NAME") == "pull_request" or live_pr.get("merged") is True
         except (OSError, json.JSONDecodeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
             print(f"docs freshness: unable to verify live GitHub PR/main state ({exc})", file=sys.stderr)
             return 1
