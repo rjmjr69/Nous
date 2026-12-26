@@ -136,7 +136,7 @@
     "base_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
     "main_is_ancestor": true,
     "purpose": "Documentation freshness/checkpoint consistency gate, with active handoff, roadmap and agent-state reconciled to the merged Build396 mainline.",
-    "status": "CHECKPOINT_REFRESH_PENDING_EXACT_HEAD_VALIDATION",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 123,
       "behind": 0
@@ -166,7 +166,7 @@
         "reason": "No independent human approval is recorded."
       }
     ],
-    "next": "Run exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the refreshed checkpoint head; obtain independent human approval before merge.",
+    "next": "Run exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on this refreshed checkpoint; obtain independent human approval before merge.",
     "last_checked_at": "2026-12-26T03:54:05.314Z",
     "merge_ready": false
   },
@@ -542,7 +542,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish exact-head Android CI for PR #312 run 51840659481 and PR #337 run 51839739448; obtain independent review/approval for PR #210 and #311/#329; preserve installed Build380 and require owner Galaxy S23 acceptance before GUI integration. Keep the Gemini worker draft until the owner verifies GEMINI_API_KEY; do not change secrets, sign, or release.",
+  "next_action": "Verify exact-head CI for PR #337 after the checkpoint refresh; obtain independent review; then integrate the reviewed #342 repair into #311 and rerun all parent gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
