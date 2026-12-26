@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T17:28:07Z",
+  "updated_at_utc": "2026-12-26T17:33:36Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -120,8 +120,8 @@
     "pr": 337,
     "url": "https://github.com/rjmjr69/Nous/pull/337",
     "branch": "chore/docs-freshness-gate-20261224",
-    "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
-    "code_head_before_ledger_commit": "639d9755e149bd3b288164a84676f171fbb356f4",
+    "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
+    "code_head_before_ledger_commit": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
     "base": "main",
     "base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
     "main_is_ancestor": true,
@@ -135,19 +135,19 @@
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
+        "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
         "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "unverified",
-        "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
+        "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "unverified",
-        "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
+        "head_sha": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -159,8 +159,8 @@
         "reason": "No independent human approval is recorded."
       }
     ],
-    "next": "Fresh exact-head CI will run on the next checkpoint commit; record its completed run IDs only after they finish.",
-    "last_checked_at": "2026-12-26T17:28:07Z",
+    "next": "Run fresh exact-head Android, Docs and Continuity checks on the review-fix commit; record their IDs only after success.",
+    "last_checked_at": "2026-12-26T17:33:36Z",
     "merge_ready": false
   },
   "component_branch_evidence": {
@@ -535,7 +535,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Refresh #337's candidate ledger against source baseline 639d975 after its previous Docs run rejected a cancelled old Android run. Run fresh exact-head checks, then record exact run IDs and request independent approval.",
+  "next_action": "Run fresh exact-head Docs Hygiene, Agent Continuity and Android Full/Lite validation on the PR #337 review-fix commit. Expected result: all three pass and recorded workflow runs are proven to belong to PR #337 at the same candidate head. Stop on any failed gate or missing PR association; do not merge without independent approval.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -1674,7 +1674,8 @@
       ],
       "started_at": "2026-12-25T04:38:49Z",
       "last_checked_at": "2026-12-25T04:53:50Z",
-      "next_action": "Historical Docs pass on superseded 455a6dd."
+      "next_action": "Historical Docs pass on superseded 455a6dd.",
+      "pr": 339
     },
     {
       "kind": "github_actions",
@@ -1690,7 +1691,8 @@
       ],
       "started_at": "2026-12-25T04:38:49Z",
       "last_checked_at": "2026-12-25T04:53:50Z",
-      "next_action": "Historical Continuity pass on superseded 455a6dd."
+      "next_action": "Historical Continuity pass on superseded 455a6dd.",
+      "pr": 339
     },
     {
       "kind": "github_actions",
@@ -1706,7 +1708,8 @@
       ],
       "started_at": "2026-12-25T04:38:49Z",
       "last_checked_at": "2026-12-25T04:53:50Z",
-      "next_action": "Historical Android failure on 455a6dd: Compose scroll assertion and two capacity tests; fixes included in later commits."
+      "next_action": "Historical Android failure on 455a6dd: Compose scroll assertion and two capacity tests; fixes included in later commits.",
+      "pr": 339
     },
     {
       "kind": "github_actions",
@@ -1722,7 +1725,8 @@
       ],
       "started_at": "2026-12-25T04:38:49Z",
       "last_checked_at": "2026-12-25T04:53:50Z",
-      "next_action": "Historical process-death run cancelled on 455a6dd."
+      "next_action": "Historical process-death run cancelled on 455a6dd.",
+      "pr": 339
     },
     {
       "kind": "github_actions",
@@ -2841,7 +2845,7 @@
       "Correct Compose visibility assertions, fill 280-row capacity tests, and include A2A journal paths in process-death workflow triggers.",
       "Persist ambiguous journal rows before encrypted tombstone persistence in both receipt paths and verify tombstone writes.",
       "Verify encrypted quarantine storage before task submission egress; reject quarantined identities before refresh/cancel network calls.",
-      "Retain two hidden IDENTITY_AMBIGUOUS legacy journal sentinels after cleanup for rollback safety; current app hides it using encrypted hidden-identity set.",
+      "Retain two hidden IDENTITY_AMBIGUOUS legacy journal sentinel rows per quarantined identity after cleanup (48 rows at the 24-identity cap) for rollback safety; current app hides them using the encrypted hidden-identity set.",
       "Bound journal to 280 rows and 192 KiB plaintext / 300,000 encrypted characters for 24 active tasks plus 256 hidden sentinels."
     ],
     "followup_tests": [
@@ -2946,5 +2950,11 @@
     "user_reported_contributor": "OpenHands",
     "observed_attribution": "No distinct OpenHands branch or commit identity was established in the inspected GitHub author/committer trail.",
     "handling": "Treat OpenHands as an active concurrent contributor; refresh live refs before integration and do not overwrite or duplicate unverified in-flight work."
+  },
+  "latest_owner_direction_pointer": {
+    "branch": "chore/docs-freshness-gate-20261224",
+    "commit": "82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2",
+    "pr": 337,
+    "note": "Source checkpoint carrying the latest owner-authorized documentation and workstream direction; review-fix commit will be a descendant."
   }
 }

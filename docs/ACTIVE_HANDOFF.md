@@ -1,48 +1,46 @@
-# Live checkpoint — 2026-12-26T17:28:07Z
+# Live checkpoint — 2026-12-26T17:33:36Z
 
-**Main SHA:** `744cdba207ae6064b1c4228785a5c06ac81db9f6`. **Integrated application:** Build396 / `1.10.342` / versionCode `396`. **Latest dependency merge:** PR #218, Coroutines 1.11.0, at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains the protected working installation; Build396 artifacts are debug/test-only and are not device acceptance or a production release.
+**Main SHA:** `744cdba207ae6064b1c4228785a5c06ac81db9f6`. **Integrated application:** Build396 / `1.10.342` / versionCode `396`. PR #218's Coroutines 1.11.0 update is merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains the protected working installation; Build396 artifacts are debug/test-only, not device acceptance or production release.
+
+**Latest owner direction pointer:** branch `chore/docs-freshness-gate-20261224`, source commit `82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2` (PR #337). This commit carries the latest owner-authorized documentation and workstream direction; the current review-fix commit will descend from it.
 
 ## Mainline
-- PR #210 Build396 integration remains at `d01483a7703d05338029a2b28957d03ad67d02b4`; PR #218 subsequently merged the Android coroutines dependency update at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. VersionCode 396 / versionName 1.10.342 are unchanged.
+- PR #210 Build396 integration remains at `d01483a7703d05338029a2b28957d03ad67d02b4`; PR #218 merged Coroutines 1.11.0 at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build396 version metadata is unchanged.
 - Main push after #218: Docs Hygiene `51981935275` passed; Agent Recovery Snapshot `51981935271` passed; Android Full/Lite `51981935280` remains in progress.
-- Build380 remains the protected owner-installed working build. Build381 recovery history remains preserved.
+- Build380 remains protected. Build381 recovery history remains preserved.
 
 ## Development Manager — PR #311
-- Current synchronized head: `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`; base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; compare 22 ahead / 0 behind.
+- Current synchronized head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`, base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`, 22 ahead / 0 behind.
 - Child #329 merged at `76ecadff3160b7b8d9018b2b48beb32d517f9376`; child #342 merged at `0e550dfd72c14e44dcf070845d2d1d77a31725a4`.
-- Exact-head Docs `51982024427`, Continuity `51982024371`, and Recovery Snapshot `51982024369` passed. Android Full/Lite `51982024377` and process-death `51982024372` remain in progress.
-- No independent APPROVED review is recorded. CODEOWNERS names only `@rjmjr69`; the PR author cannot approve their own PR.
+- Exact-head Docs `51982024427`, Continuity `51982024371`, Recovery Snapshot `51982024369` passed; Android `51982024377` and process-death `51982024372` are running.
+- Independent approval remains unavailable: CODEOWNERS names only `@rjmjr69`, who authored this PR.
 
 ## Documentation freshness — PR #337
-- Active PR: **#337**. Current source baseline before this ledger refresh: `639d9755e149bd3b288164a84676f171fbb356f4`; base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; compare 138 ahead / 0 behind.
-- The previous Docs Hygiene run `51982447765` failed because the ledger still referenced Android run `51981113223`, which had been cancelled when the branch synchronized with new main. This refresh resets the candidate check entries to unverified and triggers fresh exact-head validation; it does not claim prior cancelled runs passed.
-- No independent APPROVED review is recorded. CODEOWNERS requires an eligible independent reviewer; the PR author cannot approve their own PR.
+- Active PR #337 source baseline before the review-fix commit: `82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2`; base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`, 138 ahead / 0 behind.
+- Previous baseline runs on `82a0bbb`: Docs `51982624072` and Continuity `51982624089` passed; Android `51982624070` was running when review fixes began. Those runs will not be reused as proof for the review-fix head.
+- The review-fix adds validation that every recorded workflow run belongs to candidate PR #337 and carries its exact candidate head. The candidate ledger is reset to unverified for the new code head; fresh checks are required.
+- CodeRabbit's earlier review also identified stale historical checkpoint headings, process-registry PR associations and sentinel-count wording; these are being reconciled in this commit.
 
 ## Jarvis / connected agents — PR #283
 - Head `e8218b77dc980782f126098adcf6428d6116b8bc`; base `feature/unified-capability-catalog-20261216`, not main. Preserve unique GUI/A2A functionality and do not wholesale merge.
-- FreeAI owns the Android/UI audit and one isolated UI fix. OpenHands owns provider/authentication/routing audit and one isolated runtime fix. No attributable new child branch/commit/PR evidence has been found; do not infer private agent progress.
+- FreeAI owns Android/UI audit and one isolated UI fix. OpenHands owns provider/authentication/routing audit and one isolated runtime fix. No attributable new child branch/commit/PR evidence has been found; do not infer private agent progress.
 
 ## Dependency branches
-- #218 Coroutines 1.11.0: merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6` after exact-head Android/Docs success and owner APPROVED review.
-- #216 org.json 20261213 and #220 AndroidX Browser 1.10.0: synchronized with latest main while preserving Build396 metadata and Coroutines 1.11.0; exact-head Android checks are running, Docs checks passed.
-- #217 Kotlin 2.5.0: older base/unmergeable; requires deliberate toolchain reconciliation.
-- #219 AGP 9.5.3: Android CI failed at source-verification; coordinate wrapper and guard repair before reconsideration.
-- #312/#313 remain drafts pending owner-controlled secret authorization and independent security review. #320/#326 overlap shared handoff/ledger policy files; reconcile after #337/#311.
+- #218 Coroutines 1.11.0 merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6` after owner approval and exact-head Android/Docs success.
+- #216 org.json 20261213 and #220 AndroidX Browser 1.10.0 are synchronized with main and have owner approvals; Docs passed, Android checks remain in progress.
+- #217 Kotlin 2.5.0 remains stale-base/unmergeable. #219 AGP 9.5.3 failed source verification; coordinate wrapper/guard repair before reconsideration.
+- #312/#313 remain drafts pending owner-controlled secret authorization and independent security review. #320/#326 have shared-document overlap; reconcile after #337/#311.
 
-## Next actions
-1. Complete exact-head checks on #311 and #337; record only live successful run IDs.
-2. Obtain eligible independent technical review and approval. The sole CODEOWNER is the PR author on #311/#337; a second eligible collaborator is needed. Do not self-approve or bypass protections.
-3. After approval and all gates pass, merge #311 and #337.
-4. Complete exact-head checks and merge #216/#220 only after their approvals and tests. #218 is already merged.
-5. Reconcile #283 selectively after FreeAI/OpenHands publish attributable child evidence.
-6. Keep Build380 installed; no production release or device acceptance is claimed.
+## Next action
+Run fresh exact-head Docs Hygiene, Agent Continuity and Android Full/Lite validation on the PR #337 review-fix commit. Expected result: all three pass and each recorded workflow run is verified as belonging to PR #337 at the same candidate head. Stop on any failed gate or missing PR association; do not merge without eligible independent approval.
 
 ---
 
 
 
 
-# Live checkpoint — 2026-12-25T20:11:21Z
+
+## Historical checkpoint — 2026-12-25T20:11:21Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve installed Build380 and Build381 recovery history.
 
@@ -81,7 +79,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T20:08:44Z
+## Historical checkpoint — 2026-12-25T20:08:44Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated application:** Build378 / `1.10.324` / versionCode `378`. The working Build380 installation remains protected; Build381 recovery history remains preserved.
 
@@ -117,7 +115,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T19:55:46Z
+## Historical checkpoint — 2026-12-25T19:55:46Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated application:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
 
@@ -143,7 +141,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T19:52:44Z
+## Historical checkpoint — 2026-12-25T19:52:44Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
 
@@ -175,7 +173,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T19:50:59Z
+## Historical checkpoint — 2026-12-25T19:50:59Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve working Build380 and Build381 recovery history.
 
@@ -202,7 +200,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T19:47:22Z
+## Historical checkpoint — 2026-12-25T19:47:22Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated application:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
 
@@ -235,7 +233,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T19:42:53Z
+## Historical checkpoint — 2026-12-25T19:42:53Z
 
 **Current main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last verified integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve the owner's working Build380 installation and all Build381 recovery history; no uninstall or replacement is authorized.
 
@@ -271,7 +269,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T08:38:53Z
+## Historical checkpoint — 2026-12-25T08:38:53Z
 
 - Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / versionName `1.10.324` / versionCode 378. Build380 remains the protected owner-installed working build.
 - Parent integration PR #210 current head `6dfe122e5b989ff5956677a970061f59acfe7bdc`, 675 ahead / 1 behind main. Five exact-head gates passed: Android Full/Lite `51746955321`, process-death `51746955258`, Docs Hygiene `51746955257`, Agent Continuity `51746955372`, and release validation `51746955296`. Fresh independent approval and Galaxy S23 owner acceptance remain outstanding; do not merge to main yet.
@@ -283,7 +281,7 @@
 - Next: finish PR #337 current-head validation; synchronize #283 to #210 and rerun exact-head gates; request independent review; complete owner-device acceptance before main integration.
 ---
 
-# Live checkpoint — 2026-12-25T04:51:24Z
+## Historical checkpoint — 2026-12-25T04:51:24Z
 
 - Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / 1.10.324 / versionCode 378. Build380 remains protected.
 - Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main; five exact-head gates passed. Independent approval and Galaxy S23 acceptance remain outstanding.
@@ -295,7 +293,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25T04:43:18Z
+## Historical checkpoint — 2026-12-25T04:43:18Z
 
 - Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
 - Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main. Exact-head Android Full/Lite `51702095219`, process-death/no-replay `51702095335`, Docs `51702095246`, Continuity `51702095270`, and release validation `51702095225` passed. Fresh independent approval and Galaxy S23 acceptance remain outstanding.
@@ -306,7 +304,7 @@
 
 ---
 
-# Live checkpoint — 2026-12-25 03:50 UTC
+## Historical checkpoint — 2026-12-25 03:50 UTC
 
 - Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; mainline app baseline remains Build378 / 1.10.324 / code 378. Build380 remains protected and unchanged.
 - Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main. Exact-head Android Full/Lite `51702095219`, process-death/no-replay `51702095335`, Docs Hygiene `51702095246`, Agent Continuity `51702095270`, and release validation `51702095225` all passed.
@@ -322,7 +320,7 @@ No mainline merge of #210, production signing, release or new device acceptance 
 ## Historical checkpoints
 
 
-# Live checkpoint — 2026-12-17 20:50 UTC
+## Historical checkpoint — 2026-12-17 20:50 UTC
 
 **Main:** `b2b552d6a85a550773e19326586fdac8844154d2` (PR #212 merged).
 **Current test artifact:** Build378 / 1.10.324 / versionCode 378, Full and Lite debug APKs built from this exact main SHA. This is an interim testable mainline build, not Build380.

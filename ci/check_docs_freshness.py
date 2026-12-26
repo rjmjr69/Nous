@@ -333,6 +333,37 @@ def violations(
                         "belongs to a different head SHA"
                     )
                     continue
+                live_pull_requests = live_run.get("pull_requests")
+                if not isinstance(live_pull_requests, list):
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        "has no GitHub PR association"
+                    )
+                    continue
+                matching_prs = [
+                    item for item in live_pull_requests
+                    if isinstance(item, dict) and item.get("number") == candidate.get("pr")
+                ]
+                if not matching_prs:
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"is not associated with candidate PR #{candidate.get('pr')}"
+                    )
+                    continue
+                run_pr_head = matching_prs[0].get("head") if isinstance(matching_prs[0].get("head"), dict) else {}
+                if run_pr_head.get("sha") != candidate_head:
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"candidate PR #{candidate.get('pr')} head SHA disagrees with the candidate head"
+                    )
+                    continue
+                run_pr_base = matching_prs[0].get("base") if isinstance(matching_prs[0].get("base"), dict) else {}
+                if run_pr_base.get("ref") != candidate.get("base"):
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"candidate PR #{candidate.get('pr')} base branch disagrees with agent-state"
+                    )
+                    continue
                 check_name = check_item.get("name")
                 mapped_workflow_path = EXPECTED_WORKFLOW_PATHS.get(check_name)
                 expected_workflow_path = check_item.get("workflow_path")

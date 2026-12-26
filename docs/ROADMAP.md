@@ -1,25 +1,22 @@
-# Live integration update — 2026-12-26T17:28:07Z
+# Live integration update — 2026-12-26T17:33:36Z
 
 Main `744cdba207ae6064b1c4228785a5c06ac81db9f6`; Build396 / `1.10.342` / versionCode 396 remains integrated. PR #218's Coroutines 1.11.0 update is merged at `744cdba207ae6064b1c4228785a5c06ac81db9f6`. Build380 remains protected; Build396 artifacts are debug/test-only.
 
-**Active integration candidate: PR #337**, source baseline `639d9755e149bd3b288164a84676f171fbb356f4`, base main `744cdba207ae6064b1c4228785a5c06ac81db9f6` (138 ahead / 0 behind). The previous Docs Hygiene run failed because its ledger still referenced a cancelled Android run from before main synchronization. This checkpoint resets those stale run references to unverified and triggers fresh exact-head validation.
+**Active integration candidate: PR #337**, source baseline `82a0bbb8c16ca320cd270de4ead7065d4dcdc8f2`, base main `744cdba207ae6064b1c4228785a5c06ac81db9f6`. The review-fix commit will add live run-to-PR/head association checks and refresh stale historical checkpoint labels, process-registry PR associations and A2A sentinel wording.
 
-- **Mainline:** Docs `51981935275` and Recovery Snapshot `51981935271` passed on the #218 merge push; Android Full/Lite `51981935280` is in progress.
-- **#311 Development Manager:** head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`, 22 ahead / 0 behind. #329/#342 merged. Docs `51982024427`, Continuity `51982024371`, Recovery Snapshot `51982024369` passed; Android `51982024377` and process-death `51982024372` are running.
-- **#337 Docs freshness:** new fresh exact-head validation is required after the candidate-ledger reset. The prior 51982447765 Docs failure is explained by a cancelled old Android run, not a checker unit-test failure; 29 checker tests passed.
-- **#216/#220:** current main synchronized, Build396 metadata and Coroutines 1.11.0 preserved; Docs passed and Android is running. Owner approvals submitted.
-- **#218:** merged after owner review and exact-head Android/Docs success.
-- **#283 Jarvis:** selective integration only. FreeAI and OpenHands scopes remain separate; no attributable child implementation evidence yet.
-- **#312/#313:** remain drafts pending owner-controlled configuration and security review. #320/#326 have shared-document overlap. #217/#219 remain toolchain blockers.
-
-Next: complete exact-head checks; obtain an eligible independent reviewer and owner approval for owner-authored PRs; merge only after all hard gates pass. Preserve Build380; no device acceptance or production release is claimed.
-
----
+- **Mainline:** Docs `51981935275` and Recovery Snapshot `51981935271` passed on the #218 merge push; Android `51981935280` remains in progress.
+- **#311:** synchronized head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`; Docs, Continuity and Recovery Snapshot passed; Android and process-death remain in progress.
+- **#337:** fresh exact-head validation is required after the review-fix commit. Previous 82a0 runs will not be reused as proof for the new head.
+- **#216/#220:** owner approvals submitted; Docs passed; Android builds remain in progress.
+- **#218:** merged.
+- **#283:** selective integration only; FreeAI/OpenHands child implementation evidence not yet published.
+- **#312/#313:** drafts pending owner-controlled configuration/security review. #320/#326 shared-document overlap. #217/#219 toolchain blockers.
 
 
 
 
-# Live integration update — 2026-12-25T20:11:21Z
+
+## Historical integration update — 2026-12-25T20:11:21Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve working Build380 and Build381 recovery.
 
@@ -36,7 +33,7 @@ Next: finish #312/#337 Android lanes; obtain independent reviews/approvals; pres
 
 ---
 
-# Live integration update — 2026-12-25T20:08:44Z
+## Historical integration update — 2026-12-25T20:08:44Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated app Build378 / `1.10.324` / versionCode 378. Preserve installed Build380 and Build381 recovery.
 
@@ -53,7 +50,7 @@ Next: finish #312/#337 Android lanes; secure independent reviews/approvals; obta
 
 ---
 
-# Live integration update — 2026-12-25T19:55:46Z
+## Historical integration update — 2026-12-25T19:55:46Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated app Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
 
@@ -68,7 +65,7 @@ Next: finish #210/#311 Android and #337 exact-head CI; then secure independent a
 
 ---
 
-# Live integration update — 2026-12-25T19:52:44Z
+## Historical integration update — 2026-12-25T19:52:44Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated app Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
 
@@ -84,7 +81,7 @@ Next: finish #210/#311 Android and process-death gates, #329 review, #337 exact-
 
 ---
 
-# Live integration update — 2026-12-25T19:50:59Z
+## Historical integration update — 2026-12-25T19:50:59Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
 
@@ -98,7 +95,7 @@ Next: complete #210 and #311 Android/process-death lanes, #329 manager tests, an
 
 ---
 
-# Live integration update — 2026-12-25T19:47:22Z
+## Historical integration update — 2026-12-25T19:47:22Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve Build380 and Build381 recovery.
 
@@ -112,7 +109,7 @@ Next: finish current #210/#311 Android and process-death lanes, obtain independe
 
 ---
 
-# Live integration update — 2026-12-25T19:42:53Z
+## Historical integration update — 2026-12-25T19:42:53Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated application Build378 / `1.10.324` / versionCode 378. Preserve working Build380 and Build381 recovery history.
 
@@ -126,7 +123,7 @@ Next: complete #210's two running gates and independent review; then synchronize
 
 ---
 
-# Live integration update — 2026-12-25T08:38:53Z
+## Historical integration update — 2026-12-25T08:38:53Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / versionName `1.10.324` / versionCode 378. Preserve the installed Build380.
 
@@ -141,7 +138,7 @@ PR #280 Build395 repair checks passed on its prior exact head but it is 5 commit
 No feature branch has been merged into main in this checkpoint. Build378 remains the last verified integrated release; no new APK, signing or owner-device acceptance is claimed.
 ---
 
-# Live integration update — 2026-12-25T04:51:24Z
+## Historical integration update — 2026-12-25T04:51:24Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / `1.10.324` / versionCode 378. Build380 remains protected.
 
@@ -155,7 +152,7 @@ Dropbox canonical handoff/master/control/roadmap are synchronized at revisions 1
  
 ---
 
-# Live integration update — 2026-12-25T04:43:18Z
+## Historical integration update — 2026-12-25T04:43:18Z
 
 Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated application is Build378 / `1.10.324` / versionCode `378`. Build380 remains the protected owner-installed baseline.
 
@@ -197,7 +194,7 @@ Build380 remains protected. Do not merge #210 to main until independent approval
 
 ---
 
-# Live integration update — 2026-12-25 verified repository checkpoint
+## Historical integration update — 2026-12-25 verified repository checkpoint
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`.
 **Main app baseline:** Build378 / `1.10.324` / versionCode `378`. The current main branch's Gradle configuration is the evidence for the version; the latest successful Android CI recorded in the ledger is still tied to app source `b3f969c62f8faea92257b52856cb43a7dbda673f`, not asserted to be an exact build of the current documentation-only main SHA.
