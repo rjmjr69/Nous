@@ -10,6 +10,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      candidate_head_sha:
+        description: "Expected current head SHA of the active candidate PR (required when it differs from the pre-ledger checkpoint)"
+        required: false
+        type: string
 
 permissions:
   contents: read
