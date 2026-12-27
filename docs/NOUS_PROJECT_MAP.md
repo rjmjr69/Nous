@@ -5,7 +5,7 @@
 ## Current integration map
 
 - **PR #345:** merged as `112e4dbe94bca51975d0beaebeabbab14a146a21`; Development Manager and Agent Recovery Snapshot workflows/validators are now on main.
-- **PR #348:** current-main docs freshness/provenance audit; base `112e4dbe`, code checkpoint before ledger refresh `03dc572aaa2e892249626c4e2cb5f58eda5e8373`. Previous final head `4f2d95b` passed Docs Hygiene and Agent Continuity; Android Full/Lite was still running. Subsequent README/project-map refresh requires new exact-head validation.
+- **PR #348:** current-main docs freshness/provenance audit; base `112e4dbe`, code checkpoint before ledger refresh `03dc572aaa2e892249626c4e2cb5f58eda5e8373`. Previous pre-README/project-map head `4f2d95b` passed Docs Hygiene and Agent Continuity; Android Full/Lite was still running. The current branch head has advanced with README/project-map reconciliation and requires fresh exact-head validation.
 - **PR #347:** clean A2A/connected-agent workspace port, draft, old base `b1a036`, 5 ahead / 30 behind live main. Reconcile and rerun all exact-head checks before review/merge.
 - **PR #346:** Gemini autonomous engineering worker, draft/disabled, old base `b1a036`, 76 ahead / 30 behind. Independent security approval and owner credential/billing verification remain mandatory.
 - **PR #344:** narrow OpenRouter OAuth state validation, old base `b1a036`, 4 ahead / 30 behind; independent security review pending.
