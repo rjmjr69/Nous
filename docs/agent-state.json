@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T01:12:00Z",
+  "updated_at_utc": "2026-12-27T01:17:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -138,7 +138,7 @@
     "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "main_is_ancestor": true,
     "purpose": "Documentation freshness/checkpoint gate synchronized to current Build396 main, with self-candidate PR event-head validation and current operational handoff/roadmap/ledger.",
-    "status": "FINAL_DOCS_REFRESH_AND_EXACT_HEAD_VALIDATION_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 150,
       "behind": 0
@@ -171,7 +171,7 @@
         "reason": "No independent human approval is recorded; CODEOWNERS names only the PR author."
       }
     ],
-    "next": "The ledger/handoff/roadmap refresh advances the PR head beyond latest_pre_docs_refresh_head. Run new exact-head Android Full/Lite, Docs Hygiene and Agent Continuity; record only those resulting runs in a later checkpoint. The PR event head must equal the live PR head; retain acc959a as the pre-ledger code checkpoint to avoid self-reference.",
+    "next": "The final docs refresh advances the PR head beyond latest_pre_docs_refresh_head. Run new exact-head Android Full/Lite, Docs Hygiene and Agent Continuity; record only resulting runs in a later checkpoint. The PR event head must equal the live PR head; retain acc959a as the pre-ledger code checkpoint to avoid self-reference.",
     "last_checked_at": "2026-12-27T01:12:00Z",
     "merge_ready": false,
     "latest_pre_docs_refresh_head": "aee110853d0cf08e12b3b9ee14f489845d361b6f",
