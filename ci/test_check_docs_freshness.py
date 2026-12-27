@@ -13,10 +13,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_docs_freshness as freshness  # noqa: E402
-from check_docs_freshness import should_require_live_main_match, violations  # noqa: E402
+from check_docs_freshness import dispatch_head_matches_live_pr, should_require_live_main_match, violations  # noqa: E402
 
 MAIN_SHA = "8e5f8c990de392563c1bb99f6de516f4b7915c40"
 PR_SHA = "a787dcda3f553d82d45d89d251662c17b59766af"
+WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/docs-hygiene.yml"
 
 
 class DocsFreshnessTest(unittest.TestCase):
@@ -254,6 +255,14 @@ class DocsFreshnessTest(unittest.TestCase):
         with patch.object(freshness, "_github_json", return_value={"encoding": "utf-8", "content": "versionCode = 378"}):
             with self.assertRaisesRegex(ValueError, "did not return base64"):
                 freshness.fetch_integrated_gradle_text("rjmjr69/Nous", MAIN_SHA, "token")
+
+    def test_manual_dispatch_head_must_match_live_candidate_pr(self) -> None:
+        self.assertTrue(dispatch_head_matches_live_pr(PR_SHA, PR_SHA))
+        self.assertFalse(dispatch_head_matches_live_pr("0" * 40, PR_SHA))
+        self.assertFalse(dispatch_head_matches_live_pr(None, PR_SHA))
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("candidate_head_sha:", workflow)
+        self.assertIn("type: string", workflow)
 
     def test_live_main_divergence_fails_for_pull_request_validation(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
