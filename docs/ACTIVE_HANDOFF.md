@@ -4,13 +4,18 @@
 
 ## Current verified integration state
 
+### PR #348 — clean current-main documentation audit and freshness gate
+- Open, non-draft; branch `chore/docs-audit-mainline-20261227`; current ledger commit `c2fc67442ff72d03fc85c960c2bd9510e5276732`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`.
+- This is a clean 10-commit / 0-behind successor for the stale #337 docs gate. It ports the checker, tests and workflow, removes duplicated dated queues from agent directives, and refreshes the handoff, ledger, roadmap, integration policy and GUI status.
+- Exact-head CI is not yet visible for the final ledger commit; do not claim it passed. Independent review/approval is pending. GitHub currently reports mergeable=false; inspect after checks/recalculation before any merge consideration.
+
 ### PR #345 — Development Manager and Agent Recovery Snapshot
 - **MERGED** as `112e4dbe94bca51975d0beaebeabbab14a146a21`.
 - The merge adds the manager/recovery workflows, Python validator and tests, plus `docs/NOUS_DEVELOPMENT_MANAGER.md`.
 - All five post-merge main checks listed above passed on the resulting main SHA.
 
-### PR #337 — documentation freshness/provenance gate
-- Open, non-draft; branch `chore/docs-freshness-gate-20261224`; head `3ccf361dedee1f8b758726ad9a989e052f76c3e8`; base is old main `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
+### PR #337 — documentation freshness/provenance gate (superseded candidate)
+- Keep as historical until #348 passes; do not merge this old-base candidate. Branch `chore/docs-freshness-gate-20261224`; head `3ccf361dedee1f8b758726ad9a989e052f76c3e8`; base is old main `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
 - Exact-head Android `52051789598`, Docs `52051789593`, Continuity `52051789600` passed on that head.
 - **BLOCKED on current-main reconciliation:** compare to live main `112e4dbe` is 185 ahead / 30 behind, merge base `b1a036`. These green checks do not validate a rebased/current-main candidate. CodeRabbit reviews are COMMENTED, not approvals.
 
@@ -38,7 +43,7 @@
 
 ## Next actions
 
-1. Reconcile #337, #347, #346 and #344 against live main `112e4dbe`; do not reuse their old-base checks.
+1. Finish #348 exact-head CI and independent review; only then consider superseding/closing #337. Reconcile #347, #346 and #344 against live main `112e4dbe`; do not reuse their old-base checks.
 2. Rerun each candidate's exact-head CI after reconciliation; get independent review/approval on the resulting SHAs.
 3. Keep #346 draft/disabled until independent security approval and owner Gemini credential/billing verification.
 4. Keep #347 as the preferred clean A2A/UI integration path; port only unique reviewed functionality from #283.
