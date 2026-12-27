@@ -1,5 +1,15 @@
 # NOUS
 
+## Live repository checkpoint — 2026-12-27
+
+- Main: `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge).
+- Integrated application: Build396 / 1.10.342 / versionCode 396; source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`.
+- Exact-main checks: Android `52052733399`, Docs `52052733371`, Recovery Snapshot `52052733363`, process-death `52052733415`, Continuity `52052733358` — all passed.
+- PR #345 is merged. PR #348 is the current-main documentation freshness audit; code checkpoint before ledger refresh `03dc572aaa2e892249626c4e2cb5f58eda5e8373`; final exact-head Android is pending while Docs and Continuity passed on the current head. See `docs/ACTIVE_HANDOFF.md`.
+- PRs #337/#344/#346/#347 remain based on old main and need reconciliation before their prior CI can be reused. #346 remains draft/disabled pending security and owner credential/billing gates. #347 is the clean A2A/UI port candidate; #283 is preserved as divergent history.
+- Build380 remains the protected owner-installed baseline. Build396 artifacts are DEBUG_TEST_ONLY, not production release or owner-device acceptance.
+- Dropbox Paper mirror revisions: master 282, continuation 192, roadmap 258, build history 242.
+
 NOUS is an Android assistant and agent-orchestration project built around local-first, free-first, owner-controlled and privacy-preserving design. Its accepted mission is to discover legitimate capabilities, route work under explicit policy, obtain authorization, coordinate bounded execution and verify outcomes. The complete interoperable orchestration vision is a development target; availability varies by Android version, device support, configured integrations and the validation status of each feature.
 
 ## Governing product mission
@@ -10,13 +20,13 @@ The implementation research and phased integration plan are in [Android Agent Br
 
 ## Current implementation status
 
-The current mainline app is Build378 / 1.10.324. It includes the existing Android assistant UI, provider routing, local-model import/runtime path in the Full flavor, bounded owner-approved tool execution, backup/restore and the current inbound AppFunctions/MCP foundations. Cloud-provider use may still require an optional account or credential; local model execution requires an imported compatible model. The app does not yet provide universal keyless cloud inference or unrestricted cross-app agent control.
+The current mainline app is Build396 / 1.10.342 / versionCode 396 (app source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`). It includes the existing Android assistant UI, provider routing, local-model import/runtime path in the Full flavor, bounded owner-approved tool execution, backup/restore and the current inbound AppFunctions/MCP foundations. Cloud-provider use may still require an optional account or credential; local model execution requires an imported compatible model. The app does not yet provide universal keyless cloud inference or unrestricted cross-app agent control.
 
-Build380 work is in open PR #210, not main: keyless Gemini Nano where Android AICore supports it, an optional verified Qwen3 local-model download, and the unified read-only capability catalog. These are not released or device-accepted. FunctionGemma routing and outbound AppFunctions diagnostics are separate experimental PRs. See [the live handoff](docs/ACTIVE_HANDOFF.md) for exact heads and validation gates.
+Build380 remains the protected owner-installed baseline. The current clean A2A/connected-agent workspace candidate is draft PR #347, which must be reconciled with live main before integration. The Development Manager and recovery snapshot are merged in PR #345. Build396 CI outputs remain DEBUG_TEST_ONLY; no production release or Build396 owner-device acceptance is claimed. See [the live handoff](docs/ACTIVE_HANDOFF.md) for exact heads and validation gates.
 
-## 2026-12-17 development checkpoint
+## Historical development checkpoint — 2026-12-17
 
-Build378 is still the latest verified mainline release. Build380 is being validated in PR #210. PR #211 FunctionGemma and PR #212 Android assistant/AppFunctions diagnostics remain experimental and are not enabled by default. The active handoff and machine-readable ledger are the source of truth for exact branch heads and CI runs.
+This December 17 checkpoint is historical. Current main is `112e4dbe94bca51975d0beaebeabbab14a146a21` (Build396); use the current live handoff and machine-readable ledger for exact branch heads and CI runs.
 
 ## Mandatory agent entry point
 
@@ -32,7 +42,7 @@ Every human and AI agent must read these files before editing:
 8. [GUI research and product direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
 9. [Historical archive index](docs/archive/README.md)
 
-`docs/agent-state.json` is the compact resume pointer. Reconcile it against live GitHub branches, pull requests, checks and artifacts before acting. Dropbox is an archive and handoff mirror, not proof of current source or artifact state. Build378 artifact archives were previously verified, but the current documentation/source mirror has not been reconciled against the latest main SHA; verify contents and hashes before calling it current.
+`docs/agent-state.json` is the compact resume pointer. Reconcile it against live GitHub branches, pull requests, checks and artifacts before acting. Dropbox is an archive and handoff mirror, not proof of current source or artifact state. The December 27 Paper handoffs, roadmap and build history have been synchronized to live main `112e4dbe`; revisions are master 282, continuation 192, roadmap 258 and build history 242. GitHub remains the source of truth.
 
 ## Delivery definition
 
@@ -74,10 +84,10 @@ New installs default to Android Gemini Nano through ML Kit GenAI where the devic
 
 For devices without Gemini Nano, **NOUS Full** includes the optional LiteRT-LM runtime and can download the verified Qwen3 0.6B INT4 starter model (about 347 MB). The owner explicitly approves setup; Wi-Fi is the default, metered downloads require separate approval, and the model is stored in app-private storage. No API key or model-hosting account is required. **NOUS Lite** excludes local model execution to keep the APK smaller; it explains this limitation rather than offering a model download it cannot run.
 
-Cloud providers are optional advanced integrations. Credentials are never bundled, missing saved credentials fall back to the keyless route, remote data egress is disclosed, and Free Only remains the default. Physical ARM64 acceptance and exact Build380 CI/artifact verification are still required before this candidate can be called release-ready.
+Cloud providers are optional advanced integrations. Credentials are never bundled, missing saved credentials fall back to the keyless route, remote data egress is disclosed, and Free Only remains the default. Build396 has passing exact-main CI but remains DEBUG_TEST_ONLY; owner Galaxy S23 acceptance is still required before a release can be called accepted. Build380 remains protected.
 
 
-**Engineering checkpoint (2026-12-17):** Build380 application source checkpoint `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`; Dropbox continuity mirrors: master revision 191, continuation revision 128. The Gradle 9.3.1 bootstrap now uses the official direct CDN after `services.gradle.org` returned HTTP 403. Check PR #210 for the live branch head and latest validation runs.
+**Historical engineering checkpoint (2026-12-17):** Build380 source checkpoint `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`; historical Dropbox revisions 191/128. Current December 27 Dropbox revisions are master 282, continuation 192, roadmap 258 and build history 242.
 
 **Exact-source validation trigger:** application code checkpoint `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`; handoff/ledger checkpoint `a77b373e0c83b4ae622cea8342b7a090db58b02a`. This final README-only commit changes no application code; fresh CI must run on its resulting PR head.
 
