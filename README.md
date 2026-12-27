@@ -5,7 +5,7 @@
 - Main: `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge).
 - Integrated application: Build396 / 1.10.342 / versionCode 396; source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`.
 - Exact-main checks: Android `52052733399`, Docs `52052733371`, Recovery Snapshot `52052733363`, process-death `52052733415`, Continuity `52052733358` — all passed.
-- PR #345 is merged. PR #348 is the current-main documentation freshness audit; code checkpoint before ledger refresh `03dc572aaa2e892249626c4e2cb5f58eda5e8373`; final exact-head Android is pending while Docs and Continuity passed on the current head. See `docs/ACTIVE_HANDOFF.md`.
+- PR #345 is merged. PR #348 is the current-main documentation freshness audit; code checkpoint before ledger refresh `03dc572aaa2e892249626c4e2cb5f58eda5e8373`. The earlier pre-README/project-map head `4f2d95b` passed Docs and Continuity while Android was still running; subsequent README/project-map updates require fresh exact-head checks. See `docs/ACTIVE_HANDOFF.md`.
 - PRs #337/#344/#346/#347 remain based on old main and need reconciliation before their prior CI can be reused. #346 remains draft/disabled pending security and owner credential/billing gates. #347 is the clean A2A/UI port candidate; #283 is preserved as divergent history.
 - Build380 remains the protected owner-installed baseline. Build396 artifacts are DEBUG_TEST_ONLY, not production release or owner-device acceptance.
 - Dropbox Paper mirror revisions: master 282, continuation 192, roadmap 258, build history 242.
