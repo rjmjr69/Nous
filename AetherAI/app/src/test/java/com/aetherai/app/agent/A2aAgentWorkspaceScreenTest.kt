@@ -100,6 +100,10 @@ class A2aAgentWorkspaceScreenTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Privacy Test Agent").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Pricing is not verified by the Agent Card. The agent or its provider may charge you for pairing, task submission, status checks or cancellation. NOUS does not assume this agent is free.")
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("I understand this agent or its provider may charge me and pricing may be unverified; I approve sending only this task text to this agent now.")
+            .performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Paired to this exact Agent Card fingerprint.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Your current chat draft has been copied here for review only. Nothing is sent until you approve the task below.")
             .performScrollTo().assertIsDisplayed()
