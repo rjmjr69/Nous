@@ -1,6 +1,6 @@
 # OpenRouter OAuth State Validation
 
-**Status:** Implemented on branch `security/openrouter-oauth-exact-state-20261226`; pending exact-head CI and independent review.  
+**Status:** Implementation and regression tests passed exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on code/test SHA `054d2857bf4e622855d92037659d2a7649350bb1` (2026-12-26). A documentation-only status refresh is being committed separately; its new exact-head checks must also pass. Independent review remains pending.  
 **Source checkpoint:** `b1a036244cadbfd9f186e63c4476075d6d8ce308` (main, 2026-12-26).
 
 ## Security invariant
@@ -26,10 +26,19 @@ This change addresses state comparison only. It does **not** establish that the 
 
 No credentials, OAuth codes, verifiers, state values, or tokens are recorded in this document. Build380 and owner-installed applications are untouched.
 
+## Exact-head verification
+
+The implementation/test head `054d2857bf4e622855d92037659d2a7649350bb1` passed:
+- Android Full/Lite: run `52023608822`;
+- Docs Hygiene: run `52023608827`;
+- Agent Continuity: run `52023608828`.
+
+These results apply to that exact code/test SHA, not to a later commit. The documentation-only refresh requires fresh exact-head checks before merge.
+
 ## Acceptance
 
 Do not mark this fix complete until:
-1. Android Full/Lite exact-head CI passes for the final PR head;
+1. Android Full/Lite, Docs Hygiene and Agent Continuity pass on the final PR head;
 2. an independent reviewer confirms the implementation and tests;
 3. the merge commit is verified on main and exact-main CI passes.
 
