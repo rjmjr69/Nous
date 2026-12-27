@@ -5,13 +5,20 @@
 **Authority:** root `AGENTS.md`, the Agent Continuity Protocol, this policy and live GitHub evidence.
 
 
-## Current forensic checkpoint — 2026-12-15 21:20 UTC
+## Current forensic checkpoint — 2026-12-27T05:00:00Z
 
-Live main observed: `27f67fe9cda5bda80f819c47f03185b89676bc6b`. Docs hygiene `49650001823`, Continuity Gate `49650001652` and Recovery Snapshot `49650001722` all passed on this SHA. The preceding checkpoint `49b36ec9867ed29958ef9ddcb404deb343889aa0` initially failed Continuity because the process_registry omitted job identifiers; the ledger was repaired and the gate passed on `27f67fe9cda5bda80f819c47f03185b89676bc6b`. Build378 / 1.10.324 / versionCode 378 / source `b3f969c62f8faea92257b52856cb43a7dbda673f` remains the latest verified integrated app build; no Build379 APK is verified.
+Live main: `112e4dbe94bca51975d0beaebeabbab14a146a21`, the merge commit for PR #345. The integrated application baseline remains Build396 / 1.10.342 / versionCode 396 / app source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`. Exact-main Android `52052733399`, Docs Hygiene `52052733371`, Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` all passed on the resulting main SHA. Build396 artifacts are DEBUG_TEST_ONLY; Build380 remains the protected owner installation. No production release or Build396 device acceptance is claimed.
 
-Five PRs remain open: #195, #199, #200, #201 and #203; #202 is closed/superseded. Their current heads are recorded in `docs/ACTIVE_HANDOFF.md`. Their ahead/behind comparisons against `27f67fe9cda5bda80f819c47f03185b89676bc6b` are #195 521/46, #199 117/53, #200 147/53, #201 92/53, #203 63/53. All 158 inline review threads are resolved, but latest review submissions are COMMENTED with zero approvals on current heads. Branch-protection settings could not be read through this integration (403); verify required approvals in GitHub before merge. No current PR head has matching exact-head CI; ancestor-SHA results are historical only. No PR is merge-ready.
+**PR #345 is merged** as `112e4dbe94bca51975d0beaebeabbab14a146a21`. The merge adds the Development Manager and recovery snapshot workflows, validator and tests. Its five post-merge main checks passed.
 
-PR #200 remains the first integration candidate because #195 lacks its shared credential writer fence. A new #200 repair marks both credential domains unverified when the primary encrypted commit and compensating rollback both fail; exact-head validation is pending. PR #201 also has a new finite-timeout validation repair; exact-head CI and Windows runtime validation are pending. Continue independent review/repairs on #199 and #203 while builds run. Dropbox's current source/documentation mirror and physical ARM64 acceptance remain separate release gates.
+Current open candidates were validated against the preceding main `b1a036244cadbfd9f186e63c4476075d6d8ce308`, not the live merge commit. Their previous green checks are historical for those exact SHAs and do not establish current-main merge readiness:
+
+- **#337 documentation freshness:** head `3ccf361dedee1f8b758726ad9a989e052f76c3e8`; Android `52051789598`, Docs `52051789593`, Continuity `52051789600` passed. It is 185 ahead / 30 behind live main. CodeRabbit reviews are COMMENTED; no approval.
+- **#347 A2A workspace:** head `f127958983b2b934e8b63834622c056cefdb2707`; Android `52052145504`, Docs `52052145470`, Continuity `52052145484`, process-death `52052145557` passed. It is 5 ahead / 30 behind live main and remains draft.
+- **#346 autonomous Gemini worker:** head `1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf`; Android `52048600020`, Docs `52048600009`, Continuity `52048600057`, worker contract `52048600022` passed. It is 76 ahead / 30 behind live main; remains draft/disabled pending current-main reconciliation, independent security approval and owner credential/billing verification.
+- **#344 OpenRouter OAuth state:** head `d3ef21ac183759a473231120200232c0cbba0872`; Android `52030317744`, Docs `52030317725`, Continuity `52030317698` passed. It is 4 ahead / 30 behind live main; CodeRabbit COMMENTED, independent security approval pending.
+
+**Required next step:** reconcile each candidate to live main `112e4dbe`, then rerun all applicable exact-head checks and request independent review on the resulting SHA. Do not reuse any of the above run IDs as proof for a rebased head. Preserve #283 as a divergent historical source branch; use #347 for the clean A2A port. PR #332's SMS per-provider-attempt implementation is integrated, but independent privacy review and owner Galaxy S23 acceptance remain pending.
 
 ## The non-negotiable definition
 
