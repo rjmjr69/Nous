@@ -79,6 +79,14 @@ REQUIRED_CHECKS = {
     "recovery_snapshot": ("NOUS Agent Recovery Snapshot",),
 }
 
+EXPECTED_WORKFLOW_PATHS = {
+    "Docs hygiene": ".github/workflows/docs-hygiene.yml",
+    "NOUS Agent Continuity Gate": ".github/workflows/agent-continuity.yml",
+    "NOUS Android CI — committed source": ".github/workflows/build.yml",
+    "NOUS Android agent process-death recovery test": ".github/workflows/agent-process-death.yml",
+    "NOUS Agent Recovery Snapshot": ".github/workflows/agent-recovery-snapshot.yml",
+}
+
 # These path sets mirror the pull_request.paths filters on main. Non-main
 # stacked PRs defer main-targeted gates to the eventual integration parent;
 # any exact-head runs on a stacked child are useful extra evidence, not a
@@ -158,9 +166,15 @@ def exact_head_check_statuses(pr: dict, required_checks: list[str]) -> dict[str,
     runs = [run for run in pr.get("workflow_runs", []) if run.get("head_sha") == head_sha]
     statuses: dict[str, str] = {}
     for name in required_checks:
-        matching = [run for run in runs if run.get("name") == name]
+        expected_path = EXPECTED_WORKFLOW_PATHS[name]
+        same_name = [run for run in runs if run.get("name") == name]
+        matching = [
+            run for run in same_name
+            if isinstance(run.get("path"), str)
+            and run["path"].split("@", 1)[0] == expected_path
+        ]
         if not matching:
-            statuses[name] = "missing"
+            statuses[name] = "failed" if same_name else "missing"
             continue
         matching.sort(key=lambda run: (run.get("created_at") or "", run.get("run_attempt") or 0), reverse=True)
         latest = matching[0]
