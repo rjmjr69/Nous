@@ -4,8 +4,8 @@
 
 ## Active documentation gate — PR #337
 - Branch: `chore/docs-freshness-gate-20261224`.
-- Pre-ledger code checkpoint / active PR head SHA: `c087417ef7b6b2ea534bedefcefefcf922fdd88e`; current main is an ancestor.
-- Latest code head before this final handoff/ledger refresh: `c087417ef7b6b2ea534bedefcefefcf922fdd88e`. Docs Hygiene `52037117321` and Agent Continuity `52037117316` passed on that exact head; Android Full/Lite `52037117318` was cancelled when subsequent documentation commits superseded the head. This documentation refresh advances the PR head, so fresh final-head gates are required; the cancelled Android run is not counted as a pass.
+- Pre-ledger code checkpoint: `c087417ef7b6b2ea534bedefcefefcf922fdd88e`; current main is an ancestor. The final documentation/review head is `212792e98b7f92e70801c184bd8c6b48c276a53f`.
+- Exact-head Android Full/Lite `52038115563`, Docs Hygiene `52038115510`, and Agent Continuity `52038115518` all completed successfully on final head `212792e98b7f92e70801c184bd8c6b48c276a53f`. Earlier cancelled run `52037117318` on the pre-ledger checkpoint is historical and is not counted as a pass.
 - Checker fixes: reject non-object ledger JSON (`[]` and `null`); verify the exact workflow path and PR/run provenance; require the PR event head to equal the live PR head; accept a newer main only when the recorded main checkpoint is its ancestor; and, after a candidate is merged, verify its GitHub merge commit is present on live main.
 - The SMS privacy cycle record and current workstream entries are restored in the handoff and ledger.
 - No eligible independent approval is recorded; do not merge until that gate is satisfied.
