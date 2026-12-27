@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T06:52:44.729Z",
+  "updated_at_utc": "2026-12-27T08:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -148,7 +148,7 @@
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
-    "status": "EXACT_HEAD_CHECKS_PASSED_ON_6EFD605; REVALIDATION_PENDING_AFTER_LEDGER_CHECKPOINT",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 36,
       "behind": 0
@@ -160,21 +160,24 @@
         "status": "success",
         "run_id": "52061252373",
         "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
-        "job_id": "160974553420"
+        "job_id": "160974553420",
+        "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
         "run_id": "52061252312",
         "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
-        "job_id": "160974553013"
+        "job_id": "160974553013",
+        "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
         "run_id": "52061252338",
         "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
-        "job_id": "160974578705"
+        "job_id": "160974578705",
+        "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
     "owner_gates": [
@@ -185,9 +188,35 @@
         "reason": "Fresh independent review and approval required after final checkpoint-head validation."
       }
     ],
-    "next": "Run Android Full/Lite, Docs Hygiene and Agent Continuity on the final checkpoint head created by this ledger/handoff synchronization; then obtain independent review and approval before considering merge.",
-    "last_checked_at": "2026-12-27T06:52:44.729Z",
-    "merge_ready": false
+    "next": "Historical code checkpoint 6efd605 passed the three recorded gates. Corrected ledger now supplies required workflow_path identities and an allowed evidence status. Validate this checkpoint update with fresh Docs Hygiene and Agent Continuity runs; then obtain independent approval. Do not treat the failed 6bb043d ledger attempt as a code/test failure.",
+    "last_checked_at": "2026-12-27T08:30:00Z",
+    "merge_ready": false,
+    "latest_checkpoint_validation_attempts": [
+      {
+        "head_sha": "6bb043da66bb6c2eab6e4ca9c6df9e826753d9fb",
+        "run_id": "52071498489",
+        "job_id": "161007158960",
+        "workflow_path": ".github/workflows/build.yml",
+        "status": "failure",
+        "finding": "Android source verification stopped at ci/check_agent_state.py because active_integration_candidate.status was not an allowed evidence state; Gradle tests/build did not run."
+      },
+      {
+        "head_sha": "6bb043da66bb6c2eab6e4ca9c6df9e826753d9fb",
+        "run_id": "52071498460",
+        "job_id": "161007158580",
+        "workflow_path": ".github/workflows/docs-hygiene.yml",
+        "status": "failure",
+        "finding": "Docs freshness rejected the three check records because workflow_path was absent; candidate check workflow identity could not be verified."
+      },
+      {
+        "head_sha": "6bb043da66bb6c2eab6e4ca9c6df9e826753d9fb",
+        "run_id": "52071498449",
+        "job_id": "161007169636",
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "status": "failure",
+        "finding": "ci/check_agent_state.py rejected active_integration_candidate.status as an unsupported evidence state."
+      }
+    ]
   },
   "component_branch_evidence": {
     "gui_pr": 155,
