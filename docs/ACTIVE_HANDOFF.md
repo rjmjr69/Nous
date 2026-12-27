@@ -6,7 +6,7 @@
 
 ### PR #348 — clean current-main documentation audit and freshness gate
 - Open, non-draft; branch `chore/docs-audit-mainline-20261227`; current ledger commit `c2fc67442ff72d03fc85c960c2bd9510e5276732`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`.
-- This is a clean 10-commit / 0-behind successor for the stale #337 docs gate. It ports the checker, tests and workflow, removes duplicated dated queues from agent directives, and refreshes the handoff, ledger, roadmap, integration policy and GUI status.
+- Code checkpoint before ledger/handoff synchronization: `03dc572aaa2e892249626c4e2cb5f58eda5e8373`. This is a clean 10-commit / 0-behind successor for the stale #337 docs gate. It ports the checker, tests and workflow, removes duplicated dated queues from agent directives, and refreshes the handoff, ledger, roadmap, integration policy and GUI status.
 - Exact-head CI is not yet visible for the final ledger commit; do not claim it passed. Independent review/approval is pending. GitHub currently reports mergeable=false; inspect after checks/recalculation before any merge consideration.
 
 ### PR #345 — Development Manager and Agent Recovery Snapshot
