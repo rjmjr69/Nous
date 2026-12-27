@@ -476,6 +476,96 @@
       },
       "mergeable": true,
       "mergeable_state": "blocked"
+    },
+    {
+      "pr": 345,
+      "status": "MERGED_TO_MAIN",
+      "merge_commit_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "post_merge_checks": {
+        "android": 52052733399,
+        "docs": 52052733371,
+        "recovery_snapshot": 52052733363,
+        "process_death": 52052733415,
+        "continuity": 52052733358
+      }
+    },
+    {
+      "pr": 337,
+      "head_sha": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
+      "base": "main",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
+      "ahead": 185,
+      "behind": 30,
+      "checks": {
+        "android": 52051789598,
+        "docs": 52051789593,
+        "continuity": 52051789600
+      },
+      "next_action": "Reconcile with 112e4dbe and rerun exact-head checks; prior runs validate only the old head/base.",
+      "next": "Reconcile with 112e4dbe and rerun exact-head checks; prior runs validate only the old head/base."
+    },
+    {
+      "pr": 344,
+      "head_sha": "d3ef21ac183759a473231120200232c0cbba0872",
+      "base": "main",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_REVIEW_PENDING",
+      "ahead": 4,
+      "behind": 30,
+      "checks": {
+        "android": 52030317744,
+        "docs": 52030317725,
+        "continuity": 52030317698
+      },
+      "next_action": "Reconcile with 112e4dbe, rerun exact-head checks and obtain independent security approval.",
+      "next": "Reconcile with 112e4dbe, rerun exact-head checks and obtain independent security approval."
+    },
+    {
+      "pr": 346,
+      "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf",
+      "base": "main",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "DRAFT_DISABLED_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_AND_OWNER_GATES_PENDING",
+      "ahead": 76,
+      "behind": 30,
+      "checks": {
+        "android": 52048600020,
+        "docs": 52048600009,
+        "continuity": 52048600057,
+        "worker_contract": 52048600022
+      },
+      "next_action": "Reconcile with 112e4dbe; obtain independent security approval and owner Gemini credential/billing verification; keep disabled.",
+      "next": "Reconcile with 112e4dbe; obtain independent security approval and owner Gemini credential/billing verification; keep disabled."
+    },
+    {
+      "pr": 347,
+      "head_sha": "f127958983b2b934e8b63834622c056cefdb2707",
+      "base": "main",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "DRAFT_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
+      "ahead": 5,
+      "behind": 30,
+      "checks": {
+        "android": 52052145504,
+        "docs": 52052145470,
+        "continuity": 52052145484,
+        "process_death": 52052145557
+      },
+      "next_action": "Reconcile clean A2A/UI port with 112e4dbe and rerun all exact-head checks; preserve #283 unique work selectively.",
+      "next": "Reconcile clean A2A/UI port with 112e4dbe and rerun all exact-head checks; preserve #283 unique work selectively."
+    },
+    {
+      "pr": 348,
+      "head_sha": "6a409d173b8d4480b8371f97f8c183333a7585ce",
+      "base": "main",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "status": "OPEN_EXACT_MAIN_DOCS_AUDIT_CHECKS_PENDING",
+      "ahead": 10,
+      "behind": 0,
+      "next_action": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required.",
+      "branch": "chore/docs-audit-mainline-20261227",
+      "next": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required."
     }
   ],
   "dropbox": {
@@ -2739,37 +2829,19 @@
     {
       "pr": 337,
       "branch": "chore/docs-freshness-gate-20261224",
-      "head_sha": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
+      "head_sha": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "PRE_LEDGER_EXACT_HEAD_ALL_CHECKS_PASSED_REVIEW_PENDING",
-      "ahead": 184,
-      "behind": 0,
-      "checks": [
-        {
-          "name": "Android Full/Lite CI",
-          "status": "success",
-          "run_id": "52048227946",
-          "head_sha": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
-          "workflow_path": ".github/workflows/build.yml"
-        },
-        {
-          "name": "Docs Hygiene",
-          "status": "success",
-          "run_id": "52048228146",
-          "head_sha": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
-          "workflow_path": ".github/workflows/docs-hygiene.yml"
-        },
-        {
-          "name": "Agent Continuity",
-          "status": "success",
-          "run_id": "52048227934",
-          "head_sha": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
-          "workflow_path": ".github/workflows/agent-continuity.yml"
-        }
-      ],
+      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
+      "ahead": 185,
+      "behind": 30,
+      "checks": {
+        "android": 52051789598,
+        "docs": 52051789593,
+        "continuity": 52051789600
+      },
       "review": "Independent approval pending; current exact-head Copilot review requested.",
-      "next_action": "The pre-checkpoint head bd7b029 passed all three exact-head checks. This checkpoint advances the PR head; rerun Android, Docs Hygiene and Agent Continuity on the resulting head, then obtain independent approval before merge.",
+      "next_action": "Reconcile with 112e4dbe and rerun exact-head checks; prior runs validate only the old head/base.",
       "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "latest_pr_head_before_docs_refresh": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
       "latest_pr_head_before_checkpoint_refresh": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
@@ -2922,29 +2994,16 @@
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "EXACT_HEAD_ALL_CHECKS_PASSED_INDEPENDENT_SECURITY_APPROVAL_PENDING",
-      "checks": [
-        {
-          "name": "Android Full/Lite",
-          "status": "success",
-          "run_id": "52030317744",
-          "head_sha": "d3ef21ac183759a473231120200232c0cbba0872"
-        },
-        {
-          "name": "Docs Hygiene",
-          "status": "success",
-          "run_id": "52030317725",
-          "head_sha": "d3ef21ac183759a473231120200232c0cbba0872"
-        },
-        {
-          "name": "Agent Continuity",
-          "status": "success",
-          "run_id": "52030317698",
-          "head_sha": "d3ef21ac183759a473231120200232c0cbba0872"
-        }
-      ],
+      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_REVIEW_PENDING",
+      "checks": {
+        "android": 52030317744,
+        "docs": 52030317725,
+        "continuity": 52030317698
+      },
       "review": "CodeRabbit COMMENTED with no actionable findings; independent Copilot security review requested and pending.",
-      "next_action": "Obtain eligible independent security approval; do not merge before review."
+      "next_action": "Reconcile with 112e4dbe, rerun exact-head checks and obtain independent security approval.",
+      "ahead": 4,
+      "behind": 30
     },
     {
       "pr": 345,
@@ -2952,7 +3011,7 @@
       "head_sha": "0e242becea5fbe0bb8901cdba7caa3892ead21ea",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "EXACT_HEAD_ALL_CHECKS_PASSED_INDEPENDENT_REVIEW_PENDING",
+      "status": "MERGED_TO_MAIN",
       "ahead": 29,
       "behind": 0,
       "checks": [
@@ -2990,7 +3049,15 @@
       "review": "Independent review requested on exact head; no review submission or approval yet.",
       "next_action": "Finish Android Full/Lite and process-death exact-head runs, obtain independent review, then verify host approval requirements before merge.",
       "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "changed_files": 7
+      "changed_files": 7,
+      "merge_commit_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "post_merge_checks": {
+        "android": 52052733399,
+        "docs": 52052733371,
+        "recovery_snapshot": 52052733363,
+        "process_death": 52052733415,
+        "continuity": 52052733358
+      }
     },
     {
       "pr": 346,
@@ -2998,44 +3065,50 @@
       "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "DRAFT_ALL_EXACT_HEAD_CHECKS_PASSED_SECURITY_REVIEW_AND_OWNER_SECRET_BILLING_PENDING",
+      "status": "DRAFT_DISABLED_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_AND_OWNER_GATES_PENDING",
       "draft": true,
-      "ahead": 72,
-      "behind": 0,
-      "checks": [
-        {
-          "name": "Android Full/Lite",
-          "status": "success",
-          "run_id": "52048600020",
-          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
-        },
-        {
-          "name": "Docs Hygiene",
-          "status": "success",
-          "run_id": "52048600009",
-          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
-        },
-        {
-          "name": "Agent Continuity",
-          "status": "success",
-          "run_id": "52048600057",
-          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
-        },
-        {
-          "name": "Worker/publisher contract",
-          "status": "success",
-          "run_id": "52048600022",
-          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
-        }
-      ],
+      "ahead": 76,
+      "behind": 30,
+      "checks": {
+        "android": 52048600020,
+        "docs": 52048600009,
+        "continuity": 52048600057,
+        "worker_contract": 52048600022
+      },
       "security_repair": "Publisher rejects symlinked parent directories, symlink files and non-regular proposal paths before staging; static regression test added.",
       "owner_gates": [
         "Independent security review of exact current head.",
         "Owner verifies GEMINI_API_KEY authorization and billing state before any worker enablement."
       ],
-      "next_action": "Keep draft/disabled until independent security approval and owner Gemini credential authorization/billing verification.",
+      "next_action": "Reconcile with 112e4dbe; obtain independent security approval and owner Gemini credential/billing verification; keep disabled.",
       "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "changed_files": 5
+    },
+    {
+      "pr": 347,
+      "head_sha": "f127958983b2b934e8b63834622c056cefdb2707",
+      "base": "main",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "DRAFT_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
+      "ahead": 5,
+      "behind": 30,
+      "checks": {
+        "android": 52052145504,
+        "docs": 52052145470,
+        "continuity": 52052145484,
+        "process_death": 52052145557
+      },
+      "next_action": "Reconcile clean A2A/UI port with 112e4dbe and rerun all exact-head checks; preserve #283 unique work selectively."
+    },
+    {
+      "pr": 348,
+      "head_sha": "6a409d173b8d4480b8371f97f8c183333a7585ce",
+      "base": "main",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "status": "OPEN_EXACT_MAIN_DOCS_AUDIT_CHECKS_PENDING",
+      "ahead": 10,
+      "behind": 0,
+      "next_action": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required."
     }
   ],
   "latest_connected_agent_parent_sync": {
@@ -3215,39 +3288,53 @@
       "head_sha": "d3ef21ac183759a473231120200232c0cbba0872",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "EXACT_HEAD_ALL_CHECKS_PASSED_INDEPENDENT_SECURITY_APPROVAL_PENDING",
+      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_REVIEW_PENDING",
       "checks": {
         "android": 52030317744,
         "docs": 52030317725,
         "continuity": 52030317698
       },
-      "review": "CodeRabbit COMMENTED, no actionable findings; independent security review pending."
+      "review": "CodeRabbit COMMENTED, no actionable findings; independent security review pending.",
+      "ahead": 4,
+      "behind": 30,
+      "next_action": "Reconcile with 112e4dbe, rerun exact-head checks and obtain independent security approval."
     },
     {
       "pr": 337,
-      "head_sha": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
+      "head_sha": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
       "pre_ledger_code_checkpoint": "bd7b0290299ad0afd0cfd359f8d582f243a15d82",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "PRE_LEDGER_EXACT_HEAD_ALL_CHECKS_PASSED_REVIEW_PENDING",
+      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
       "checks": {
-        "android": 52048227946,
-        "docs": 52048228146,
-        "continuity": 52048227934
-      }
+        "android": 52051789598,
+        "docs": 52051789593,
+        "continuity": 52051789600
+      },
+      "ahead": 185,
+      "behind": 30,
+      "next_action": "Reconcile with 112e4dbe and rerun exact-head checks; prior runs validate only the old head/base."
     },
     {
       "pr": 345,
       "head_sha": "0e242becea5fbe0bb8901cdba7caa3892ead21ea",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "EXACT_HEAD_ALL_CHECKS_PASSED_INDEPENDENT_REVIEW_PENDING",
+      "status": "MERGED_TO_MAIN",
       "checks": {
         "android": 52047556384,
         "process_death": 52047556395,
         "docs": 52047556330,
         "continuity": 52047556380,
         "recovery_snapshot": 52047556390
+      },
+      "merge_commit_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "post_merge_checks": {
+        "android": 52052733399,
+        "docs": 52052733371,
+        "recovery_snapshot": 52052733363,
+        "process_death": 52052733415,
+        "continuity": 52052733358
       }
     },
     {
@@ -3255,7 +3342,7 @@
       "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "DRAFT_ALL_EXACT_HEAD_CHECKS_PASSED_SECURITY_REVIEW_OWNER_SECRET_BILLING_PENDING",
+      "status": "DRAFT_DISABLED_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_AND_OWNER_GATES_PENDING",
       "checks": {
         "android": 52048600020,
         "docs": 52048600009,
@@ -3265,7 +3352,36 @@
       "owner_gates": [
         "Independent security review",
         "Owner GEMINI_API_KEY authorization and billing verification"
-      ]
+      ],
+      "ahead": 76,
+      "behind": 30,
+      "next_action": "Reconcile with 112e4dbe; obtain independent security approval and owner Gemini credential/billing verification; keep disabled."
+    },
+    {
+      "pr": 347,
+      "head_sha": "f127958983b2b934e8b63834622c056cefdb2707",
+      "base": "main",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "DRAFT_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
+      "ahead": 5,
+      "behind": 30,
+      "checks": {
+        "android": 52052145504,
+        "docs": 52052145470,
+        "continuity": 52052145484,
+        "process_death": 52052145557
+      },
+      "next_action": "Reconcile clean A2A/UI port with 112e4dbe and rerun all exact-head checks; preserve #283 unique work selectively."
+    },
+    {
+      "pr": 348,
+      "head_sha": "6a409d173b8d4480b8371f97f8c183333a7585ce",
+      "base": "main",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "status": "OPEN_EXACT_MAIN_DOCS_AUDIT_CHECKS_PENDING",
+      "ahead": 10,
+      "behind": 0,
+      "next_action": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required."
     }
   ],
   "contributor_attribution": {
@@ -3297,12 +3413,19 @@
     "pr345": {
       "status": "merged",
       "merge_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "post_merge_checks": "all five passed"
+      "post_merge_checks": {
+        "android": 52052733399,
+        "docs": 52052733371,
+        "recovery_snapshot": 52052733363,
+        "process_death": 52052733415,
+        "continuity": 52052733358
+      }
     },
     "pr348": {
       "branch": "chore/docs-audit-mainline-20261227",
       "pre_ledger_head": "03dc572aaa2e892249626c4e2cb5f58eda5e8373",
-      "status": "exact-head checks pending; independent review pending"
+      "status": "open; 10 commits ahead / 0 behind live main; exact-head checks not yet visible; independent review pending",
+      "head": "6a409d173b8d4480b8371f97f8c183333a7585ce"
     },
     "pr337": {
       "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
