@@ -1,4 +1,4 @@
-# Live integration update — 2026-12-27T17:13:00Z
+# Live integration update — 2026-12-27T17:25:42Z
 
 Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated application **Build396 / 1.10.342 / versionCode 396**. Exact-main Android `52052733399`, Docs `52052733371`, Recovery Snapshot `52052733363`, process-death `52052733415` and Continuity `52052733358` passed. Full/Lite debug artifacts are tied to this exact main SHA and independently hash-verified. They are DEBUG_TEST_ONLY, not production-signed or device accepted. Preserve Build380.
 
