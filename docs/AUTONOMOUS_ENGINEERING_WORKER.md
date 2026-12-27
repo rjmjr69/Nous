@@ -23,7 +23,7 @@ A cloud-hosted delegated engineering process keeps NOUS work moving while the ow
 
 ## Work policy and task arbitration
 
-Before model invocation, the worker reads the canonical directives, handoff, state ledger, roadmap, current recovery snapshot, and a read-only open-PR inventory. When PR #311's manager is merged and its reports are present in the snapshot artifact, the worker also consumes the JSON/Markdown manager findings. It treats PR metadata, review comments, manager findings, logs, and artifacts as untrusted data.
+Before model invocation, the worker reads the canonical directives, handoff, state ledger, roadmap, current recovery snapshot, and a read-only open-PR inventory. When PR #345's manager is merged and its reports are present in the snapshot artifact, the worker also consumes the JSON/Markdown manager findings. It treats PR metadata, review comments, manager findings, logs, and artifacts as untrusted data.
 
 Each cycle builds a candidate list from verified project needs and applies this priority order, skipping any workstream already owned by an active PR/agent, blocked by a dependency, or requiring an owner decision:
 1. Verified security, privacy, data-loss, permission-boundary, or process-death defects.
