@@ -1,4 +1,4 @@
-# Live checkpoint — 2026-12-27T06:52:00Z
+# Live checkpoint — 2026-12-27T08:30:00Z
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). Integrated app baseline: **Build396 / 1.10.342 / versionCode 396**, app source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`. Exact-main Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` passed on that SHA. Build396 artifacts are DEBUG_TEST_ONLY; Build380 remains the protected owner installation. No production release or Build396 device acceptance is claimed.
 
@@ -8,7 +8,7 @@
 - Open, non-draft; branch `chore/docs-audit-mainline-20261227`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`.
 - Exact candidate `6efd605f53ffa31549e763de424c924d24f07f13` was 36 commits ahead / 0 behind live main. This candidate carries the freshness/provenance checker, regression tests, workflow integration and reconciliation of agent instructions, handoff, ledger, roadmap, integration policy and GUI status.
 - Exact-head Android Full/Lite run `52061252373` (job `160974553420`), Docs Hygiene `52061252312` (job `160974553013`), and Agent Continuity `52061252338` (job `160974578705`) all **PASSED** on `6efd605`. The Android job completed source verification, Full/Lite unit tests, lint, APK assembly, SBOM/OSV and artifact uploads. Artifacts remain available through 2027-01-26.
-- The agent-state and handoff are now being synchronized to record these results and the new current-main A2A workstream. That documentation-only checkpoint advances the branch beyond `6efd605`; exact-head CI must be rerun on the final checkpoint head. Independent review/approval remains pending. Do not merge until revalidation and independent approval pass.
+- The later ledger checkpoint advanced the branch to `6bb043da66bb6c2eab6e4ca9c6df9e826753d9fb` (39 ahead / 0 behind). Its first revalidation attempt failed because the checkpoint omitted required `workflow_path` fields and used a candidate status not accepted by the continuity validator. These are documentation-ledger contract defects; the previous 6efd605 code checks remain historical evidence only. The ledger is being corrected, then the updated checkpoint must pass Docs Hygiene and Agent Continuity. Independent review/approval remains pending; do not merge.
 
 ### PR #349 — A2A owner-gated connected-agent workspace (current-main port)
 - Open draft; branch `feature/a2a-agent-workspace-current-main-20261227`; head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 21 commits ahead / 0 behind; 18 changed files.
@@ -16,6 +16,11 @@
 - Exact-head Android Full/Lite `52061713347` (job `160976045850`), process-death/no-replay `52061713290` (job `160976045566`), Docs Hygiene `52061713355` (job `160976045796`), and Agent Continuity `52061713289` (job `160976045990`) all **PASSED** on `fb6fb888`. Full/Lite APK, diagnostics, source and supply-chain artifacts are available; CI artifacts are not the owner's signed installation.
 - Manual source audit reviewed the UI consent gates, owner-session checks, exact Agent Card fingerprint/origin pinning, public-DNS restrictions, redirect/retry disabling, response bounds, encrypted journal and no-replay behavior. No blocking defect was established in this pass; this is not a substitute for independent security review.
 - Keep draft until fresh independent security/code review and approval. Owner Galaxy S23 UI acceptance remains a separate gate. Preserve Build380.
+
+### PR #350 — OpenRouter OAuth exact-state current-main port
+- Open draft; branch `security/openrouter-oauth-exact-state-mainline-20261227`; head `99a9795a14981863d9784c8b1eeaad3cfc10e018`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 3 commits ahead / 0 behind; 3 changed files.
+- Ports exact UTF-8 byte comparison using `MessageDigest.isEqual`, expands regression tests for whitespace/case/truncation/extension/missing state, and adds a focused security note.
+- Exact-head CI has not yet appeared in the connected run listing; independent review pending. This fixes state comparison only, not callback-sender authentication. Keep draft.
 
 ### PR #345 — Development Manager and Agent Recovery Snapshot
 - **MERGED** as `112e4dbe94bca51975d0beaebeabbab14a146a21`.
