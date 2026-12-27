@@ -479,93 +479,192 @@
     },
     {
       "pr": 345,
+      "branch": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
       "status": "MERGED_TO_MAIN",
-      "merge_commit_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "post_merge_checks": {
-        "android": 52052733399,
-        "docs": 52052733371,
-        "recovery_snapshot": 52052733363,
-        "process_death": 52052733415,
-        "continuity": 52052733358
-      }
+      "checks": [],
+      "owner_gates": [],
+      "next": "Merged as 112e4dbe; all five exact-main post-merge checks passed."
     },
     {
       "pr": 337,
-      "head_sha": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
-      "base": "main",
+      "branch": "chore/docs-freshness-gate-20261224",
+      "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
-      "ahead": 185,
-      "behind": 30,
-      "checks": {
-        "android": 52051789598,
-        "docs": 52051789593,
-        "continuity": 52051789600
+      "ahead_behind": {
+        "ahead": 185,
+        "behind": 30
       },
-      "next_action": "Reconcile with 112e4dbe and rerun exact-head checks; prior runs validate only the old head/base.",
-      "next": "Reconcile with 112e4dbe and rerun exact-head checks; prior runs validate only the old head/base."
+      "status": "DRAFT_SUPERSEDED_BY_PR348_OLD_BASE",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "success",
+          "head_sha": "3ccf361dedee1f8b758726ad9a989e052f76c3e8"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "head_sha": "3ccf361dedee1f8b758726ad9a989e052f76c3e8"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "head_sha": "3ccf361dedee1f8b758726ad9a989e052f76c3e8"
+        }
+      ],
+      "owner_gates": [
+        "Do not merge old-base candidate; use clean PR #348."
+      ],
+      "next": "Preserve historical branch; do not merge. PR #348 is the clean current-main successor."
     },
     {
       "pr": 344,
-      "head_sha": "d3ef21ac183759a473231120200232c0cbba0872",
-      "base": "main",
+      "branch": "security/openrouter-oauth-exact-state-20261226",
+      "head": "d3ef21ac183759a473231120200232c0cbba0872",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_REVIEW_PENDING",
-      "ahead": 4,
-      "behind": 30,
-      "checks": {
-        "android": 52030317744,
-        "docs": 52030317725,
-        "continuity": 52030317698
+      "ahead_behind": {
+        "ahead": 4,
+        "behind": 30
       },
-      "next_action": "Reconcile with 112e4dbe, rerun exact-head checks and obtain independent security approval.",
-      "next": "Reconcile with 112e4dbe, rerun exact-head checks and obtain independent security approval."
+      "status": "OPEN_OLD_BASE_RECONCILIATION_AND_SECURITY_REVIEW_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "success",
+          "head_sha": "d3ef21ac183759a473231120200232c0cbba0872"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "head_sha": "d3ef21ac183759a473231120200232c0cbba0872"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "head_sha": "d3ef21ac183759a473231120200232c0cbba0872"
+        }
+      ],
+      "owner_gates": [
+        "Reconcile with 112e4dbe and rerun exact-head checks.",
+        "Independent security approval required."
+      ],
+      "next": "Rebase onto live main, rerun checks, obtain independent security approval."
     },
     {
       "pr": 346,
-      "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf",
-      "base": "main",
+      "branch": "automation/gemini-background-worker-mainline-20261227",
+      "head": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "DRAFT_DISABLED_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN_SECURITY_AND_OWNER_GATES_PENDING",
-      "ahead": 76,
-      "behind": 30,
-      "checks": {
-        "android": 52048600020,
-        "docs": 52048600009,
-        "continuity": 52048600057,
-        "worker_contract": 52048600022
+      "ahead_behind": {
+        "ahead": 76,
+        "behind": 30
       },
-      "next_action": "Reconcile with 112e4dbe; obtain independent security approval and owner Gemini credential/billing verification; keep disabled.",
-      "next": "Reconcile with 112e4dbe; obtain independent security approval and owner Gemini credential/billing verification; keep disabled."
+      "status": "DRAFT_DISABLED_OLD_BASE_SECURITY_AND_OWNER_GATES_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "success",
+          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
+        },
+        {
+          "name": "Worker contract",
+          "status": "success",
+          "head_sha": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf"
+        }
+      ],
+      "owner_gates": [
+        "Keep draft/disabled.",
+        "Independent security review required.",
+        "Owner must verify Gemini credential authorization and billing before enablement."
+      ],
+      "next": "Reconcile with live main; rerun exact-head checks and obtain security/owner gates."
     },
     {
       "pr": 347,
-      "head_sha": "f127958983b2b934e8b63834622c056cefdb2707",
-      "base": "main",
+      "branch": "feature/a2a-agent-workspace-mainline-20261227",
+      "head": "f127958983b2b934e8b63834622c056cefdb2707",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "DRAFT_BLOCKED_30_COMMITS_BEHIND_LIVE_MAIN",
-      "ahead": 5,
-      "behind": 30,
-      "checks": {
-        "android": 52052145504,
-        "docs": 52052145470,
-        "continuity": 52052145484,
-        "process_death": 52052145557
+      "ahead_behind": {
+        "ahead": 5,
+        "behind": 30
       },
-      "next_action": "Reconcile clean A2A/UI port with 112e4dbe and rerun all exact-head checks; preserve #283 unique work selectively.",
-      "next": "Reconcile clean A2A/UI port with 112e4dbe and rerun all exact-head checks; preserve #283 unique work selectively."
+      "status": "DRAFT_OLD_BASE_RECONCILIATION_REQUIRED",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "success",
+          "head_sha": "f127958983b2b934e8b63834622c056cefdb2707"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "head_sha": "f127958983b2b934e8b63834622c056cefdb2707"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "head_sha": "f127958983b2b934e8b63834622c056cefdb2707"
+        },
+        {
+          "name": "Process-death",
+          "status": "success",
+          "head_sha": "f127958983b2b934e8b63834622c056cefdb2707"
+        }
+      ],
+      "owner_gates": [
+        "Reconcile to live main and rerun exact-head checks.",
+        "Independent review/approval required."
+      ],
+      "next": "Reconcile clean A2A/UI port with live main and rerun all exact-head gates."
     },
     {
       "pr": 348,
-      "head_sha": "6a409d173b8d4480b8371f97f8c183333a7585ce",
-      "base": "main",
-      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "OPEN_EXACT_MAIN_DOCS_AUDIT_CHECKS_PENDING",
-      "ahead": 10,
-      "behind": 0,
-      "next_action": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required.",
       "branch": "chore/docs-audit-mainline-20261227",
-      "next": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required."
+      "head": "84bce817760dbc6a195d473bd864fa80fc8cfad9",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "ahead_behind": {
+        "ahead": 14,
+        "behind": 0
+      },
+      "status": "FAILED_OLD_HEAD_CONTINUITY_SCHEMA_REPAIR_REQUIRED",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "failure",
+          "run_id": 52060573567,
+          "head_sha": "84bce817760dbc6a195d473bd864fa80fc8cfad9"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": 52060573606,
+          "head_sha": "84bce817760dbc6a195d473bd864fa80fc8cfad9"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "failure",
+          "run_id": 52060573509,
+          "head_sha": "84bce817760dbc6a195d473bd864fa80fc8cfad9"
+        }
+      ],
+      "owner_gates": [
+        "Repair other_workstreams schema violations before revalidation.",
+        "Independent review/approval required."
+      ],
+      "next": "Fix all other_workstreams entries to satisfy the continuity ledger schema, then rerun exact-head checks on the resulting head."
     }
   ],
   "dropbox": {
