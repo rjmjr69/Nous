@@ -43,7 +43,7 @@ That phrase means: recover live state, resume unfinished work, keep independent 
 
 ## Current-state precedence — 2026-12-27
 
-The dated execution queue below is a historical checkpoint, not the live work queue. Always read `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json` from current `main`, then verify GitHub refs and exact-head runs. The latest verified main at this checkpoint is `112e4dbe94bca51975d0beaebeabbab14a146a21` (Build396 / 1.10.342 / versionCode 396). Do not reuse the Dec 23 branch heads or workflow IDs as current validation evidence.
+The dated execution queue below is a historical checkpoint, not the live work queue. Always read `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json` from current `main`, then verify GitHub refs and exact-head runs. The latest verified main at this checkpoint is `112e4dbe94bca51975d0beaebeabbab14a146a21` (Build396 / 1.10.342 / versionCode 396). Do not reuse the Dec 23 branch heads or workflow IDs as current validation evidence. The clean documentation audit candidate is PR #348 (`chore/docs-audit-mainline-20261227`), with code checkpoint before ledger/handoff refresh `03dc572aaa2e892249626c4e2cb5f58eda5e8373`; its final exact-head checks and independent review remain pending.
 
 ## Live execution state
 
