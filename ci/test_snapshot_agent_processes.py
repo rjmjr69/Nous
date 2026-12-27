@@ -53,6 +53,7 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
             "id": 456,
             "name": "NOUS Android CI",
             "workflow_id": 7,
+            "path": ".github/workflows/build.yml@refs/pull/195/merge",
             "event": "pull_request",
             "status": "queued",
             "conclusion": None,
@@ -65,6 +66,7 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
             "html_url": "https://github.com/rjmjr69/Nous/actions/runs/456",
         }, [{"id": 123, "name": "Full and Lite", "status": "queued"}])
         self.assertEqual(run["head_sha"], "a" * 40)
+        self.assertEqual(run["path"], ".github/workflows/build.yml@refs/pull/195/merge")
         self.assertEqual(run["run_attempt"], 2)
         self.assertEqual(run["jobs"][0]["id"], 123)
         self.assertEqual(run["jobs"][0]["status"], "queued")
