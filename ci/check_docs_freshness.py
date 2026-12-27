@@ -198,13 +198,17 @@ def violations(
             )
 
     state_path = docs / "agent-state.json"
+    state_loaded = False
     try:
         state = json.loads(state_path.read_text(encoding="utf-8"))
+        state_loaded = True
     except (OSError, json.JSONDecodeError) as exc:
         errors.append(f"docs/agent-state.json: cannot read valid JSON ({exc})")
         state = None
 
     if not isinstance(state, dict):
+        if state_loaded:
+            errors.append("docs/agent-state.json: top-level JSON value must be an object")
         return errors
 
     raw_timestamp = state.get("updated_at_utc")
