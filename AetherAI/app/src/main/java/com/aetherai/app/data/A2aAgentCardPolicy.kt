@@ -320,6 +320,11 @@ object A2aAgentCardPolicy {
         require(uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()) {
             "$field must use HTTPS and include a host."
         }
+        val host = uri.host
+        require(!host.contains(':') && !host.matches(Regex("[0-9.]+")) &&
+            !host.matches(Regex("[0-9]+"))) {
+            "$field must use a DNS hostname, not an IP literal."
+        }
         require(uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null) {
             "$field cannot contain credentials, a query or a fragment."
         }
