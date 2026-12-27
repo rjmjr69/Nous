@@ -248,7 +248,7 @@ class DocsFreshnessTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "did not return base64"):
                 freshness.fetch_integrated_gradle_text("rjmjr69/Nous", MAIN_SHA, "token")
 
-    def test_live_main_sha_mismatch_fails_for_pull_request_validation(self) -> None:
+    def test_live_main_divergence_fails_for_pull_request_validation(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
             errors = violations(
@@ -256,9 +256,59 @@ class DocsFreshnessTest(unittest.TestCase):
                 today=date(2026, 12, 24),
                 max_age_days=3,
                 live_main_sha="0" * 40,
+                live_main_descends_from_checkpoint=False,
                 require_live_main_match=True,
             )
-            self.assertTrue(any("GitHub main branch SHA disagrees" in error for error in errors), errors)
+            self.assertTrue(any("GitHub main is not a descendant" in error for error in errors), errors)
+
+    def test_newer_live_main_is_accepted_when_recorded_checkpoint_is_ancestor(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_main_sha="1" * 40,
+                live_main_descends_from_checkpoint=True,
+                require_live_main_match=True,
+            )
+            self.assertFalse(any("GitHub main is not a descendant" in error for error in errors), errors)
+
+    def test_live_main_ancestry_uses_github_compare_merge_base(self) -> None:
+        with patch.object(
+            freshness,
+            "_github_json",
+            return_value={"status": "ahead", "merge_base_commit": {"sha": MAIN_SHA}},
+        ):
+            self.assertTrue(
+                freshness.fetch_live_main_descends_from("rjmjr69/Nous", MAIN_SHA, "1" * 40, "token")
+            )
+        with patch.object(
+            freshness,
+            "_github_json",
+            return_value={"status": "diverged", "merge_base_commit": {"sha": "2" * 40}},
+        ):
+            self.assertFalse(
+                freshness.fetch_live_main_descends_from("rjmjr69/Nous", MAIN_SHA, "1" * 40, "token")
+            )
+
+    def test_merged_candidate_requires_merge_commit_on_live_main(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr={
+                    "state": "closed",
+                    "merged": True,
+                    "merge_commit_sha": "3" * 40,
+                    "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                    "base": {"ref": "main", "sha": MAIN_SHA},
+                },
+                live_candidate_merge_in_main=False,
+            )
+            self.assertTrue(any("does not contain the active candidate PR merge commit" in error for error in errors), errors)
 
     def test_live_workflow_run_must_belong_to_candidate_head(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
