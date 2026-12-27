@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T23:21:13Z",
+  "updated_at_utc": "2026-12-27T01:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -138,7 +138,7 @@
     "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "main_is_ancestor": true,
     "purpose": "Documentation freshness/checkpoint gate synchronized to current Build396 main, with self-candidate PR event-head validation and current operational handoff/roadmap/ledger.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "FINAL_DOCS_REFRESH_AND_EXACT_HEAD_VALIDATION_PENDING",
     "ahead_behind": {
       "ahead": 150,
       "behind": 0
@@ -171,9 +171,33 @@
         "reason": "No independent human approval is recorded; CODEOWNERS names only the PR author."
       }
     ],
-    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this ledger refresh. For PR #337, require pull_request event head to equal live PR head; for sibling PRs, allow the candidate's pre-ledger checkpoint while verifying the candidate branch/base.",
-    "last_checked_at": "2026-12-26T23:21:13Z",
-    "merge_ready": false
+    "next": "The ledger/handoff/roadmap refresh advances the PR head beyond latest_pre_docs_refresh_head. Run new exact-head Android Full/Lite, Docs Hygiene and Agent Continuity; record only those resulting runs in a later checkpoint. The PR event head must equal the live PR head; retain acc959a as the pre-ledger code checkpoint to avoid self-reference.",
+    "last_checked_at": "2026-12-27T01:12:00Z",
+    "merge_ready": false,
+    "latest_pre_docs_refresh_head": "aee110853d0cf08e12b3b9ee14f489845d361b6f",
+    "latest_pre_docs_refresh_checks": [
+      {
+        "name": "Docs Hygiene",
+        "run_id": "52036289608",
+        "status": "success",
+        "head_sha": "aee110853d0cf08e12b3b9ee14f489845d361b6f",
+        "workflow_path": ".github/workflows/docs-hygiene.yml"
+      },
+      {
+        "name": "Agent Continuity",
+        "run_id": "52036289679",
+        "status": "success",
+        "head_sha": "aee110853d0cf08e12b3b9ee14f489845d361b6f",
+        "workflow_path": ".github/workflows/agent-continuity.yml"
+      },
+      {
+        "name": "Android Full/Lite CI",
+        "run_id": "52036289641",
+        "status": "in_progress",
+        "head_sha": "aee110853d0cf08e12b3b9ee14f489845d361b6f",
+        "workflow_path": ".github/workflows/build.yml"
+      }
+    ]
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -545,9 +569,10 @@
   "owner_gates": [
     "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
-    "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
+    "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them.",
+    "PR #332 per-attempt SMS history projection is integrated through PR #210 into main; independent privacy review remains PENDING (no independent review submission is recorded on #332), and owner Galaxy S23 acceptance is separate and pending."
   ],
-  "next_action": "Complete exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the final PR #337 ledger-refresh head. Verify the PR event SHA equals the live PR head. Obtain independent approval before merge. In parallel, finish PR #344 Android Full/Lite and read-only security review. Preserve Build380; no release/device acceptance.",
+  "next_action": "Finish new exact-head Android Full/Lite, Docs Hygiene and Agent Continuity runs for PR #337 after the final documentation refresh; obtain eligible independent approval before merge. Obtain independent security review for PR #344. Synchronize #311 and #312 to current main and rerun their exact-head checks; keep #312 draft/disabled until owner-controlled secret verification. Complete independent privacy review and owner device acceptance for the already-integrated PR #332 behavior. Preserve Build380.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -2609,20 +2634,20 @@
       "branch": "automation/nous-development-manager-20261223",
       "head_sha": "fe56be77a863eba10f4048395c6c1e6ac45e0b0f",
       "base": "main",
-      "base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
-      "status": "VERIFYING_AFTER_LATEST_MAIN_SYNC",
+      "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
+      "status": "EXACT_HEAD_CHECKS_PASSED_BASE_STALE_INDEPENDENT_APPROVAL_PENDING",
       "ahead": 22,
-      "behind": 0,
+      "behind": 1,
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
+          "status": "success",
           "run_id": "51982024377",
           "head_sha": "fe56be77a863eba10f4048395c6c1e6ac45e0b0f"
         },
         {
           "name": "Recovery Snapshot",
-          "status": "in_progress",
+          "status": "success",
           "run_id": "51982024369",
           "head_sha": "fe56be77a863eba10f4048395c6c1e6ac45e0b0f"
         },
@@ -2640,12 +2665,13 @@
         },
         {
           "name": "Process-death",
-          "status": "in_progress",
+          "status": "success",
           "run_id": "51982024372",
           "head_sha": "fe56be77a863eba10f4048395c6c1e6ac45e0b0f"
         }
       ],
-      "next_action": "Complete all five exact-head gates after latest main sync; obtain eligible independent review and owner approval before merge."
+      "next_action": "Synchronize with current main (one commit behind), then rerun all five exact-head gates and obtain eligible independent approval.",
+      "merge_base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6"
     },
     {
       "pr": 329,
@@ -2706,31 +2732,33 @@
     {
       "pr": 337,
       "branch": "chore/docs-freshness-gate-20261224",
-      "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4",
+      "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
       "base": "main",
-      "base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6",
-      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "status": "FINAL_DOCS_REFRESH_AND_EXACT_HEAD_VALIDATION_PENDING",
       "ahead": 138,
       "behind": 0,
       "checks": [
         {
+          "name": "Android Full/Lite",
+          "status": "unverified",
+          "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6"
+        },
+        {
           "name": "Docs Hygiene",
           "status": "unverified",
-          "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4"
+          "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6"
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
-          "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4"
-        },
-        {
-          "name": "Android Full/Lite",
-          "status": "unverified",
-          "head_sha": "639d9755e149bd3b288164a84676f171fbb356f4"
+          "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6"
         }
       ],
       "review": "No APPROVED review. CODEOWNERS requires @rjmjr69, who authored this PR; a second eligible collaborator is needed.",
-      "next_action": "Run fresh exact-head Android, Docs and Continuity checks; record run IDs only after completion; obtain eligible independent review before merge."
+      "next_action": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after the final docs/ledger refresh. Obtain eligible independent approval before merge.",
+      "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "latest_pr_head_before_docs_refresh": "aee110853d0cf08e12b3b9ee14f489845d361b6f"
     },
     {
       "pr": 280,
@@ -2756,13 +2784,13 @@
       "head_sha": "88c1aeb2129530b316926256780ccce8a162e289",
       "base": "main",
       "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
-      "status": "DRAFT_ANDROID_VALIDATION_RUNNING",
-      "ahead": 62,
-      "behind": 0,
+      "status": "DRAFT_ALL_CHECKS_PASSED_BASE_STALE_SECRET_UNVERIFIED_REVIEW_PENDING",
+      "ahead": 66,
+      "behind": 3,
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
+          "status": "success",
           "run_id": "51840659481"
         },
         {
@@ -2784,7 +2812,8 @@
       ],
       "privileged_jobs": "skipped_on_pull_request",
       "secret_status": "GEMINI_API_KEY presence/authorization not verified; no secret changed.",
-      "next_action": "Finish Android CI and independent security review; remain draft and disabled until owner verifies secret."
+      "next_action": "Synchronize with current main and rerun exact-head checks; remain draft and disabled until owner verifies GEMINI_API_KEY authorization and independent security review is complete.",
+      "merge_base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d"
     },
     {
       "pr": 313,
@@ -2812,6 +2841,19 @@
       "privileged_jobs": "skipped_on_pull_request",
       "security_fix": "Rejects symlinks/nonregular entries and modified control files in reserved agent-output/recovery-snapshot paths before trusted copies.",
       "next_action": "Obtain independent security review; remain draft; do not enable or change secrets."
+    },
+    {
+      "pr": 332,
+      "branch": "fix/sms-per-attempt-history-20261224",
+      "head_sha": "0d86b75d8678aa50508e0baa2d1db5a952d6af5a",
+      "parent_pr": 210,
+      "parent_head": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
+      "status": "MERGED_TO_MAIN_PRIVACY_ACCEPTANCE_PENDING",
+      "child_merge_sha": "a668d5ee803b1708ec8dc29dad8286e06b8b8c4c",
+      "parent_merge_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+      "independent_privacy_review": "PENDING",
+      "owner_device_acceptance": "PENDING",
+      "next_action": "Obtain an independent review of the provider-attempt SMS history projection and owner Galaxy S23 acceptance. Parent-stack reconciliation is complete; do not label privacy acceptance complete."
     }
   ],
   "latest_connected_agent_parent_sync": {
@@ -2905,20 +2947,25 @@
         "recovery_snapshot": 51982024369
       },
       "ahead": 22,
-      "behind": 0,
-      "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d"
+      "behind": 1,
+      "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
+      "merge_base_sha": "744cdba207ae6064b1c4228785a5c06ac81db9f6"
     },
     {
       "pr": 312,
       "head_sha": "88c1aeb2129530b316926256780ccce8a162e289",
       "base": "main",
-      "status": "draft_all_observed_checks_passed_secret_unverified",
+      "status": "DRAFT_ALL_CHECKS_PASSED_BASE_STALE_SECRET_UNVERIFIED_REVIEW_PENDING",
       "checks": {
         "android": 51840659481,
         "docs": 51840659307,
         "continuity": 51840659304,
         "worker_contract": 51840659343
-      }
+      },
+      "ahead": 66,
+      "behind": 3,
+      "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
+      "merge_base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d"
     },
     {
       "pr": 313,
@@ -2985,7 +3032,7 @@
     "note": "Current operational documentation candidate; this is the exact code checkpoint before the final ledger/handoff refresh. Current pull_request event SHA is independently checked against the live PR head."
   },
   "current_session_checkpoint": {
-    "observed_at_utc": "2026-12-26T23:21:13Z",
+    "observed_at_utc": "2026-12-27T01:12:00Z",
     "main_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
     "integrated_build": {
       "name": "Build396",
@@ -3000,22 +3047,49 @@
     "pr337": {
       "branch": "chore/docs-freshness-gate-20261224",
       "code_head_before_ledger_refresh": "acc959a22c5301459e04242b8cb8d2b0218627c6",
-      "status": "final_ledger_refresh_and_exact_head_validation_pending"
+      "latest_pre_docs_refresh_head": "aee110853d0cf08e12b3b9ee14f489845d361b6f",
+      "status": "final_docs_refresh_advances_head_new_exact_head_checks_required"
     },
     "pr344": {
-      "url": "https://github.com/rjmjr69/Nous/pull/344",
-      "head": "054d2857bf4e622855d92037659d2a7649350bb1",
+      "head": "d3ef21ac183759a473231120200232c0cbba0872",
       "checks": {
-        "android": "in_progress",
-        "docs": "success",
-        "continuity": "success"
+        "android": 52030317744,
+        "docs": 52030317725,
+        "continuity": 52030317698
       },
-      "review": "independent read-only review requested"
+      "status": "all_exact_head_checks_passed",
+      "review": "independent security review/approval pending"
     },
-    "freeai_attempt_generation": "RESOLVED_IN_MAIN via PR #316 merged into PR #210 parent, then integrated by PR #210; current MainActivity contains generation ownership guards.",
+    "pr311": {
+      "head": "fe56be77a863eba10f4048395c6c1e6ac45e0b0f",
+      "checks": {
+        "android": 51982024377,
+        "process_death": 51982024372,
+        "docs": 51982024427,
+        "continuity": 51982024371,
+        "recovery_snapshot": 51982024369
+      },
+      "status": "all_exact_head_checks_passed_22_ahead_1_behind_main"
+    },
+    "pr312": {
+      "head": "88c1aeb2129530b316926256780ccce8a162e289",
+      "checks": {
+        "android": 51840659481,
+        "docs": 51840659307,
+        "continuity": 51840659304,
+        "worker_contract": 51840659343
+      },
+      "status": "all_observed_checks_passed_66_ahead_3_behind_main_secret_unverified_draft"
+    },
+    "pr332": {
+      "head": "0d86b75d8678aa50508e0baa2d1db5a952d6af5a",
+      "child_merge_sha": "a668d5ee803b1708ec8dc29dad8286e06b8b8c4c",
+      "parent_merge_sha": "d01483a7703d05338029a2b28957d03ad67d02b4",
+      "status": "integrated_into_main_independent_privacy_review_and_owner_device_acceptance_pending"
+    },
     "external_agents": {
-      "openhands": "No acknowledgement/report branch/commit/PR visible for Dec 26 issue #249; read-only audit requested.",
-      "freeai": "No acknowledgement/report branch/commit/PR visible for Dec 26 issue #225; uploaded draft not accepted as source-verified."
+      "openhands": "No attributable issue #249 audit branch, commit, or PR is visible in repository evidence at this checkpoint; read-only audit was requested.",
+      "freeai": "No attributable issue #225 report branch, commit, or PR is visible in repository evidence at this checkpoint; uploaded draft was not accepted as source-verified."
     },
     "owner_device_acceptance": "Build380 remains protected; Build396 is not owner-device accepted."
   }
