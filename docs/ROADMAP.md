@@ -4,13 +4,14 @@ Main `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated application baseline
 
 ## Current delivery priorities
 
-1. **PR #337 — docs freshness gate:** head `3ccf361dedee1f8b758726ad9a989e052f76c3e8`; old base `b1a036`; exact Android/Docs/Continuity passed (52051789598 / 52051789593 / 52051789600), but compare to live main is 185 ahead / 30 behind. Reconcile and rerun; CodeRabbit COMMENTED is not approval.
+1. **PR #348 — clean current-main docs audit:** branch `chore/docs-audit-mainline-20261227`, base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`, current head `c13ae41f5527bdd1b45420db5627dcc6a8bcde94`. It ports the docs freshness gate and reconciles records. Exact-head CI/review are pending; GitHub reports mergeable=false pending calculation/conflict inspection.
 2. **PR #347 — A2A owner-gated workspace:** head `f127958983b2b934e8b63834622c056cefdb2707`; old base `b1a036`; Android/Docs/Continuity/process-death passed (52052145504 / 52052145470 / 52052145484 / 52052145557). Compare to live main is 5 ahead / 30 behind. Keep draft; reconcile and rerun before review. This is the clean port path from #283.
 3. **PR #346 — autonomous Gemini worker:** head `1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf`; old base `b1a036`; Android/Docs/Continuity/worker contract passed (52048600020 / 52048600009 / 52048600057 / 52048600022). Compare to live main is 76 ahead / 30 behind. Keep draft/disabled; current-main reconciliation, independent security approval and owner credential/billing verification remain.
 4. **PR #344 — OpenRouter OAuth state:** head `d3ef21ac183759a473231120200232c0cbba0872`; old base `b1a036`; Android/Docs/Continuity passed (52030317744 / 52030317725 / 52030317698). Compare to live main is 4 ahead / 30 behind. Reconcile and obtain independent security approval.
 5. **PR #345 — Development Manager:** merged as `112e4dbe94bca51975d0beaebeabbab14a146a21`; five exact-main post-merge checks passed.
 6. **PR #332 — SMS per-attempt privacy:** integrated into main; independent privacy review and Galaxy S23 owner acceptance remain pending.
-7. **PR #283:** preserve as historical divergent source; do not wholesale merge. Prefer selective port through #347.
+7. **PR #337:** old-base docs gate, 185 ahead / 30 behind; preserve as historical candidate and do not merge while #348 is validated.
+8. **PR #283:** preserve as historical divergent source; do not wholesale merge. Prefer selective port through #347.
 
 No branch-only check is promoted to current-main evidence. OpenHands/FreeAI work is not attributed without visible evidence. No production release or Build396 owner-device acceptance is claimed. Preserve Build380.
 
