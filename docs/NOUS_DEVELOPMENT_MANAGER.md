@@ -20,7 +20,7 @@ Additional gates follow the exact branch and path filters in their workflow file
 Stacked PRs targeting another PR branch defer main-targeted hard gates to their eventual main-targeting parent. Some parent branches may opt into broader stacked-PR workflows, so exact-head child runs are useful additional evidence; however, the manager uses the conservative main-targeting gate set for hard-required status. The parent must still pass its own main-targeted gates after child integration.
 
 
-A required gate is counted as passed only when a workflow run with the expected exact workflow name is completed with conclusion `success` and its `head_sha` equals the current PR head. Missing, queued, in-progress, waiting, skipped, cancelled, timed-out, action-required, and failed checks are not passes. The report distinguishes missing, pending, failed, and passed gates.
+A required gate is counted as passed only when a workflow run has the expected exact workflow name **and workflow file path**, is completed with conclusion `success`, and its `head_sha` equals the current PR head. A same-named run from a different workflow file cannot satisfy the gate. Missing, queued, in-progress, waiting, skipped, cancelled, timed-out, action-required, and failed checks are not passes. The report distinguishes missing, pending, failed, and passed gates.
 
 Changed-file paths are collected from the GitHub pull-request-files API with pagination. If the safety cap is reached, the report explicitly marks the scope list as potentially incomplete; it must not be treated as definitive.
 
