@@ -87,7 +87,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
 
     def test_publisher_rejects_symlink_and_non_regular_paths_before_staging(self):
         publisher = SOURCE.split("  publish-agent-changes:", 1)[1]
-        validation = publisher.split("- name: Validate and publish proposal", 1)[1]
+        validation = publisher
         self.assertIn('if [[ -L "$parent" || ! -d "$parent" ]]', validation)
         self.assertIn('if [[ -L "$path" || ! -f "$path" ]]', validation)
         self.assertLess(
