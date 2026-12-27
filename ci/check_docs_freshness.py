@@ -168,6 +168,16 @@ def fetch_live_workflow_run(repository: str, run_id: str, token: str) -> dict[st
     return _github_json(f"https://api.github.com/repos/{repository}/actions/runs/{run_id}", token)
 
 
+def dispatch_head_matches_live_pr(dispatch_head_sha: str | None, live_pr_head_sha: str | None) -> bool:
+    """Require an explicit workflow-dispatch SHA to equal the live candidate PR head."""
+    return (
+        isinstance(dispatch_head_sha, str)
+        and re.fullmatch(r"[0-9a-fA-F]{40}", dispatch_head_sha) is not None
+        and isinstance(live_pr_head_sha, str)
+        and dispatch_head_sha == live_pr_head_sha
+    )
+
+
 def should_require_live_main_match(event_name: str | None) -> bool:
     """Only PR validation can compare current main to a committed ledger.
 
@@ -525,6 +535,15 @@ def main(argv: list[str] | None = None) -> int:
                     event_head = event_pull.get("head", {})
                     event_head_sha = event_head.get("sha") if isinstance(event_head, dict) else None
             skip_candidate_head_match = os.environ.get("GITHUB_EVENT_NAME") == "pull_request" or live_pr.get("merged") is True
+            if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and event_path:
+                dispatch_payload = json.loads(Path(event_path).read_text(encoding="utf-8"))
+                dispatch_inputs = dispatch_payload.get("inputs", {})
+                dispatch_head_sha = dispatch_inputs.get("candidate_head_sha") if isinstance(dispatch_inputs, dict) else None
+                if dispatch_head_sha:
+                    live_head = live_pr.get("head") if isinstance(live_pr.get("head"), dict) else {}
+                    if not dispatch_head_matches_live_pr(dispatch_head_sha, live_head.get("sha")):
+                        raise ValueError("workflow_dispatch candidate_head_sha must exactly match the live PR head")
+                    skip_candidate_head_match = True
         except (OSError, json.JSONDecodeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
             print(f"docs freshness: unable to verify live GitHub PR/main state ({exc})", file=sys.stderr)
             return 1
