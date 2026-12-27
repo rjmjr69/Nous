@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T05:10:00Z",
+  "updated_at_utc": "2026-12-27T05:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -766,7 +766,7 @@
     "PR #337/#344/#346/#347 require current-main reconciliation; old-base checks are historical.",
     "Build380 must remain untouched; Build396 DEBUG_TEST_ONLY is not owner-device accepted."
   ],
-  "next_action": "PR #348 current head 10a15c requires fresh exact-head CI after README/project-map refresh. Reopen PR to trigger Android Full/Lite, Docs Hygiene and Agent Continuity. Once green, obtain independent approval. Then reconcile #347, #346 and #344 against live main 112e4dbe and rerun exact-head gates. Keep #346 disabled until security review and owner credential/billing verification. Preserve Build380.",
+  "next_action": "PR #348 latest head 4345821 requires fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity checks after README/project-map/handoff/policy/ledger reconciliation. Reopen PR to trigger checks; then request independent review. Reconcile #347, #346 and #344 against live main 112e4dbe only after the documentation audit is stable. Keep #346 disabled pending security and owner credential/billing gates. Preserve Build380.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -2605,7 +2605,7 @@
       {
         "pr": 348,
         "branch": "chore/docs-audit-mainline-20261227",
-        "head": "5cdca27af2b73653dbd158787a9ed0bd7cf0c645",
+        "head": "434582162a3ef1ffce0b0c3029605250755195e7",
         "base": "main",
         "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
         "status": "open_current_main_docs_audit_exact_head_validation_queued"
@@ -2651,7 +2651,7 @@
     "integration_status": "PR345 merged to live main; PR348 is clean current-main docs audit candidate. #337/#344/#346/#347 are 30 commits behind live main; old-base green checks are not current validation. Build380 protected; Build396 DEBUG_TEST_ONLY."
   },
   "review_summary": {
-    "observed_at_utc": "2026-12-27T05:10:00Z",
+    "observed_at_utc": "2026-12-27T05:15:00Z",
     "current_candidates": {
       "337": {
         "state": "DRAFT_SUPERSEDED_BY_348",
@@ -2676,7 +2676,7 @@
       "348": {
         "state": "OPEN_CURRENT_MAIN",
         "approvals": 0,
-        "review": "Copilot review requested by comment; no review submission yet. CodeRabbit reports automatic reviews disabled because repository has fewer than 10 stars."
+        "review": "Copilot review was requested on an earlier head and is stale; request fresh review after exact-head checks on the current PR head."
       }
     },
     "approvals_by_pr": {
@@ -2692,7 +2692,7 @@
   "latest_owner_update": {
     "date": "2026-12-27",
     "summary": "Audited live main and project records. PR #345 merged as 112e4dbe; all five post-merge main checks passed. Updated GitHub AGENTS, project instructions, active handoff, agent-state, roadmap, integration policy, GUI direction, README and project map; opened clean current-main docs audit PR #348. Reconciled Dropbox Paper master handoff, continuation handoff, roadmap and build history to current main. PR #337 moved to draft/superseded. #344/#346/#347 identified as 30 commits behind live main and require reconciliation. PR #348 exact-head CI is pending after schema repair and documentation refresh.",
-    "exact_head_validation": "pending for current final PR #348 head; previous pre-README/project-map head 4f2d95b passed Docs and Continuity while Android remained in progress."
+    "exact_head_validation": "pending for latest PR #348 head after README/project-map/ledger refresh; earlier 4f2d95b checks are historical."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -3177,13 +3177,13 @@
     },
     {
       "pr": 348,
-      "head_sha": "10a15c8327d2ffcf167ecf79f58ad6066a9f5898",
+      "head_sha": "434582162a3ef1ffce0b0c3029605250755195e7",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "REVALIDATION_PENDING_AFTER_README_PROJECT_MAP_REFRESH",
-      "ahead": 24,
+      "status": "REVALIDATION_PENDING_AFTER_FINAL_DOCS_REFRESH",
+      "ahead": 30,
       "behind": 0,
-      "next_action": "Reopen PR to trigger fresh exact-head checks after README/project-map updates; independent review required.",
+      "next_action": "Reopen PR to trigger fresh exact-head checks on this head; then request independent review.",
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
         "android": "pending",
@@ -3456,13 +3456,13 @@
     },
     {
       "pr": 348,
-      "head_sha": "10a15c8327d2ffcf167ecf79f58ad6066a9f5898",
+      "head_sha": "434582162a3ef1ffce0b0c3029605250755195e7",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "REVALIDATION_PENDING_AFTER_README_PROJECT_MAP_REFRESH",
-      "ahead": 24,
+      "status": "REVALIDATION_PENDING_AFTER_FINAL_DOCS_REFRESH",
+      "ahead": 30,
       "behind": 0,
-      "next_action": "Reopen PR to trigger fresh exact-head checks after README/project-map updates; independent review required.",
+      "next_action": "Reopen PR to trigger fresh exact-head checks on this head; then request independent review.",
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
         "android": "pending",
@@ -3483,7 +3483,7 @@
     "note": "Clean current-main docs audit candidate; agent-state ledger records the pre-ledger commit and exact-main baseline. Final PR head must pass exact-head checks."
   },
   "current_session_checkpoint": {
-    "observed_at_utc": "2026-12-27T05:10:00Z",
+    "observed_at_utc": "2026-12-27T05:15:00Z",
     "main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "integrated_build": {
       "name": "Build396",
@@ -3510,9 +3510,15 @@
     },
     "pr348": {
       "branch": "chore/docs-audit-mainline-20261227",
-      "head": "5cdca27af2b73653dbd158787a9ed0bd7cf0c645",
-      "status": "latest docs/ledger refresh; PR reopened to trigger exact-head validation",
-      "checks": "queued/in progress; earlier 4f2d95b Docs and Continuity passes are historical"
+      "head": "434582162a3ef1ffce0b0c3029605250755195e7",
+      "previous_validated_head": "4f2d95ba276eee55f1703e790c53a8d00f325057",
+      "status": "latest README/project-map/handoff/policy/ledger refresh; exact-head checks pending",
+      "previous_checks": {
+        "docs": 52060756463,
+        "continuity": 52060756304,
+        "android": 52060756338
+      },
+      "note": "Those checks apply only to 4f2d95b and are historical for the latest head."
     },
     "pr337": {
       "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
