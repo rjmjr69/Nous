@@ -5,9 +5,9 @@
 ## Current verified integration state
 
 ### PR #348 — clean current-main documentation audit and freshness gate
-- Open, non-draft; branch `chore/docs-audit-mainline-20261227`; current ledger commit `c2fc67442ff72d03fc85c960c2bd9510e5276732`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`.
+- Open, non-draft; branch `chore/docs-audit-mainline-20261227`; current ledger commit `7aebf0498a01f41f1035ab3bb04aa3a2a9e0394c`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`.
 - Code checkpoint before ledger/handoff synchronization: `03dc572aaa2e892249626c4e2cb5f58eda5e8373`. This is a clean 10-commit / 0-behind successor for the stale #337 docs gate. It ports the checker, tests and workflow, removes duplicated dated queues from agent directives, and refreshes the handoff, ledger, roadmap, integration policy and GUI status.
-- Exact-head CI is not yet visible for the final ledger commit; do not claim it passed. Independent review/approval is pending. GitHub currently reports mergeable=false; inspect after checks/recalculation before any merge consideration.
+- The previous head `84bce817760dbc6a195d473bd864fa80fc8cfad9` had Docs Hygiene pass but Continuity and Android source verification fail because several new `other_workstreams` entries omitted mandatory schema fields; Android stopped before Gradle tests/APK assembly. The ledger schema was repaired in `7aebf0498a01f41f1035ab3bb04aa3a2a9e0394c`. Fresh exact-head checks are pending. Independent review/approval is pending.
 
 ### PR #345 — Development Manager and Agent Recovery Snapshot
 - **MERGED** as `112e4dbe94bca51975d0beaebeabbab14a146a21`.
