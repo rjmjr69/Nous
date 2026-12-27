@@ -359,6 +359,7 @@ class MainActivity : ComponentActivity() {
             ownerUnlocked = !ownerLockEnabledAtStartup
             guestMode = false
         }
+        nousAgentToolRuntime?.configureA2aDelegation(ownerDataGate)
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
         if (ownerDataGate.canAccessOwnerData()) {
             runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->
@@ -7473,6 +7474,48 @@ private fun NousApp(
                     onReportError = { msg -> error = msg }
                 )
                 "Explore" -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                "Agents" -> com.aetherai.app.agent.A2aAgentWorkspaceScreen(
+                    ownerUnlocked = ownerUnlocked,
+                    guestMode = guestMode,
+                    onDiscover = { cardUrl ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .discoverA2aAgent(cardUrl)
+                    },
+                    onIsPaired = { profile ->
+                        agentToolRuntime?.isA2aAgentPaired(profile) == true
+                    },
+                    onPair = { profile ->
+                        agentToolRuntime?.pairA2aAgent(profile, ownerConfirmed = true) == true
+                    },
+                    onRevoke = { profile ->
+                        agentToolRuntime?.revokeA2aAgent(profile) == true
+                    },
+                    onSubmit = { profile, taskText, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .submitA2aTask(profile, taskText, approved)
+                    },
+                    onRefresh = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .refreshA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onCancel = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .cancelA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onDismissUnknownOutcome = { localId ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .dismissA2aUnknownOutcomeAfterOwnerReview(localId)
+                    },
+                    onDismissAmbiguousGroup = { localId, expectedGroupLocalIds ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .dismissA2aAmbiguousTaskGroupAfterOwnerReview(localId, expectedGroupLocalIds)
+                    },
+                    onListTasks = {
+                        if (ownerUnlocked && !guestMode) agentToolRuntime?.listA2aRemoteTasks().orEmpty()
+                        else emptyList()
+                    },
+                    initialTaskText = draft
+                )
                 "Work Center" -> {
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
@@ -11429,6 +11472,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
                 DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { closeMenu(); onHistory() })
                 DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { closeMenu(); onNavigateTab("Explore") })
                 DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { closeMenu(); onNavigateTab("Tools") })
+                DropdownMenuItem(text = { Text("Connected agents") }, onClick = { closeMenu(); onNavigateTab("Agents") })
                 DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { closeMenu(); onToggleExpand() })
                 val currentModeLabel = when (routingMode) {
                     "free_only" -> "Free Only"
@@ -13072,7 +13116,7 @@ private fun NousAdaptiveNavigation(
 ) {
     val ui = LocalNousUi.current
     val tabs = listOf("Chat", "Tasks")
-    val overflowTabs = (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" }).distinct()
+    val overflowTabs = (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" } + "Agents").distinct()
     var overflowExpanded by remember { mutableStateOf(false) }
     val overflowSelected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)
 
