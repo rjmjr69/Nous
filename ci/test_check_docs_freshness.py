@@ -56,6 +56,17 @@ class DocsFreshnessTest(unittest.TestCase):
         )
         return docs
 
+    def test_non_object_ledger_json_fails_closed(self) -> None:
+        for payload in ([], None):
+            with self.subTest(payload=payload), tempfile.TemporaryDirectory() as temp:
+                docs = self._tree(Path(temp))
+                (docs / "agent-state.json").write_text(json.dumps(payload), encoding="utf-8")
+                errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+                self.assertTrue(
+                    any("top-level JSON value must be an object" in error for error in errors),
+                    errors,
+                )
+
     def test_live_main_sha_is_checked_on_prs_not_main_pushes(self) -> None:
         self.assertTrue(should_require_live_main_match("pull_request"))
         self.assertFalse(should_require_live_main_match("push"))
