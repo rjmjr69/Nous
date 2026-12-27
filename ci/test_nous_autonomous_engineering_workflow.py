@@ -85,6 +85,20 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("core.hooksPath=/dev/null", SOURCE)
         self.assertIn("actions: write", SOURCE)
 
+    def test_publisher_rejects_symlink_and_non_regular_paths_before_staging(self):
+        publisher = SOURCE.split("  publish-agent-changes:", 1)[1]
+        validation = publisher.split("- name: Validate and publish proposal", 1)[1]
+        self.assertIn('if [[ -L "$parent" || ! -d "$parent" ]]', validation)
+        self.assertIn('if [[ -L "$path" || ! -f "$path" ]]', validation)
+        self.assertLess(
+            validation.index('if [[ -L "$path" || ! -f "$path" ]]'),
+            validation.index('publishable_paths+=("$path")'),
+        )
+        self.assertLess(
+            validation.index('if [[ -L "$parent" || ! -d "$parent" ]]'),
+            validation.index('git add -A -- "${publishable_paths[@]}"'),
+        )
+
     def test_publisher_requires_the_exact_checked_out_base_sha(self):
         self.assertIn("agent-output/base-sha.txt", SOURCE)
         self.assertIn('"$base_sha" != "$current_base"', SOURCE)
