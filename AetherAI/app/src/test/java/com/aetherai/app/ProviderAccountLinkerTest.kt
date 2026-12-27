@@ -109,18 +109,25 @@ class ProviderAccountLinkerTest {
     }
 
     @Test
-    fun oauthStateValidationRejectsMismatchAndMissingState() {
+    fun oauthStateValidationRequiresExactOpaqueStateMatch() {
         val session = com.aetherai.app.data.PendingOAuthSession(
             providerId = "openrouter",
             codeVerifier = "verifier-123",
-            state = "expected-state-token",
+            state = "Expected-State-Token",
             redirectUri = ProviderAccountLinker.REDIRECT_URI,
             clientId = "nous-ai-android"
         )
-        assertTrue(ProviderAccountLinker.validateOAuthState("expected-state-token", session))
+        assertTrue(ProviderAccountLinker.validateOAuthState("Expected-State-Token", session))
         assertFalse(ProviderAccountLinker.validateOAuthState("wrong-state-token", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState(" Expected-State-Token", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("Expected-State-Token ", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("expected-state-token", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("Expected-State", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("Expected-State-Token-extra", session))
         assertFalse(ProviderAccountLinker.validateOAuthState(null, session))
-        assertFalse(ProviderAccountLinker.validateOAuthState("expected-state-token", null))
+        assertFalse(ProviderAccountLinker.validateOAuthState("", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("Expected-State-Token", null))
         assertFalse(ProviderAccountLinker.validateOAuthState("unexpected", session.copy(state = "")))
+        assertFalse(ProviderAccountLinker.validateOAuthState("unexpected", session.copy(state = "   ")))
     }
 }
