@@ -305,6 +305,19 @@ jobs:
               echo "::error::Autonomous worker may not delete or rename files: $path"
               exit 1
             fi
+            IFS='/' read -r -a path_parts <<< "$path"
+            parent=""
+            for ((index=0; index<${#path_parts[@]}-1; index++)); do
+              parent="${parent:+$parent/}${path_parts[$index]}"
+              if [[ -L "$parent" || ! -d "$parent" ]]; then
+                echo "::error::Autonomous worker path has a symlink or non-directory parent: $parent"
+                exit 1
+              fi
+            done
+            if [[ -L "$path" || ! -f "$path" ]]; then
+              echo "::error::Autonomous worker path is a symlink or non-regular file: $path"
+              exit 1
+            fi
             case "$path" in
               AetherAI/app/src/*|AetherAI/app/build.gradle.kts|AetherAI/BUILD*_CHANGELOG.md|AetherAI/README.md|docs/ACTIVE_HANDOFF.md|docs/agent-state.json|docs/ROADMAP.md|docs/agent-cycles/*|README.md)
                 publishable_paths+=("$path")
