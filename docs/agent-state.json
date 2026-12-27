@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T01:26:00Z",
+  "updated_at_utc": "2026-12-27T01:28:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -147,7 +147,8 @@
       {
         "name": "Android Full/Lite CI",
         "run_id": "52037117318",
-        "status": "cancelled",
+        "status": "unverified",
+        "last_observed_status": "cancelled",
         "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
         "workflow_path": ".github/workflows/build.yml"
       },
@@ -175,7 +176,7 @@
       }
     ],
     "next": "The ledger refresh advances the PR head beyond latest_pre_docs_refresh_head. Run new exact-head Android Full/Lite, Docs Hygiene and Agent Continuity; record only those resulting runs in a later checkpoint. The c087 code checkpoint has Docs/Continuity passing and Android cancelled by later docs commits; do not count it as a full pass.",
-    "last_checked_at": "2026-12-27T01:26:00Z",
+    "last_checked_at": "2026-12-27T01:28:00Z",
     "merge_ready": false,
     "latest_pre_docs_refresh_head": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
     "latest_pre_docs_refresh_checks": [
@@ -196,7 +197,8 @@
       {
         "name": "Android Full/Lite CI",
         "run_id": "52037117318",
-        "status": "cancelled",
+        "status": "unverified",
+        "last_observed_status": "cancelled",
         "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
         "workflow_path": ".github/workflows/build.yml"
       }
@@ -2748,8 +2750,9 @@
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "cancelled",
+          "status": "unverified",
           "run_id": "52037117318",
+          "last_observed_status": "cancelled",
           "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e"
         },
         {
@@ -3120,7 +3123,7 @@
         "continuity": 52037117316,
         "android": 52037117318
       },
-      "status": "docs_and_continuity_passed_android_cancelled_by_later_docs_commits_final_head_validation_pending"
+      "status": "pre_ledger_code_checkpoint_docs_and_continuity_passed_android_run_cancelled_unverified_final_head_validation_pending"
     },
     "pr311": {
       "head": "04b10923c8e31bd5cddfbdc9c4908b5b5024d4a1",
