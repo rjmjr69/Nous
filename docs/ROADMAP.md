@@ -1,19 +1,19 @@
-# Live integration update — 2026-12-27T01:12:00Z
+# Live integration update — 2026-12-27T01:23:00Z
 
 Main `b1a036244cadbfd9f186e63c4476075d6d8ce308`; Build396 / `1.10.342` / versionCode 396 remains integrated. Exact-main Android `51984608728`, Docs `51984608694`, and Recovery Snapshot `51984608699` passed. Build380 remains protected; CI artifacts are debug/test-only.
 
-**Active candidate checkpoint:** PR #337, branch `chore/docs-freshness-gate-20261224`, pre-ledger code checkpoint `acc959a22c5301459e04242b8cb8d2b0218627c6`, based on current main `b1a036244cadbfd9f186e63c4476075d6d8ce308`. The latest pre-documentation-refresh head `aee110853d0cf08e12b3b9ee14f489845d361b6f` had Docs Hygiene `52036289608` and Agent Continuity `52036289679` passing; Android Full/Lite `52036289641` was still running. This roadmap/handoff/ledger refresh advances the PR head, so all final-head gates must run again.
+**Active candidate:** PR #337, branch `chore/docs-freshness-gate-20261224`, pre-ledger code checkpoint `acc959a22c5301459e04242b8cb8d2b0218627c6`. Latest code head before this handoff/ledger refresh was `c087417ef7b6b2ea534bedefcefefcf922fdd88e`; Docs `52037117321` and Continuity `52037117316` passed, Android `52037117318` was in progress. The documentation refresh advances the PR head, so final exact-head checks must run again.
 
 ## Current delivery priorities
-1. **PR #337 — docs freshness gate:** the standalone checker now rejects non-object ledger JSON, and workflow identity/run provenance checks are present. Finish new exact-head Android/Docs/Continuity validation after this docs refresh and obtain eligible independent approval.
-2. **PR #344 — OpenRouter OAuth state:** exact opaque UTF-8 state comparison and regression tests are complete; Android Full/Lite `52030317744`, Docs `52030317725`, and Continuity `52030317698` passed. Independent security review/approval remains pending; callback URI safety, account identity, and key lifecycle are separate work.
-3. **PR #311 — Development Manager:** all five exact-head checks passed on `fe56be77`, but it is 22 ahead / 1 behind current main and requires synchronization plus fresh validation; independent approval is pending.
-4. **PR #312 — Gemini worker:** all four observed checks passed on `88c1aeb`, but it is 66 ahead / 3 behind current main. Keep draft/disabled; secret authorization and independent security review remain pending.
-5. **PR #332 — SMS provider-attempt privacy:** code merged through parent #210 into main. Independent privacy review and owner Galaxy S23 acceptance remain pending; see the dated cycle record.
-6. **PR #283 — Jarvis connected agents:** remains based on an old feature parent; preserve unique GUI/A2A work and selectively reconcile, not wholesale merge.
-7. **PR #280 — Build395:** preserve as historical/superseded work; do not merge standalone.
+1. **PR #337 — docs freshness gate:** rejects non-object JSON, validates workflow/PR/run identity, accepts a newer main only when the recorded checkpoint is its ancestor, and verifies a merged candidate's merge commit is on main. Finish final exact-head Android/Docs/Continuity validation and obtain eligible independent approval.
+2. **PR #311 — Development Manager:** synchronized to main at `04b10923c8e31bd5cddfbdc9c4908b5b5024d4a1`, 23 ahead / 0 behind. Docs, Continuity and Recovery Snapshot passed; Android Full/Lite and process-death are running. Eligible independent approval remains pending.
+3. **PR #312 — Gemini worker:** synchronized to main at `309a1ed794e5da73f2851a6934fa50e0905ae2e1`, 67 ahead / 0 behind. Worker contract, Docs and Continuity passed; Android is running. Keep draft/disabled until secret and billing verification plus independent security review.
+4. **PR #313 — publisher security child:** synchronized onto parent #312 at `8d9b1f73651007492d51d4052b16c205522332f0`, 37 ahead / 0 behind. Worker contract, Docs and Continuity passed; Android is running. Keep draft pending security review and owner secret/billing gates.
+5. **PR #344 — OpenRouter OAuth state:** exact-head Android `52030317744`, Docs `52030317725`, Continuity `52030317698` passed; CodeRabbit found no actionable comments. Eligible independent approval remains pending; callback URI safety and token/account lifecycle are separate issue #249 work.
+6. **PR #332 — SMS provider-attempt privacy:** implementation is integrated through parent #210 into main. Independent privacy review and owner Galaxy S23 acceptance remain pending; see the dated cycle record.
+7. **PR #283 — Jarvis connected agents:** remains based on an old feature parent; preserve unique GUI/A2A work and selectively reconcile, not wholesale merge. PR #280 remains historical/superseded.
 
-No production signing, release, Galaxy S23 acceptance, or replacement of Build380 is claimed.
+No production signing, release, owner-device acceptance, or replacement of Build380 is claimed.
 
 ---
 ## Historical integration update — 2026-12-25T20:11:21Z
