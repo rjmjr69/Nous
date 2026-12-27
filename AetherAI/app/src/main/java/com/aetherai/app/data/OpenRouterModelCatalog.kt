@@ -48,7 +48,9 @@ object OpenRouterModelCatalog {
      val field=priceFields.next()
      if(field=="prompt"||field=="completion") continue
      val raw=pricing.opt(field)
-     if(raw==null||raw==JSONObject.NULL) continue
+     // An explicitly null future price component is not evidence of zero cost.
+     // Fail closed because a newly introduced billable component may be unpriced here.
+     if(raw==null||raw==JSONObject.NULL){tier=ModelBillingTier.UNKNOWN;break}
      val v=raw.toString().trim().toBigDecimalOrNull()
      if(v==null||v.signum()<0){tier=ModelBillingTier.UNKNOWN;break}
      if(v.signum()>0){tier=ModelBillingTier.PAID;break}
