@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T05:15:00Z",
+  "updated_at_utc": "2026-12-27T06:52:44.729Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -142,36 +142,39 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "03dc572aaa2e892249626c4e2cb5f58eda5e8373",
-    "code_head_before_ledger_commit": "03dc572aaa2e892249626c4e2cb5f58eda5e8373",
+    "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
+    "code_head_before_ledger_commit": "6efd605f53ffa31549e763de424c924d24f07f13",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "EXACT_HEAD_CHECKS_PASSED_ON_6EFD605; REVALIDATION_PENDING_AFTER_LEDGER_CHECKPOINT",
     "ahead_behind": {
-      "ahead": 9,
+      "ahead": 36,
       "behind": 0
     },
-    "changed_files": 9,
+    "changed_files": 12,
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "pending",
-        "head_sha": "03dc572aaa2e892249626c4e2cb5f58eda5e8373",
-        "workflow_path": ".github/workflows/build.yml"
+        "status": "success",
+        "run_id": "52061252373",
+        "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
+        "job_id": "160974553420"
       },
       {
         "name": "Docs Hygiene",
-        "status": "pending",
-        "head_sha": "03dc572aaa2e892249626c4e2cb5f58eda5e8373",
-        "workflow_path": ".github/workflows/docs-hygiene.yml"
+        "status": "success",
+        "run_id": "52061252312",
+        "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
+        "job_id": "160974553013"
       },
       {
         "name": "Agent Continuity",
-        "status": "pending",
-        "head_sha": "03dc572aaa2e892249626c4e2cb5f58eda5e8373",
-        "workflow_path": ".github/workflows/agent-continuity.yml"
+        "status": "success",
+        "run_id": "52061252338",
+        "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
+        "job_id": "160974578705"
       }
     ],
     "owner_gates": [
@@ -179,11 +182,11 @@
         "name": "independent_review_approval",
         "status": "PENDING",
         "pr": 348,
-        "reason": "Fresh independent review and approval required after exact-head checks."
+        "reason": "Fresh independent review and approval required after final checkpoint-head validation."
       }
     ],
-    "next": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; inspect findings; then obtain independent approval before merge.",
-    "last_checked_at": "2026-12-27T05:00:00Z",
+    "next": "Run Android Full/Lite, Docs Hygiene and Agent Continuity on the final checkpoint head created by this ledger/handoff synchronization; then obtain independent review and approval before considering merge.",
+    "last_checked_at": "2026-12-27T06:52:44.729Z",
     "merge_ready": false
   },
   "component_branch_evidence": {
@@ -260,6 +263,55 @@
     "outstanding": "At candidate code head 7bc4fd508c587edf799cc18262865d0ba27e721d, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding is addressed by keying the effect to owner-session identity/expiry, looping across session renewal and always submitting revocation at expiry; a renewal regression test is included. Exact-head Android CI #3067 is pending, process-death #350 and Penpot #243 are in progress, continuity #142 and release validation #77 passed. Fresh CodeRabbit review requested."
   },
   "other_workstreams": [
+    {
+      "pr": 349,
+      "branch": "feature/a2a-agent-workspace-current-main-20261227",
+      "head": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+      "base": "main",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PROCESS_DEATH_PASSED_DRAFT_REVIEW_PENDING",
+      "ahead_behind": {
+        "ahead": 21,
+        "behind": 0
+      },
+      "changed_files": 18,
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "52061713347",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "job_id": "160976045850"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "success",
+          "run_id": "52061713290",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "job_id": "160976045566"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "52061713355",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "job_id": "160976045796"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "52061713289",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "job_id": "160976045990"
+        }
+      ],
+      "owner_gates": [
+        "Independent security/code review and approval on this exact SHA.",
+        "Owner Galaxy S23 UI acceptance; CI is not device acceptance.",
+        "Preserve Build380 and owner signing; CI APK artifacts are not owner-install replacements."
+      ],
+      "next": "Obtain fresh independent review on exact head fb6fb888; address any findings, rerun exact-head gates, then request approval before merge."
+    },
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
