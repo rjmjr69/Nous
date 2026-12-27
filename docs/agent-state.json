@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T05:00:00Z",
+  "updated_at_utc": "2026-12-27T05:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -757,7 +757,7 @@
     "PR #337/#344/#346/#347 require current-main reconciliation; old-base checks are historical.",
     "Build380 must remain untouched; Build396 DEBUG_TEST_ONLY is not owner-device accepted."
   ],
-  "next_action": "PR #348 is the clean current-main documentation audit candidate. Finish exact-head CI and independent review. In parallel, reconcile #337, #344, #346 and #347 from old base b1a036 onto live main 112e4dbe; rerun exact-head checks and obtain independent approvals. Keep #346 draft/disabled pending security review and owner Gemini credential/billing verification. Preserve Build380.",
+  "next_action": "PR #348 current head 10a15c requires fresh exact-head CI after README/project-map refresh. Reopen PR to trigger Android Full/Lite, Docs Hygiene and Agent Continuity. Once green, obtain independent approval. Then reconcile #347, #346 and #344 against live main 112e4dbe and rerun exact-head gates. Keep #346 disabled until security review and owner credential/billing verification. Preserve Build380.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -3201,13 +3201,13 @@
     },
     {
       "pr": 348,
-      "head_sha": "c29d75c17ee88184b93d13ff83878d12ffd64da1",
+      "head_sha": "10a15c8327d2ffcf167ecf79f58ad6066a9f5898",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "REPAIRED_REVALIDATION_PENDING",
-      "ahead": 18,
+      "status": "REVALIDATION_PENDING_AFTER_README_PROJECT_MAP_REFRESH",
+      "ahead": 24,
       "behind": 0,
-      "next_action": "Reopen PR to trigger fresh exact-head checks; inspect results.",
+      "next_action": "Reopen PR to trigger fresh exact-head checks after README/project-map updates; independent review required.",
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
         "android": "pending",
@@ -3480,13 +3480,13 @@
     },
     {
       "pr": 348,
-      "head_sha": "c29d75c17ee88184b93d13ff83878d12ffd64da1",
+      "head_sha": "10a15c8327d2ffcf167ecf79f58ad6066a9f5898",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "REPAIRED_REVALIDATION_PENDING",
-      "ahead": 18,
+      "status": "REVALIDATION_PENDING_AFTER_README_PROJECT_MAP_REFRESH",
+      "ahead": 24,
       "behind": 0,
-      "next_action": "Reopen PR to trigger fresh exact-head checks; inspect results.",
+      "next_action": "Reopen PR to trigger fresh exact-head checks after README/project-map updates; independent review required.",
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
         "android": "pending",
@@ -3507,7 +3507,7 @@
     "note": "Clean current-main docs audit candidate; agent-state ledger records the pre-ledger commit and exact-main baseline. Final PR head must pass exact-head checks."
   },
   "current_session_checkpoint": {
-    "observed_at_utc": "2026-12-27T05:00:00Z",
+    "observed_at_utc": "2026-12-27T05:10:00Z",
     "main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "integrated_build": {
       "name": "Build396",
@@ -3534,15 +3534,15 @@
     },
     "pr348": {
       "branch": "chore/docs-audit-mainline-20261227",
-      "head": "c29d75c17ee88184b93d13ff83878d12ffd64da1",
-      "previous_head": "84bce817760dbc6a195d473bd864fa80fc8cfad9",
-      "status": "continuity schema repaired in c29d75c; fresh exact-head checks pending",
-      "previous_runs": {
-        "android": 52060573567,
-        "docs": 52060573606,
-        "continuity": 52060573509
+      "head": "10a15c8327d2ffcf167ecf79f58ad6066a9f5898",
+      "previous_validated_head": "4f2d95ba276eee55f1703e790c53a8d00f325057",
+      "status": "README and NOUS_PROJECT_MAP refreshed after pre-README head; exact-head checks pending",
+      "previous_checks": {
+        "docs": 52060756463,
+        "continuity": 52060756304,
+        "android": 52060756338
       },
-      "failure": "other_workstreams entries lacked mandatory fields; Android stopped during committed-source validation before Gradle tests"
+      "note": "Those checks apply only to 4f2d95b, not this current head."
     },
     "pr337": {
       "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
