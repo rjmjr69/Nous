@@ -1,21 +1,27 @@
-# Live integration update — 2026-12-27T08:30:00Z
+# Live integration update — 2026-12-27T17:13:00Z
 
-Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated application baseline **Build396 / 1.10.342 / versionCode 396** (source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`). Exact-main Android `52052733399`, Docs `52052733371`, Recovery Snapshot `52052733363`, process-death `52052733415` and Continuity `52052733358` passed. Build396 artifacts are DEBUG_TEST_ONLY; Build380 remains the protected owner installation. No production release or Build396 device acceptance is claimed.
+Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated application **Build396 / 1.10.342 / versionCode 396**. Exact-main Android `52052733399`, Docs `52052733371`, Recovery Snapshot `52052733363`, process-death `52052733415` and Continuity `52052733358` passed. Full/Lite debug artifacts are tied to this exact main SHA and independently hash-verified. They are DEBUG_TEST_ONLY, not production-signed or device accepted. Preserve Build380.
 
-## Current delivery priorities
+## Current priorities
 
-1. **PR #348 — current-main documentation audit/freshness gate:** branch `chore/docs-audit-mainline-20261227`, current branch head at audit `6bb043da66bb6c2eab6e4ca9c6df9e826753d9fb` (39 ahead / 0 behind); last code checkpoint `6efd605f53ffa31549e763de424c924d24f07f13` (36 ahead / 0 behind) had Android `52061252373`, Docs `52061252312`, Continuity `52061252338` pass. The first post-ledger validation attempt failed on missing `workflow_path` fields and an unsupported candidate status; the schema correction is committed through `f3bd80fa6ec2cfbde4a95c909dfdf4348a8107ea`. Android tests/build did not run. No new workflow runs are visible for the corrected head through the connected GitHub interface; final checkpoint validation and independent approval remain pending.
-2. **PR #350 — OpenRouter OAuth exact-state current-main port:** draft branch `security/openrouter-oauth-exact-state-mainline-20261227`, head `99a9795a14981863d9784c8b1eeaad3cfc10e018`, base live main, 3 ahead / 0 behind, 3 files. Byte-exact UTF-8 state comparison and mutation regression tests ported; exact-head CI has not yet appeared in the connected run listing, independent review pending. Callback-sender authentication remains separate.
-3. **PR #349 — current-main A2A connected-agent workspace:** draft branch `feature/a2a-agent-workspace-current-main-20261227`, head `fb6fb888ec6b308be1451ddea5df03a8332b3397`, base live main, 21 ahead / 0 behind, 18 files. Android Full/Lite `52061713347`, process-death/no-replay `52061713290`, Docs Hygiene `52061713355`, and Agent Continuity `52061713289` all passed on this exact SHA. Owner-gated discovery/pairing, per-operation consent, bounded A2A JSON-RPC, encrypted task journal and no-replay behavior are implemented. Independent security/code review and owner Galaxy S23 acceptance remain; keep draft.
-4. **PR #346 — autonomous Gemini worker:** head `1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf`; old base `b1a036`; 76 ahead / 30 behind. Prior Android/Docs/Continuity/worker-contract checks passed on that old-base head only. Keep draft/disabled; reconcile to current main, obtain independent security review and owner verification of Gemini credential authorization/billing before any enablement.
-5. **PR #344 — OpenRouter OAuth state:** head `d3ef21ac183759a473231120200232c0cbba0872`; old base `b1a036`; 4 ahead / 30 behind. Prior Android/Docs/Continuity checks apply only to that old-base head. Reconcile to current main and obtain independent security review.
-6. **PR #345 — Development Manager:** merged as `112e4dbe94bca51975d0beaebeabbab14a146a21`; five exact-main post-merge checks passed.
-7. **PR #332 — SMS per-attempt privacy:** integrated into main; independent privacy review and Galaxy S23 owner acceptance remain pending.
-8. **PR #337:** old-base docs gate, 185 ahead / 30 behind; preserve as historical, superseded by #348.
-9. **PR #347 / #283:** preserve as historical old-base/divergent A2A sources. Use #349 as the current-main replacement; do not wholesale merge #283 or merge #347.
+1. **PR #348 — docs freshness/reconciliation:** validated code head `ca8cd2d59f2a15d9b2deb1ff12374510616780a6`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 44 ahead / 0 behind, 12 files. Android `52080875628`, Docs `52080876134`, Continuity `52080875622` all passed on this exact head. No review submissions or inline threads; independent approval pending.
+2. **PR #349 — A2A workspace:** `fb6fb888ec6b308be1451ddea5df03a8332b3397`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 21 ahead / 0 behind, 18 files. Android `52061713347`, process-death `52061713290`, Docs `52061713355`, Continuity `52061713289` all passed. Draft; independent security review and Galaxy S23 acceptance pending.
+3. **PR #350 — OAuth state:** `99a9795a14981863d9784c8b1eeaad3cfc10e018`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 3 ahead / 0 behind, 3 files. Android `52080655631`, Continuity `52080655642`, Docs `52080655746` passed. Draft; independent security review pending. Callback-sender authentication is not solved by this patch.
+4. **PR #351 — null pricing:** `7ec3c3f07a0718d603f3a7c0b530091a36c00fe0`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 3 ahead / 0 behind, 3 files. Android `52088780476`, Continuity `52088780532`, Docs `52088780508` passed. Draft; independent security review pending. Unknown/unparseable additional pricing fails closed.
+5. **External coding agents:** FreeAI UI and OpenHands provider/runtime/auth audits are assigned in PR #320 comment `8125964210`; neither has attributable new branch/commit/PR/report evidence. Do not infer private progress. The previous PR #283 FreeAI-active statement is superseded. #283 is 1,214 ahead / 34 behind main and overlaps #349; preserve, do not merge wholesale.
+6. **Issue #252:** the global 2048-token override is already absent on main; explicit source-contract test and physical-device multi-turn acceptance remain open.
+7. **Device acceptance:** Build396 and #349 require owner Galaxy S23 testing; Build380 remains protected.
 
-No branch-only check is promoted to current-main evidence. OpenHands/FreeAI work is not attributed without visible evidence. No production release or Build396 owner-device acceptance is claimed. Preserve Build380.
+## Build396 artifact provenance
 
+Main run `52052733399`; APK archive artifact `17953983349`; diagnostics `17953927653`; source `17954455491`; supply chain `17953809072`. Downloaded archive SHA-256 `d9ea0b81cd38918c3a05e7ac46f13be3d202bcf752edb6597e2e7093b20d2f1c`. Full APK SHA-256 `1af4ea4488aacba6db28ad7ed678d850d4f4ff0bacc653f2e75273a355dfc930` (31,504,098 bytes); Lite SHA-256 `074c40810869d40f25fce39a6de0b44ab457eb50b905b29d907f2d2f9a779533` (10,905,906 bytes). 318 CycloneDX components; OSV returned zero findings. No production signing or device acceptance.
+
+## Next actions
+
+- Secure independent review/approval on #348 and independent security review on #349–#351.
+- Verify FreeAI/OpenHands audit branch/commit evidence before assigning isolated fixes; preserve ownership boundaries.
+- Add the #252 source-contract regression and complete eligible ARM64 device inference acceptance.
+- Preserve Build380 and do not merge/release based on branch CI alone.
 ---
 
 ## Historical integration update — 2026-12-25T20:11:21Z
