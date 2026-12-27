@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T01:23:00Z",
+  "updated_at_utc": "2026-12-27T01:26:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -132,7 +132,7 @@
     "pr": 337,
     "url": "https://github.com/rjmjr69/Nous/pull/337",
     "branch": "chore/docs-freshness-gate-20261224",
-    "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+    "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
     "code_head_before_ledger_commit": "acc959a22c5301459e04242b8cb8d2b0218627c6",
     "base": "main",
     "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
@@ -146,20 +146,23 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "unverified",
-        "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+        "run_id": "52037117318",
+        "status": "cancelled",
+        "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
         "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
-        "status": "unverified",
-        "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+        "run_id": "52037117321",
+        "status": "success",
+        "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
-        "status": "unverified",
-        "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+        "run_id": "52037117316",
+        "status": "success",
+        "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -171,8 +174,8 @@
         "reason": "No independent human approval is recorded; CODEOWNERS names only the PR author."
       }
     ],
-    "next": "The final handoff/roadmap/ledger refresh advances the PR head beyond latest_pre_docs_refresh_head. Run new exact-head Android Full/Lite, Docs Hygiene and Agent Continuity; record only those resulting runs in a later checkpoint. Retain acc959a as the pre-ledger code checkpoint to avoid self-reference.",
-    "last_checked_at": "2026-12-27T01:23:00Z",
+    "next": "The ledger refresh advances the PR head beyond latest_pre_docs_refresh_head. Run new exact-head Android Full/Lite, Docs Hygiene and Agent Continuity; record only those resulting runs in a later checkpoint. The c087 code checkpoint has Docs/Continuity passing and Android cancelled by later docs commits; do not count it as a full pass.",
+    "last_checked_at": "2026-12-27T01:26:00Z",
     "merge_ready": false,
     "latest_pre_docs_refresh_head": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
     "latest_pre_docs_refresh_checks": [
@@ -193,7 +196,7 @@
       {
         "name": "Android Full/Lite CI",
         "run_id": "52037117318",
-        "status": "in_progress",
+        "status": "cancelled",
         "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
         "workflow_path": ".github/workflows/build.yml"
       }
@@ -2736,31 +2739,34 @@
     {
       "pr": 337,
       "branch": "chore/docs-freshness-gate-20261224",
-      "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+      "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+      "status": "PRE_LEDGER_CODE_CHECKPOINT_DOCS_CONTINUITY_PASSED_ANDROID_CANCELLED_FINAL_HEAD_CHECKS_PENDING",
       "ahead": 138,
       "behind": 0,
       "checks": [
         {
-          "name": "Android Full/Lite",
-          "status": "unverified",
-          "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6"
+          "name": "Android Full/Lite CI",
+          "status": "cancelled",
+          "run_id": "52037117318",
+          "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e"
         },
         {
           "name": "Docs Hygiene",
-          "status": "unverified",
-          "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6"
+          "status": "success",
+          "run_id": "52037117321",
+          "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e"
         },
         {
           "name": "Agent Continuity",
-          "status": "unverified",
-          "head_sha": "acc959a22c5301459e04242b8cb8d2b0218627c6"
+          "status": "success",
+          "run_id": "52037117316",
+          "head_sha": "c087417ef7b6b2ea534bedefcefefcf922fdd88e"
         }
       ],
       "review": "No APPROVED review. CODEOWNERS requires @rjmjr69, who authored this PR; a second eligible collaborator is needed.",
-      "next_action": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this final docs/ledger refresh. Obtain eligible independent approval before merge.",
+      "next_action": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after this ledger refresh. Do not treat the cancelled Android run on c087 as a pass.",
       "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "latest_pr_head_before_docs_refresh": "c087417ef7b6b2ea534bedefcefefcf922fdd88e"
     },
@@ -3107,14 +3113,14 @@
     },
     "pr337": {
       "branch": "chore/docs-freshness-gate-20261224",
-      "code_checkpoint": "acc959a22c5301459e04242b8cb8d2b0218627c6",
+      "code_checkpoint": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
       "latest_code_head_before_docs_refresh": "c087417ef7b6b2ea534bedefcefefcf922fdd88e",
       "checks": {
         "docs": 52037117321,
         "continuity": 52037117316,
         "android": 52037117318
       },
-      "status": "docs_and_continuity_passed_android_in_progress"
+      "status": "docs_and_continuity_passed_android_cancelled_by_later_docs_commits_final_head_validation_pending"
     },
     "pr311": {
       "head": "04b10923c8e31bd5cddfbdc9c4908b5b5024d4a1",
