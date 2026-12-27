@@ -718,7 +718,16 @@
         "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
         "size_bytes": 67012076
       }
-    ]
+    ],
+    "current_mirror": {
+      "account": "Nous. R.m / robert.moschella@gmail.com",
+      "handoff_master_revision": 282,
+      "continuation_revision": 192,
+      "roadmap_revision": 258,
+      "build_history_revision": 242,
+      "verified_on": "2026-12-27",
+      "status": "updated and read-back verified; GitHub remains source of truth"
+    }
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -2569,154 +2578,121 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-16T02:21:06.913Z",
-    "main_sha_before_documentation_commit": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
-    "open_prs": [
+    "observed_at_utc": "2026-12-27T05:10:00Z",
+    "main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+    "integrated_build": {
+      "name": "Build396",
+      "version": "1.10.342",
+      "version_code": 396,
+      "app_source_sha": "b8192b8c1cf5da12113d2c55caa4c494c48263b3"
+    },
+    "main_checks": {
+      "android": 52052733399,
+      "docs": 52052733371,
+      "recovery_snapshot": 52052733363,
+      "process_death": 52052733415,
+      "continuity": 52052733358,
+      "all_passed": true
+    },
+    "merged_prs": [
       {
-        "pr": 204,
-        "branch": "integration/pr195-combined-mainline-20261215",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "ahead": 54,
-        "behind": 24,
-        "status": "android_and_process_death_running_docs_and_continuity_passed",
-        "runs": {
-          "android": "49699092316",
-          "process_death": "49699092336"
-        }
-      },
-      {
-        "pr": 205,
-        "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
-        "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
-        "ahead": 55,
-        "behind": 20,
-        "status": "android_and_process_death_running_linux_pending_windows_docs_continuity_passed",
-        "runs": {
-          "android": "49699616243",
-          "process_death": "49699616290",
-          "linux": "49699616218",
-          "windows": "49699616260",
-          "docs": "49699616382",
-          "continuity": "49699616310"
-        }
-      },
-      {
-        "pr": 199,
-        "branch": "security/html-cdata-linear-parser-20261214",
-        "head_sha": "6a01e1395d7212dcb689efd45cfadd7b53f606e3",
-        "ahead": 121,
-        "behind": 102,
-        "status": "dirty_no_exact_head_ci_all_17_review_threads_resolved"
-      },
-      {
-        "pr": 203,
-        "branch": "ui/message-metadata-progressive-disclosure-20261215",
-        "head_sha": "66cbd34c8d130046fe346b9f03823615fd488fc4",
-        "ahead": 72,
-        "behind": 102,
-        "status": "dirty_no_exact_head_ci_all_9_review_threads_resolved_latest_provider_sink_fix"
-      },
-      {
-        "pr": 195,
-        "branch": "feature/background-scheduler-reconciliation-current-mainline",
-        "head_sha": "c46f55e85e415367597187ac4a76dcedd5a6f5df",
-        "status": "draft_superseded_by_204"
-      },
-      {
-        "pr": 200,
-        "branch": "security/credential-commit-durability-20261214",
-        "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
-        "status": "draft_superseded_by_204"
-      },
-      {
-        "pr": 201,
-        "branch": "deps/gradle-9-9-4-security-only",
-        "head_sha": "7f99e3686626e800427afc4924feca4878f18e9f",
-        "status": "draft_superseded_by_205"
+        "pr": 345,
+        "merge_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+        "summary": "Development Manager and Agent Recovery Snapshot merged; all five post-merge checks passed."
       }
     ],
-    "integration_status": "Seven PRs open. #204 is the active security/restore candidate with exact-head Android and process-death running; docs and continuity pass. #205 is mergeable at GitHub's conflict check but blocked pending exact-head Android, process-death and Linux bootstrap; Windows/docs/continuity pass. #199/#203 are dirty and 102 commits behind; their review threads are resolved but exact-head validation is missing. No merge or Build379."
+    "open_prs": [
+      {
+        "pr": 348,
+        "branch": "chore/docs-audit-mainline-20261227",
+        "head": "5cdca27af2b73653dbd158787a9ed0bd7cf0c645",
+        "base": "main",
+        "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+        "status": "open_current_main_docs_audit_exact_head_validation_queued"
+      },
+      {
+        "pr": 337,
+        "branch": "chore/docs-freshness-gate-20261224",
+        "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
+        "base": "main",
+        "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+        "ahead": 185,
+        "behind": 30,
+        "status": "draft_superseded_by_348"
+      },
+      {
+        "pr": 344,
+        "branch": "security/openrouter-oauth-exact-state-20261226",
+        "head": "d3ef21ac183759a473231120200232c0cbba0872",
+        "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+        "ahead": 4,
+        "behind": 30,
+        "status": "old_base_independent_security_review_pending"
+      },
+      {
+        "pr": 346,
+        "branch": "automation/gemini-background-worker-mainline-20261227",
+        "head": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf",
+        "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+        "ahead": 76,
+        "behind": 30,
+        "status": "draft_disabled_old_base_security_and_owner_credential_billing_gates_pending"
+      },
+      {
+        "pr": 347,
+        "branch": "feature/a2a-agent-workspace-mainline-20261227",
+        "head": "f127958983b2b934e8b63834622c056cefdb2707",
+        "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+        "ahead": 5,
+        "behind": 30,
+        "status": "draft_old_base_reconciliation_required"
+      }
+    ],
+    "integration_status": "PR345 merged to live main; PR348 is clean current-main docs audit candidate. #337/#344/#346/#347 are 30 commits behind live main; old-base green checks are not current validation. Build380 protected; Build396 DEBUG_TEST_ONLY."
   },
   "review_summary": {
-    "inline_threads_total": 161,
-    "resolved": 161,
-    "unresolved": 0,
-    "per_pr": {
-      "195": {
-        "resolved": 87,
-        "unresolved": 0
+    "observed_at_utc": "2026-12-27T05:10:00Z",
+    "current_candidates": {
+      "337": {
+        "state": "DRAFT_SUPERSEDED_BY_348",
+        "approvals": 0,
+        "review": "CodeRabbit COMMENTED; not approval"
       },
-      "199": {
-        "resolved": 17,
-        "unresolved": 0
+      "344": {
+        "state": "OPEN_OLD_BASE",
+        "approvals": 0,
+        "review": "CodeRabbit COMMENTED/no actionable findings; independent security approval pending"
       },
-      "200": {
-        "resolved": 19,
-        "unresolved": 0
+      "346": {
+        "state": "DRAFT_DISABLED_OLD_BASE",
+        "approvals": 0,
+        "review": "Independent security review pending; owner Gemini credential/billing unverified"
       },
-      "201": {
-        "resolved": 26,
-        "unresolved": 0
+      "347": {
+        "state": "DRAFT_OLD_BASE",
+        "approvals": 0,
+        "review": "Independent review pending after current-main reconciliation"
       },
-      "203": {
-        "resolved": 9,
-        "unresolved": 0
-      },
-      "204": {
-        "resolved": 0,
-        "unresolved": 0
-      },
-      "205": {
-        "resolved": 3,
-        "unresolved": 0
+      "348": {
+        "state": "OPEN_CURRENT_MAIN",
+        "approvals": 0,
+        "review": "Copilot review requested by comment; no review submission yet. CodeRabbit reports automatic reviews disabled because repository has fewer than 10 stars."
       }
     },
-    "latest_review_state_by_pr": {
-      "195": "COMMENTED",
-      "199": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
-      "200": "COMMENTED",
-      "201": "COMMENTED",
-      "203": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
-      "204": "PENDING_FRESH_REVIEW",
-      "205": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
-      "337": "INDEPENDENT_REVIEW_PENDING",
-      "344": "COMMENTED_NO_ACTIONABLE_FINDINGS_INDEPENDENT_SECURITY_REVIEW_PENDING",
-      "345": "INDEPENDENT_REVIEW_PENDING",
-      "346": "INDEPENDENT_SECURITY_REVIEW_PENDING"
-    },
     "approvals_by_pr": {
-      "195": 0,
-      "199": 0,
-      "200": 0,
-      "201": 0,
-      "203": 0,
-      "204": 0,
-      "205": 0,
       "337": 0,
       "344": 0,
-      "345": 0,
-      "346": 0
+      "346": 0,
+      "347": 0,
+      "348": 0
     },
-    "changes_requested_by_pr": {
-      "195": 0,
-      "199": 0,
-      "200": 0,
-      "201": 0,
-      "203": 0,
-      "204": 0,
-      "205": 0
-    },
-    "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub settings",
-    "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
-    "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
-    "approvals_current_candidates": 0
+    "branch_protection_read": "403 resource not accessible by integration; required approval/check enforcement cannot be verified here.",
+    "interpretation": "No eligible independent approval is visible for the current candidates. Comments or resolved inline threads are not approvals. Do not merge based on prior comments alone."
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-27",
+    "summary": "Audited live main and project records. PR #345 merged as 112e4dbe; all five post-merge main checks passed. Updated GitHub AGENTS, project instructions, active handoff, agent-state, roadmap, integration policy, GUI direction, README and project map; opened clean current-main docs audit PR #348. Reconciled Dropbox Paper master handoff, continuation handoff, roadmap and build history to current main. PR #337 moved to draft/superseded. #344/#346/#347 identified as 30 commits behind live main and require reconciliation. PR #348 exact-head CI is pending after schema repair and documentation refresh.",
+    "exact_head_validation": "pending for current final PR #348 head; previous pre-README/project-map head 4f2d95b passed Docs and Continuity while Android remained in progress."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -3534,15 +3510,9 @@
     },
     "pr348": {
       "branch": "chore/docs-audit-mainline-20261227",
-      "head": "10a15c8327d2ffcf167ecf79f58ad6066a9f5898",
-      "previous_validated_head": "4f2d95ba276eee55f1703e790c53a8d00f325057",
-      "status": "README and NOUS_PROJECT_MAP refreshed after pre-README head; exact-head checks pending",
-      "previous_checks": {
-        "docs": 52060756463,
-        "continuity": 52060756304,
-        "android": 52060756338
-      },
-      "note": "Those checks apply only to 4f2d95b, not this current head."
+      "head": "5cdca27af2b73653dbd158787a9ed0bd7cf0c645",
+      "status": "latest docs/ledger refresh; PR reopened to trigger exact-head validation",
+      "checks": "queued/in progress; earlier 4f2d95b Docs and Continuity passes are historical"
     },
     "pr337": {
       "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
@@ -3598,5 +3568,148 @@
       "status": "integrated_main_privacy_review_and_owner_Galaxy_S23_acceptance_pending"
     },
     "owner_device_acceptance": "Build380 remains protected; Build396 DEBUG_TEST_ONLY, not owner-device accepted."
+  },
+  "historical_live_observation_2026_12_16": {
+    "observed_at_utc": "2026-12-16T02:21:06.913Z",
+    "main_sha_before_documentation_commit": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+    "open_prs": [
+      {
+        "pr": 204,
+        "branch": "integration/pr195-combined-mainline-20261215",
+        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+        "ahead": 54,
+        "behind": 24,
+        "status": "android_and_process_death_running_docs_and_continuity_passed",
+        "runs": {
+          "android": "49699092316",
+          "process_death": "49699092336"
+        }
+      },
+      {
+        "pr": 205,
+        "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+        "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+        "ahead": 55,
+        "behind": 20,
+        "status": "android_and_process_death_running_linux_pending_windows_docs_continuity_passed",
+        "runs": {
+          "android": "49699616243",
+          "process_death": "49699616290",
+          "linux": "49699616218",
+          "windows": "49699616260",
+          "docs": "49699616382",
+          "continuity": "49699616310"
+        }
+      },
+      {
+        "pr": 199,
+        "branch": "security/html-cdata-linear-parser-20261214",
+        "head_sha": "6a01e1395d7212dcb689efd45cfadd7b53f606e3",
+        "ahead": 121,
+        "behind": 102,
+        "status": "dirty_no_exact_head_ci_all_17_review_threads_resolved"
+      },
+      {
+        "pr": 203,
+        "branch": "ui/message-metadata-progressive-disclosure-20261215",
+        "head_sha": "66cbd34c8d130046fe346b9f03823615fd488fc4",
+        "ahead": 72,
+        "behind": 102,
+        "status": "dirty_no_exact_head_ci_all_9_review_threads_resolved_latest_provider_sink_fix"
+      },
+      {
+        "pr": 195,
+        "branch": "feature/background-scheduler-reconciliation-current-mainline",
+        "head_sha": "c46f55e85e415367597187ac4a76dcedd5a6f5df",
+        "status": "draft_superseded_by_204"
+      },
+      {
+        "pr": 200,
+        "branch": "security/credential-commit-durability-20261214",
+        "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
+        "status": "draft_superseded_by_204"
+      },
+      {
+        "pr": 201,
+        "branch": "deps/gradle-9-9-4-security-only",
+        "head_sha": "7f99e3686626e800427afc4924feca4878f18e9f",
+        "status": "draft_superseded_by_205"
+      }
+    ],
+    "integration_status": "Seven PRs open. #204 is the active security/restore candidate with exact-head Android and process-death running; docs and continuity pass. #205 is mergeable at GitHub's conflict check but blocked pending exact-head Android, process-death and Linux bootstrap; Windows/docs/continuity pass. #199/#203 are dirty and 102 commits behind; their review threads are resolved but exact-head validation is missing. No merge or Build379."
+  },
+  "historical_review_summary_2026_12_16": {
+    "inline_threads_total": 161,
+    "resolved": 161,
+    "unresolved": 0,
+    "per_pr": {
+      "195": {
+        "resolved": 87,
+        "unresolved": 0
+      },
+      "199": {
+        "resolved": 17,
+        "unresolved": 0
+      },
+      "200": {
+        "resolved": 19,
+        "unresolved": 0
+      },
+      "201": {
+        "resolved": 26,
+        "unresolved": 0
+      },
+      "203": {
+        "resolved": 9,
+        "unresolved": 0
+      },
+      "204": {
+        "resolved": 0,
+        "unresolved": 0
+      },
+      "205": {
+        "resolved": 3,
+        "unresolved": 0
+      }
+    },
+    "latest_review_state_by_pr": {
+      "195": "COMMENTED",
+      "199": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
+      "200": "COMMENTED",
+      "201": "COMMENTED",
+      "203": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
+      "204": "PENDING_FRESH_REVIEW",
+      "205": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
+      "337": "INDEPENDENT_REVIEW_PENDING",
+      "344": "COMMENTED_NO_ACTIONABLE_FINDINGS_INDEPENDENT_SECURITY_REVIEW_PENDING",
+      "345": "INDEPENDENT_REVIEW_PENDING",
+      "346": "INDEPENDENT_SECURITY_REVIEW_PENDING"
+    },
+    "approvals_by_pr": {
+      "195": 0,
+      "199": 0,
+      "200": 0,
+      "201": 0,
+      "203": 0,
+      "204": 0,
+      "205": 0,
+      "337": 0,
+      "344": 0,
+      "345": 0,
+      "346": 0
+    },
+    "changes_requested_by_pr": {
+      "195": 0,
+      "199": 0,
+      "200": 0,
+      "201": 0,
+      "203": 0,
+      "204": 0,
+      "205": 0
+    },
+    "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub settings",
+    "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
+    "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
+    "approvals_current_candidates": 0
   }
 }
