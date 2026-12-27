@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T08:30:00Z",
+  "updated_at_utc": "2026-12-27T17:13:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -135,22 +135,42 @@
         "diagnostics": 17953927653,
         "supply_chain_evidence": 17953809072
       },
-      "note": "Artifacts are available from the exact live-main CI run. Checksums/package metadata have not been independently re-inspected in this audit."
+      "verified_at_utc": "2026-12-27T17:13:00Z",
+      "archive_sha256": "d9ea0b81cd38918c3a05e7ac46f13be3d202bcf752edb6597e2e7093b20d2f1c",
+      "apk_debug": {
+        "full": {
+          "file": "NOUS-v1.10.342-full-debug.apk",
+          "bytes": 31504098,
+          "sha256": "1af4ea4488aacba6db28ad7ed678d850d4f4ff0bacc653f2e75273a355dfc930"
+        },
+        "lite": {
+          "file": "NOUS-v1.10.342-lite-debug.apk",
+          "bytes": 10905906,
+          "sha256": "074c40810869d40f25fce39a6de0b44ab457eb50b905b29d907f2d2f9a779533"
+        }
+      },
+      "supply_chain": {
+        "cyclonedx_components": 318,
+        "osv_findings": 0,
+        "release_signed": false,
+        "artifact_attestation": "DEFERRED_UNTIL_RELEASE"
+      },
+      "note": "Downloaded and inspected exact-main Full/Lite ZIP and diagnostics. APK hashes/sizes match apk-metadata.txt and SHA256SUMS. Build evidence ties them to source, workflow run and Build396 metadata. DEBUG_TEST_ONLY; not production signed or device accepted."
     }
   },
   "active_integration_candidate": {
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
-    "code_head_before_ledger_commit": "6efd605f53ffa31549e763de424c924d24f07f13",
+    "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+    "code_head_before_ledger_commit": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
-      "ahead": 36,
+      "ahead": 44,
       "behind": 0
     },
     "changed_files": 12,
@@ -158,25 +178,25 @@
       {
         "name": "Android Full/Lite CI",
         "status": "success",
-        "run_id": "52061252373",
-        "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
-        "job_id": "160974553420",
+        "run_id": "52080875628",
+        "job_id": "161037159783",
+        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
         "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "run_id": "52061252312",
-        "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
-        "job_id": "160974553013",
+        "run_id": "52080876134",
+        "job_id": "161037064012",
+        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "run_id": "52061252338",
-        "head_sha": "6efd605f53ffa31549e763de424c924d24f07f13",
-        "job_id": "160974578705",
+        "run_id": "52080875622",
+        "job_id": "161037062103",
+        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -185,11 +205,11 @@
         "name": "independent_review_approval",
         "status": "PENDING",
         "pr": 348,
-        "reason": "Fresh independent review and approval required after final checkpoint-head validation."
+        "reason": "No review submissions or inline review threads are recorded on the validated candidate head. Independent review and approval remain required."
       }
     ],
-    "next": "Historical code checkpoint 6efd605 passed the three recorded gates. Corrected ledger now supplies required workflow_path identities and an allowed evidence status. Validate this checkpoint update with fresh Docs Hygiene and Agent Continuity runs; then obtain independent approval. Do not treat the failed 6bb043d ledger attempt as a code/test failure.",
-    "last_checked_at": "2026-12-27T08:30:00Z",
+    "next": "All three exact-head workflows passed on ca8cd2d. Obtain independent review and approval; do not merge without it.",
+    "last_checked_at": "2026-12-27T17:13:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
@@ -215,6 +235,27 @@
         "workflow_path": ".github/workflows/agent-continuity.yml",
         "status": "failure",
         "finding": "ci/check_agent_state.py rejected active_integration_candidate.status as an unsupported evidence state."
+      },
+      {
+        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+        "run_id": 52080875628,
+        "job_id": 161037159783,
+        "workflow_path": ".github/workflows/build.yml",
+        "status": "success"
+      },
+      {
+        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+        "run_id": 52080876134,
+        "job_id": 161037064012,
+        "workflow_path": ".github/workflows/docs-hygiene.yml",
+        "status": "success"
+      },
+      {
+        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+        "run_id": 52080875622,
+        "job_id": 161037062103,
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "status": "success"
       }
     ]
   },
@@ -293,53 +334,141 @@
   },
   "other_workstreams": [
     {
+      "pr": 351,
+      "branch": "fix/openrouter-null-pricing-mainline-20261227",
+      "head": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "ahead_behind": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "status": "EXACT_HEAD_CI_PASSED_DRAFT_INDEPENDENT_SECURITY_REVIEW_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "52088780476",
+          "job_id": "161062336042",
+          "head_sha": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+          "workflow_path": ".github/workflows/build.yml"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "52088780532",
+          "job_id": "161062336156",
+          "head_sha": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+          "workflow_path": ".github/workflows/agent-continuity.yml"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "52088780508",
+          "job_id": "161062336068",
+          "head_sha": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
+        }
+      ],
+      "owner_gates": [
+        "Independent security review and approval on the exact current-main head.",
+        "Keep draft; do not merge until blocking findings are resolved.",
+        "This focused fix does not establish broader provider-security completion."
+      ],
+      "next": "Obtain independent security review of null/unknown additional pricing classification and confirm paid variants cannot be classified FREE; keep draft."
+    },
+    {
+      "pr": 350,
+      "branch": "security/openrouter-oauth-exact-state-mainline-20261227",
+      "head": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "ahead_behind": {
+        "ahead": 3,
+        "behind": 0
+      },
+      "status": "EXACT_HEAD_CI_PASSED_DRAFT_INDEPENDENT_SECURITY_REVIEW_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "52080655631",
+          "job_id": "161036326182",
+          "head_sha": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+          "workflow_path": ".github/workflows/build.yml"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "52080655642",
+          "job_id": "161036326526",
+          "head_sha": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+          "workflow_path": ".github/workflows/agent-continuity.yml"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "52080655746",
+          "job_id": "161036326696",
+          "head_sha": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
+        }
+      ],
+      "owner_gates": [
+        "Independent security review and approval on the exact current-main head.",
+        "Keep draft; do not merge until blocking findings are resolved.",
+        "This focused fix does not establish broader provider-security completion."
+      ],
+      "next": "Obtain independent security review of exact UTF-8 OAuth state comparison. Callback-sender authentication and token lifecycle remain separate; keep draft."
+    },
+    {
       "pr": 349,
       "branch": "feature/a2a-agent-workspace-current-main-20261227",
       "head": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
-      "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PROCESS_DEATH_PASSED_DRAFT_REVIEW_PENDING",
       "ahead_behind": {
         "ahead": 21,
         "behind": 0
       },
-      "changed_files": 18,
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PROCESS_DEATH_PASSED_DRAFT_REVIEW_PENDING",
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "success",
           "run_id": "52061713347",
+          "job_id": "160976045850",
           "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
-          "job_id": "160976045850"
+          "workflow_path": ".github/workflows/build.yml"
         },
         {
           "name": "Process-death/no-replay",
           "status": "success",
           "run_id": "52061713290",
+          "job_id": "160976045566",
           "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
-          "job_id": "160976045566"
+          "workflow_path": ".github/workflows/agent-process-death.yml"
         },
         {
           "name": "Docs Hygiene",
           "status": "success",
           "run_id": "52061713355",
+          "job_id": "160976045796",
           "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
-          "job_id": "160976045796"
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
           "run_id": "52061713289",
+          "job_id": "160976045990",
           "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
-          "job_id": "160976045990"
+          "workflow_path": ".github/workflows/agent-continuity.yml"
         }
       ],
       "owner_gates": [
-        "Independent security/code review and approval on this exact SHA.",
+        "Independent security/code review and approval on exact head.",
         "Owner Galaxy S23 UI acceptance; CI is not device acceptance.",
-        "Preserve Build380 and owner signing; CI APK artifacts are not owner-install replacements."
+        "Preserve Build380; CI APKs are not owner-install replacements."
       ],
-      "next": "Obtain fresh independent review on exact head fb6fb888; address any findings, rerun exact-head gates, then request approval before merge."
+      "next": "Obtain independent security/code review on fb6fb888; resolve findings and rerun exact-head gates if changed; then request approval and owner Galaxy S23 acceptance."
     },
     {
       "pr": 195,
@@ -847,7 +976,7 @@
     "PR #337/#344/#346/#347 require current-main reconciliation; old-base checks are historical.",
     "Build380 must remain untouched; Build396 DEBUG_TEST_ONLY is not owner-device accepted."
   ],
-  "next_action": "PR #348 latest head 4345821 requires fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity checks after README/project-map/handoff/policy/ledger reconciliation. Reopen PR to trigger checks; then request independent review. Reconcile #347, #346 and #344 against live main 112e4dbe only after the documentation audit is stable. Keep #346 disabled pending security and owner credential/billing gates. Preserve Build380.",
+  "next_action": "Obtain independent review/approval for current-main PRs #348, #349, #350 and #351. Keep #349/#350/#351 draft. FreeAI and OpenHands audits are assigned by PR #320 comment 8125964210 but NOT STARTED until attributable branch/commit/report evidence appears. Preserve Build380; arrange owner Galaxy S23 acceptance for Build396 and #349 when appropriate. Do not merge, sign, release, change secrets/protections, or overwrite another branch.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -2772,8 +2901,8 @@
   },
   "latest_owner_update": {
     "date": "2026-12-27",
-    "summary": "Audited live main and project records. PR #345 merged as 112e4dbe; all five post-merge main checks passed. Updated GitHub AGENTS, project instructions, active handoff, agent-state, roadmap, integration policy, GUI direction, README and project map; opened clean current-main docs audit PR #348. Reconciled Dropbox Paper master handoff, continuation handoff, roadmap and build history to current main. PR #337 moved to draft/superseded. #344/#346/#347 identified as 30 commits behind live main and require reconciliation. PR #348 exact-head CI is pending after schema repair and documentation refresh.",
-    "exact_head_validation": "pending for latest PR #348 head after README/project-map/ledger refresh; earlier 4f2d95b checks are historical."
+    "summary": "Reconciled live main Build396 evidence with exact-main run 52052733399 and independently inspected Full/Lite APK hashes, sizes, source provenance, SBOM and OSV result. Verified exact-head checks and artifacts for #348–#351. Corrected stale PR #283 FreeAI activity attribution: no current attributable FreeAI audit evidence and no OpenHands branch found. Posted precise owner-directed audit scopes in PR #320 comment 8125964210. Rechecked issue #252: the old global KV-cache override is already absent from main, but explicit regression/device acceptance remains.",
+    "exact_head_validation": "PR #348 Android/Docs/Continuity passed on ca8cd2d; #349 Android/Process-death/Docs/Continuity passed on fb6fb888; #350 Android/Docs/Continuity passed on 99a9795; #351 Android/Docs/Continuity passed on 7ec3c3f. Branch checks are not merges or owner-device acceptance."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -2877,8 +3006,8 @@
       "status": "DRAFT_DIVERGENT_OLD_FEATURE_BASE_SELECTIVE_PORT_REQUIRED",
       "ahead": 543,
       "behind": 7,
-      "owner_confirmation": "FreeAI is actively executing the authorized Android/UI audit and isolated fix.",
-      "next_action": "Preserve the Jarvis/A2A UI work; selectively port intended functionality to a clean branch from current main. Do not merge the 55-file divergent PR wholesale."
+      "owner_confirmation": "No attributable current FreeAI audit branch, commit, PR or report was found. Historical FreeAI-named branches are not evidence of this assignment. Owner-directed audit instructions were posted in PR #320 comment 8125964210.",
+      "next_action": "Preserve the divergent branch and unique UI/A2A work. Do not merge wholesale or duplicate #349. Wait for attributable FreeAI audit evidence before assigning an isolated UI fix."
     },
     {
       "pr": 311,
@@ -2957,14 +3086,14 @@
       "head_sha": "440e13316baa42146e0cca31d5ac331a59513506",
       "base": "feature/unified-capability-catalog-20261216",
       "base_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
-      "status": "BLOCKED_PARENT_DRIFT_SHARED_DOCS",
+      "status": "BLOCKED_PARENT_DRIFT_COORDINATION_COMMENT_POSTED_AGENT_EVIDENCE_PENDING",
       "ahead": 11,
       "behind": 14,
       "overlap": [
         "docs/ACTIVE_HANDOFF.md",
         "docs/agent-state.json"
       ],
-      "next_action": "Wait for #210 parent integration, then reconcile the two shared docs without overwriting fleet policy/work queue."
+      "next_action": "PR #320 comment 8125964210 records the owner's FreeAI and OpenHands audit assignments. Verify attributable branches/commits/PRs before claiming either agent started; do not overwrite shared handoff or queue files."
     },
     {
       "pr": 326,
@@ -3564,12 +3693,13 @@
     "note": "Clean current-main docs audit candidate; agent-state ledger records the pre-ledger commit and exact-main baseline. Final PR head must pass exact-head checks."
   },
   "current_session_checkpoint": {
-    "observed_at_utc": "2026-12-27T05:15:00Z",
+    "observed_at_utc": "2026-12-27T17:13:00Z",
     "main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "integrated_build": {
       "name": "Build396",
       "version": "1.10.342",
-      "version_code": 396
+      "version_code": 396,
+      "source_commit": "112e4dbe94bca51975d0beaebeabbab14a146a21"
     },
     "main_checks": {
       "android": 52052733399,
@@ -3578,83 +3708,192 @@
       "process_death": 52052733415,
       "continuity": 52052733358
     },
-    "pr345": {
-      "status": "merged",
-      "merge_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "post_merge_checks": {
-        "android": 52052733399,
-        "docs": 52052733371,
-        "recovery_snapshot": 52052733363,
-        "process_death": 52052733415,
-        "continuity": 52052733358
-      }
+    "build396_artifact_verification": {
+      "artifact_id": 17953983349,
+      "diagnostics_artifact_id": 17953927653,
+      "supply_chain_artifact_id": 17953809072,
+      "source_archive_artifact_id": 17954455491,
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "archive_sha256": "d9ea0b81cd38918c3a05e7ac46f13be3d202bcf752edb6597e2e7093b20d2f1c",
+      "full_apk_sha256": "1af4ea4488aacba6db28ad7ed678d850d4f4ff0bacc653f2e75273a355dfc930",
+      "lite_apk_sha256": "074c40810869d40f25fce39a6de0b44ab457eb50b905b29d907f2d2f9a779533",
+      "osv_findings": 0,
+      "cyclonedx_components": 318,
+      "production_signed": false
     },
     "pr348": {
       "branch": "chore/docs-audit-mainline-20261227",
-      "head": "434582162a3ef1ffce0b0c3029605250755195e7",
-      "previous_validated_head": "4f2d95ba276eee55f1703e790c53a8d00f325057",
-      "status": "latest README/project-map/handoff/policy/ledger refresh; exact-head checks pending",
-      "previous_checks": {
-        "docs": 52060756463,
-        "continuity": 52060756304,
-        "android": 52060756338
+      "head": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "ahead": 44,
+      "behind": 0,
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "52080875628",
+          "job_id": "161037159783",
+          "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+          "workflow_path": ".github/workflows/build.yml"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "52080876134",
+          "job_id": "161037064012",
+          "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "52080875622",
+          "job_id": "161037062103",
+          "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+          "workflow_path": ".github/workflows/agent-continuity.yml"
+        }
+      ],
+      "review_submissions": 0,
+      "unresolved_threads": 0
+    },
+    "pr349": {
+      "branch": "feature/a2a-agent-workspace-current-main-20261227",
+      "head": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "status": "EXACT_HEAD_ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_DRAFT_REVIEW_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "52061713347",
+          "job_id": "160976045850",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "workflow_path": ".github/workflows/build.yml"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "success",
+          "run_id": "52061713290",
+          "job_id": "160976045566",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "workflow_path": ".github/workflows/agent-process-death.yml"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "52061713355",
+          "job_id": "160976045796",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "52061713289",
+          "job_id": "160976045990",
+          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "workflow_path": ".github/workflows/agent-continuity.yml"
+        }
+      ],
+      "review_submissions": 0,
+      "unresolved_threads": 0
+    },
+    "pr350": {
+      "branch": "security/openrouter-oauth-exact-state-mainline-20261227",
+      "head": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PASSED_DRAFT_SECURITY_REVIEW_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "52080655631",
+          "job_id": "161036326182",
+          "head_sha": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+          "workflow_path": ".github/workflows/build.yml"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "52080655642",
+          "job_id": "161036326526",
+          "head_sha": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+          "workflow_path": ".github/workflows/agent-continuity.yml"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "52080655746",
+          "job_id": "161036326696",
+          "head_sha": "99a9795a14981863d9784c8b1eeaad3cfc10e018",
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
+        }
+      ],
+      "review_submissions": 0,
+      "unresolved_threads": 0,
+      "artifacts": {
+        "full_lite": 17964604222,
+        "diagnostics": 17964604215,
+        "source": 17965008248,
+        "supply_chain": 17964913664
+      }
+    },
+    "pr351": {
+      "branch": "fix/openrouter-null-pricing-mainline-20261227",
+      "head": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+      "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PASSED_DRAFT_SECURITY_REVIEW_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "52088780476",
+          "job_id": "161062336042",
+          "head_sha": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+          "workflow_path": ".github/workflows/build.yml"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "52088780532",
+          "job_id": "161062336156",
+          "head_sha": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+          "workflow_path": ".github/workflows/agent-continuity.yml"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "52088780508",
+          "job_id": "161062336068",
+          "head_sha": "7ec3c3f07a0718d603f3a7c0b530091a36c00fe0",
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
+        }
+      ],
+      "review_submissions": 0,
+      "unresolved_threads": 0,
+      "artifacts": {
+        "full_lite": 17968392470,
+        "diagnostics": 17969090525,
+        "source": 17967774625,
+        "supply_chain": 17968677445
+      }
+    },
+    "external_agent_assignments": {
+      "freeai": {
+        "status": "NOT_STARTED_EVIDENCE_NOT_FOUND",
+        "coordination_comment": 8125964210
       },
-      "note": "Those checks apply only to 4f2d95b and are historical for the latest head."
+      "openhands": {
+        "status": "NOT_STARTED_EVIDENCE_NOT_FOUND",
+        "coordination_comment": 8125964210
+      }
     },
-    "pr337": {
-      "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
-      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "ahead": 185,
-      "behind": 30,
-      "checks": {
-        "android": 52051789598,
-        "docs": 52051789593,
-        "continuity": 52051789600
-      },
-      "status": "old-base checks passed; rebase and fresh validation required"
+    "issue252": {
+      "status": "SOURCE_FIX_PRESENT_MAIN_TEST_AND_DEVICE_ACCEPTANCE_PENDING",
+      "comment_id": 8125982861
     },
-    "pr344": {
-      "head": "d3ef21ac183759a473231120200232c0cbba0872",
-      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "ahead": 4,
-      "behind": 30,
-      "checks": {
-        "android": 52030317744,
-        "docs": 52030317725,
-        "continuity": 52030317698
-      },
-      "status": "old-base checks passed; rebase and independent security review required"
-    },
-    "pr346": {
-      "head": "1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf",
-      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "ahead": 76,
-      "behind": 30,
-      "checks": {
-        "android": 52048600020,
-        "docs": 52048600009,
-        "continuity": 52048600057,
-        "worker_contract": 52048600022
-      },
-      "status": "old-base checks passed; draft/disabled; rebase, security review and owner secret/billing verification required"
-    },
-    "pr347": {
-      "head": "f127958983b2b934e8b63834622c056cefdb2707",
-      "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
-      "ahead": 5,
-      "behind": 30,
-      "checks": {
-        "android": 52052145504,
-        "docs": 52052145470,
-        "continuity": 52052145484,
-        "process_death": 52052145557
-      },
-      "status": "old-base checks passed; draft; rebase and fresh validation required"
-    },
-    "pr332": {
-      "status": "integrated_main_privacy_review_and_owner_Galaxy_S23_acceptance_pending"
-    },
-    "owner_device_acceptance": "Build380 remains protected; Build396 DEBUG_TEST_ONLY, not owner-device accepted."
+    "owner_device_acceptance": "Build380 remains protected. Build396 is DEBUG_TEST_ONLY and has no owner-device acceptance. PR #349 requires separate Galaxy S23 acceptance."
   },
   "historical_live_observation_2026_12_16": {
     "observed_at_utc": "2026-12-16T02:21:06.913Z",
