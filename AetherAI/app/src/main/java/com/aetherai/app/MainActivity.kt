@@ -11472,6 +11472,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
                 DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { closeMenu(); onHistory() })
                 DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { closeMenu(); onNavigateTab("Explore") })
                 DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { closeMenu(); onNavigateTab("Tools") })
+                DropdownMenuItem(text = { Text("Connected agents") }, onClick = { closeMenu(); onNavigateTab("Agents") })
                 DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { closeMenu(); onToggleExpand() })
                 val currentModeLabel = when (routingMode) {
                     "free_only" -> "Free Only"
