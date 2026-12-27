@@ -35,6 +35,30 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(decisions["approval_count"],1)
         self.assertEqual(decisions["changes_requested_count"],1)
 
+    def test_exact_head_check_requires_expected_workflow_path(self):
+        pr = {
+            "head_sha": "a" * 40,
+            "workflow_runs": [
+                {"name": "Docs hygiene", "head_sha": "a" * 40, "path": ".github/workflows/untrusted.yml@refs/pull/1/merge",
+                 "status": "completed", "conclusion": "success"},
+                {"name": "Docs hygiene", "head_sha": "a" * 40, "path": ".github/workflows/docs-hygiene.yml@refs/pull/1/merge",
+                 "status": "completed", "conclusion": "success"},
+            ],
+        }
+        statuses = manager.exact_head_check_statuses(pr, ["Docs hygiene"])
+        self.assertEqual(statuses["Docs hygiene"], "passed")
+
+    def test_wrong_workflow_path_cannot_satisfy_required_check(self):
+        pr = {
+            "head_sha": "a" * 40,
+            "workflow_runs": [
+                {"name": "Docs hygiene", "head_sha": "a" * 40, "path": ".github/workflows/untrusted.yml@refs/pull/1/merge",
+                 "status": "completed", "conclusion": "success"},
+            ],
+        }
+        statuses = manager.exact_head_check_statuses(pr, ["Docs hygiene"])
+        self.assertEqual(statuses["Docs hygiene"], "failed")
+
     def test_review_submission_page_cap_is_reported(self):
         now=datetime(2026,12,23,tzinfo=timezone.utc)
         snapshot={"pull_requests":[{"number":9,"title":"Review cap","updated_at":"2026-12-23T00:00:00Z","workflow_runs":[{"status":"completed","conclusion":"success","name":"Docs"}]}],"main_workflow_runs":[]}
