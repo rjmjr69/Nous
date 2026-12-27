@@ -2,7 +2,7 @@
 
 Main `b1a036244cadbfd9f186e63c4476075d6d8ce308`; Build396 / `1.10.342` / versionCode 396 remains integrated. Exact-main Android `51984608728`, Docs `51984608694`, and Recovery Snapshot `51984608699` passed. Build380 remains protected; CI artifacts are debug/test-only.
 
-**Active candidate:** PR #337, branch `chore/docs-freshness-gate-20261224`, pre-ledger code checkpoint `acc959a22c5301459e04242b8cb8d2b0218627c6`. Latest code head before this handoff/ledger refresh was `c087417ef7b6b2ea534bedefcefefcf922fdd88e`; Docs `52037117321` and Continuity `52037117316` passed, Android `52037117318` was in progress. The documentation refresh advances the PR head, so final exact-head checks must run again.
+**Active candidate:** PR #337, branch `chore/docs-freshness-gate-20261224`, pre-ledger code checkpoint / active PR head SHA `c087417ef7b6b2ea534bedefcefefcf922fdd88e`. Docs `52037117321` and Continuity `52037117316` passed on that head; Android `52037117318` was cancelled when later documentation commits superseded it. This final refresh advances the PR head, so fresh exact-head Android/Docs/Continuity checks must run again.
 
 ## Current delivery priorities
 1. **PR #337 — docs freshness gate:** rejects non-object JSON, validates workflow/PR/run identity, accepts a newer main only when the recorded checkpoint is its ancestor, and verifies a merged candidate's merge commit is on main. Finish final exact-head Android/Docs/Continuity validation and obtain eligible independent approval.
