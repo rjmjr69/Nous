@@ -396,10 +396,13 @@ def violations(
                     )
                     continue
                 run_pr_head = matching_prs[0].get("head") if isinstance(matching_prs[0].get("head"), dict) else {}
-                if run_pr_head.get("sha") != candidate_head:
+                # GitHub's Actions-run pull_requests[].head.sha is a live PR object and
+                # advances when the branch advances. The immutable run.head_sha above is
+                # the revision actually tested; use head.ref only to bind the branch.
+                if run_pr_head.get("ref") != candidate.get("branch"):
                     errors.append(
                         f"agent-state.json: active candidate check {index} run {run_id} "
-                        f"candidate PR #{candidate.get('pr')} head SHA disagrees with the candidate head"
+                        f"candidate PR #{candidate.get('pr')} branch disagrees with agent-state"
                     )
                     continue
                 run_pr_base = matching_prs[0].get("base") if isinstance(matching_prs[0].get("base"), dict) else {}
