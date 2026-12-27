@@ -1,4 +1,4 @@
-# Live checkpoint — 2026-12-27T17:13:00Z
+# Live checkpoint — 2026-12-27T17:25:42Z
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). Integrated app baseline: **Build396 / 1.10.342 / versionCode 396**. Exact-main Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` passed on this exact SHA. Build380 remains the protected owner installation. Build396 is DEBUG_TEST_ONLY; no production release or Build396 owner-device acceptance is claimed.
 
