@@ -300,7 +300,10 @@ object ProviderAccountLinker {
     fun validateOAuthState(returnedState: String?, expectedSession: PendingOAuthSession?): Boolean {
         val session = expectedSession ?: return false
         if (session.state.isBlank() || returnedState.isNullOrBlank()) return false
-        return returnedState.trim() == session.state.trim()
+        return MessageDigest.isEqual(
+            returnedState.toByteArray(Charsets.UTF_8),
+            session.state.toByteArray(Charsets.UTF_8)
+        )
     }
 
     fun launchCustomTab(context: Context, uri: Uri) {
