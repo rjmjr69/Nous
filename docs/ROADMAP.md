@@ -8,9 +8,10 @@ Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated application **B
 2. **PR #349 — A2A workspace:** `fb6fb888ec6b308be1451ddea5df03a8332b3397`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 21 ahead / 0 behind, 18 files. Android `52061713347`, process-death `52061713290`, Docs `52061713355`, Continuity `52061713289` all passed. Draft; independent security review and Galaxy S23 acceptance pending.
 3. **PR #350 — OAuth state:** `99a9795a14981863d9784c8b1eeaad3cfc10e018`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 3 ahead / 0 behind, 3 files. Android `52080655631`, Continuity `52080655642`, Docs `52080655746` passed. Draft; independent security review pending. Callback-sender authentication is not solved by this patch.
 4. **PR #351 — null pricing:** `7ec3c3f07a0718d603f3a7c0b530091a36c00fe0`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 3 ahead / 0 behind, 3 files. Android `52088780476`, Continuity `52088780532`, Docs `52088780508` passed. Draft; independent security review pending. Unknown/unparseable additional pricing fails closed.
-5. **External coding agents:** FreeAI UI and OpenHands provider/runtime/auth audits are assigned in PR #320 comment `8125964210`; neither has attributable new branch/commit/PR/report evidence. Do not infer private progress. The previous PR #283 FreeAI-active statement is superseded. #283 is 1,214 ahead / 34 behind main and overlaps #349; preserve, do not merge wholesale.
-6. **Issue #252:** the global 2048-token override is already absent on main; explicit source-contract test and physical-device multi-turn acceptance remain open.
-7. **Device acceptance:** Build396 and #349 require owner Galaxy S23 testing; Build380 remains protected.
+5. **External coding agents:** FreeAI UI and OpenHands provider/runtime/auth audits are assigned in PR #320 comment `8125964210`; neither has attributable new branch/commit/PR/report evidence. Do not infer private progress. The previous PR #283 FreeAI-active statement is superseded. #283 is 1,214 ahead / 34 behind main (201 changed files); all 18 of #349's changed files overlap #283. Preserve, do not merge wholesale.
+6. **Issue #249:** OpenHands must audit the current-main OpenRouter callback, account identity, expiry and spend-limit gaps. PR #350 is only the exact-state sub-fix; do not treat it as complete OAuth security.
+7. **Issue #252:** the global 2048-token override is already absent on main; explicit source-contract test and physical-device multi-turn acceptance remain open.
+8. **Device acceptance:** Build396 and #349 require owner Galaxy S23 testing; Build380 remains protected.
 
 ## Build396 artifact provenance
 
