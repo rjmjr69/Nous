@@ -1,63 +1,57 @@
-# Live checkpoint — 2026-12-27T08:30:00Z
+# Live checkpoint — 2026-12-27T17:13:00Z
 
-**Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). Integrated app baseline: **Build396 / 1.10.342 / versionCode 396**, app source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`. Exact-main Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` passed on that SHA. Build396 artifacts are DEBUG_TEST_ONLY; Build380 remains the protected owner installation. No production release or Build396 device acceptance is claimed.
+**Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). Integrated app baseline: **Build396 / 1.10.342 / versionCode 396**. Exact-main Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` passed on this exact SHA. Build380 remains the protected owner installation. Build396 is DEBUG_TEST_ONLY; no production release or Build396 owner-device acceptance is claimed.
 
-## Current verified integration state
+## Mainline artifact verification
 
-### PR #348 — current-main documentation audit and freshness gate
-- Open, non-draft; branch `chore/docs-audit-mainline-20261227`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`.
-- Exact candidate `6efd605f53ffa31549e763de424c924d24f07f13` was 36 commits ahead / 0 behind live main. This candidate carries the freshness/provenance checker, regression tests, workflow integration and reconciliation of agent instructions, handoff, ledger, roadmap, integration policy and GUI status.
-- Exact-head Android Full/Lite run `52061252373` (job `160974553420`), Docs Hygiene `52061252312` (job `160974553013`), and Agent Continuity `52061252338` (job `160974578705`) all **PASSED** on `6efd605`. The Android job completed source verification, Full/Lite unit tests, lint, APK assembly, SBOM/OSV and artifact uploads. Artifacts remain available through 2027-01-26.
-- The ledger schema correction is committed through `f3bd80fa6ec2cfbde4a95c909dfdf4348a8107ea`: the three recorded historical 6efd605 checks now include their required workflow paths, and the candidate status uses the validator's allowed evidence state. The first revalidation attempt on 6bb043d failed on those ledger defects; Android tests/build did not run. No new workflow runs are visible for the corrected head through the connected GitHub interface, so final checkpoint validation remains pending. Independent review/approval remains pending; do not merge.
+- APK archive artifact `17953983349`; diagnostics `17953927653`; source archive `17954455491`; supply-chain evidence `17953809072`. All were unexpired at verification.
+- Downloaded Full/Lite archive SHA-256: `d9ea0b81cd38918c3a05e7ac46f13be3d202bcf752edb6597e2e7093b20d2f1c`.
+- Full debug APK: 31,504,098 bytes; SHA-256 `1af4ea4488aacba6db28ad7ed678d850d4f4ff0bacc653f2e75273a355dfc930`.
+- Lite debug APK: 10,905,906 bytes; SHA-256 `074c40810869d40f25fce39a6de0b44ab457eb50b905b29d907f2d2f9a779533`.
+- APK hashes/sizes independently match the downloaded archive, diagnostics `apk-metadata.txt` and supply-chain `SHA256SUMS`. Build evidence ties them to source `112e4dbe94bca51975d0beaebeabbab14a146a21`, run `52052733399`, Build396 metadata, 318 CycloneDX components and zero OSV findings. DEBUG_TEST_ONLY only; not production signed or device accepted.
 
-### PR #349 — A2A owner-gated connected-agent workspace (current-main port)
-- Open draft; branch `feature/a2a-agent-workspace-current-main-20261227`; head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 21 commits ahead / 0 behind; 18 changed files.
-- Adds owner-facing connected-agent discovery/pairing/delegation UI, encrypted exact-card pairing, per-operation egress consent, bounded A2A 1.0 JSON-RPC transport, encrypted task journal, ambiguous-ID quarantine and process-death/no-replay handling. External agents remain untrusted; pricing is explicitly unverified; no chat history, attachments, contacts or location are attached to task text.
-- Exact-head Android Full/Lite `52061713347` (job `160976045850`), process-death/no-replay `52061713290` (job `160976045566`), Docs Hygiene `52061713355` (job `160976045796`), and Agent Continuity `52061713289` (job `160976045990`) all **PASSED** on `fb6fb888`. Full/Lite APK, diagnostics, source and supply-chain artifacts are available; CI artifacts are not the owner's signed installation.
-- Manual source audit reviewed the UI consent gates, owner-session checks, exact Agent Card fingerprint/origin pinning, public-DNS restrictions, redirect/retry disabling, response bounds, encrypted journal and no-replay behavior. No blocking defect was established in this pass; this is not a substitute for independent security review.
-- Keep draft until fresh independent security/code review and approval. Owner Galaxy S23 UI acceptance remains a separate gate. Preserve Build380.
+## Current-main open PRs
 
-### PR #350 — OpenRouter OAuth exact-state current-main port
-- Open draft; branch `security/openrouter-oauth-exact-state-mainline-20261227`; head `99a9795a14981863d9784c8b1eeaad3cfc10e018`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 3 commits ahead / 0 behind; 3 changed files.
-- Ports exact UTF-8 byte comparison using `MessageDigest.isEqual`, expands regression tests for whitespace/case/truncation/extension/missing state, and adds a focused security note.
-- Exact-head CI has not yet appeared in the connected run listing; independent review pending. This fixes state comparison only, not callback-sender authentication. Keep draft.
+### PR #348 — documentation freshness and reconciliation
+- Open, non-draft, mergeable; branch `chore/docs-audit-mainline-20261227`; validated code head `ca8cd2d59f2a15d9b2deb1ff12374510616780a6`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 44 ahead / 0 behind; 12 changed files.
+- Exact-head Android Full/Lite `52080875628` (job `161037159783`), Docs Hygiene `52080876134` (job `161037064012`), Agent Continuity `52080875622` (job `161037062103`) all PASSED.
+- No review submissions or inline review threads are recorded. Independent review/approval remains pending; do not merge.
 
-### PR #345 — Development Manager and Agent Recovery Snapshot
-- **MERGED** as `112e4dbe94bca51975d0beaebeabbab14a146a21`.
-- The merge adds the manager/recovery workflows, Python validator and tests, plus `docs/NOUS_DEVELOPMENT_MANAGER.md`.
-- All five post-merge main checks listed above passed on the resulting main SHA.
+### PR #349 — A2A connected-agent workspace
+- Open draft, mergeable; branch `feature/a2a-agent-workspace-current-main-20261227`; head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 21 ahead / 0 behind; 18 changed files.
+- Android Full/Lite `52061713347`, process-death/no-replay `52061713290`, Docs `52061713355`, Continuity `52061713289` all PASSED on the exact head. Artifacts: APK `17957018709`, diagnostics `17957417903`, source `17957905571`, supply chain `17957875331`.
+- No review submissions or inline threads are recorded. Keep draft pending independent security/code review and owner Galaxy S23 acceptance.
 
-### PR #337 — documentation freshness/provenance gate (superseded)
-- Preserve as historical; do not merge the old-base candidate. Branch `chore/docs-freshness-gate-20261224`; head `3ccf361dedee1f8b758726ad9a989e052f76c3e8`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
-- Its exact-head Android, Docs and Continuity checks passed, but it is 185 ahead / 30 behind live main. Those checks do not validate a current-main candidate. PR #348 is the replacement.
+### PR #350 — OpenRouter OAuth exact-state repair
+- Open draft, mergeable; branch `security/openrouter-oauth-exact-state-mainline-20261227`; head `99a9795a14981863d9784c8b1eeaad3cfc10e018`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 3 ahead / 0 behind; 3 changed files.
+- Android Full/Lite `52080655631` (job `161036326182`), Continuity `52080655642` (job `161036326526`), Docs `52080655746` (job `161036326696`) all PASSED. Artifacts: APK `17964604222`, diagnostics `17964604215`, source `17965008248`, supply chain `17964913664`.
+- Exact byte comparison and regression tests cover whitespace, case, truncation, extension and missing state. This does not fix callback-sender authentication or token lifecycle. No independent review; keep draft.
 
-### PR #347 — A2A workspace (superseded old-base candidate)
-- Draft; head `f127958983b2b934e8b63834622c056cefdb2707`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`; 5 ahead / 30 behind live main.
-- Its Android, Docs, Continuity and process-death checks passed on that exact old-base head. Preserve history; use current-main PR #349 for the clean port. Do not merge #347 or old divergent #283 wholesale.
+### PR #351 — OpenRouter null-pricing fail-closed repair
+- Open draft, mergeable; branch `fix/openrouter-null-pricing-mainline-20261227`; head `7ec3c3f07a0718d603f3a7c0b530091a36c00fe0`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 3 ahead / 0 behind; 3 changed files.
+- Android Full/Lite `52088780476` (job `161062336042`), Continuity `52088780532` (job `161062336156`), Docs `52088780508` (job `161062336068`) all PASSED. Artifacts: APK `17968392470`, diagnostics `17969090525`, source `17967774625`, supply chain `17968677445`.
+- Explicit null or unparseable additional pricing fields now classify as UNKNOWN rather than FREE. No independent review; keep draft.
 
-### PR #346 — Gemini autonomous engineering worker
-- Draft and disabled; head `1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`; 76 ahead / 30 behind live main.
-- Prior Android, Docs, Continuity and worker-contract checks passed only on that old-base head. Current-main reconciliation, independent security review and owner verification of Gemini credential authorization/billing remain required. Keep disabled; no worker cycle or privileged publish is enabled.
+## External coding-agent coordination
 
-### PR #344 — OpenRouter OAuth state validation
-- Open; head `d3ef21ac183759a473231120200232c0cbba0872`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`; 4 ahead / 30 behind live main.
-- Prior Android, Docs and Continuity checks passed on the old-base head. Current-main reconciliation and independent security review remain required. Scope is the narrow OAuth state comparison, not the broader callback/key lifecycle.
+- Owner-directed FreeAI Android/UI and OpenHands provider/runtime/auth audits are specified in PR #320 comment `8125964210`, including isolated branch expectations, forbidden files, acceptance tests and stop/report conditions.
+- **Neither audit has attributable execution evidence yet.** Historical FreeAI-named branches exist, but no new audit branch/commit/PR/report was found. No OpenHands-named branch was found. Do not claim either agent started.
+- PR #283 remains a large divergent source (current comparison to main: 1,214 ahead / 34 behind) and overlaps the clean #349 A2A port in MainActivity, A2A workspace, pairing, delegation, journal and task-client files. Preserve it; do not merge wholesale or assign overlapping implementation. The previous handoff's statement that FreeAI was actively executing is not supported by current evidence and is superseded.
 
-### Other acceptance and attribution records
-- PR #332 SMS per-provider-attempt privacy is integrated into main; independent privacy review and owner Galaxy S23 acceptance remain pending.
-- PRs #312 and #313 are closed unmerged and superseded by #346; preserve history, do not merge them.
-- PR #283 remains a divergent historical source branch; PR #349 is the current-main connected-agent replacement.
-- OpenHands and FreeAI work must not be attributed without attributable acknowledgement plus branch/commit/report evidence.
-- Branch-protection settings were not readable through the connected integration (403 in the earlier audit); do not claim required-check enforcement is configured.
+## Additional source reconciliation
+
+- Issue #252's original global `maxNumTokens=2048` override is absent from current main. `LocalEngineHolder.kt` now leaves artifact-declared KV-cache metadata intact. A source-evidence comment was posted (`8125982861`); the explicit regression assertion and physical-device multi-turn inference acceptance remain outstanding, so the issue stays open.
+- Current main's first-run setup contains a direct 347 MB starter-model download choice, verified download flow, explicit mobile-data choice, cancellation/progress handling and a separate model-guide close action. Download success alone is not runtime acceptance.
 
 ## Next actions
 
-1. Rerun Android Full/Lite, Docs Hygiene and Agent Continuity on the final PR #348 checkpoint head; inspect exact-head results and request independent review/approval.
-2. Keep PR #349 draft; obtain fresh independent security/code review on `fb6fb888`, resolve any findings, rerun exact-head gates if changed, then request approval.
-3. Obtain owner Galaxy S23 visual/functional acceptance for the connected-agent workspace without replacing Build380.
-4. Reconcile PRs #344 and #346 against live main only after their narrow security/owner gates are ready; keep #346 disabled until credential authorization and billing are verified.
-5. Preserve all old-base branches and unique history; update the ledger/handoff only from verified evidence. Do not bypass review, merge protections or signing controls.
+1. Obtain independent review and approval for #348; do not merge without it.
+2. Obtain independent security/code reviews for #349, #350 and #351; resolve findings and rerun exact-head checks if any commit changes.
+3. Obtain attributable FreeAI and OpenHands audit branches/commits before assigning their one isolated fixes; preserve existing file ownership.
+4. Complete the #252 regression assertion and owner-device inference acceptance without overlapping #283 or replacing Build380.
+5. Arrange owner Galaxy S23 acceptance for current Build396 and #349 when ready. CI success is not device acceptance.
 
+No merge, production signing, release, secret/protection change or Build380 installation change was performed.
 ---
 
 ## Historical queue — superseded by the 2026-12-27T05:00:00Z live checkpoint
