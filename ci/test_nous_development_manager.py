@@ -80,7 +80,7 @@ class ManagerTests(unittest.TestCase):
         now=datetime(2026,12,24,tzinfo=timezone.utc)
         snapshot={"pull_requests":[{"number":21,"title":"Docs only","head_sha":"head","changed_paths":["docs/README.md"],
             "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
-                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
+                {"name":"Docs hygiene","head_sha":"head","path":".github/workflows/docs-hygiene.yml@refs/pull/1/merge","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
         report=manager.build_report(snapshot,{21:{"unresolved_threads":0,"resolved_threads":0,
             "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
         item=report["findings"][0]
@@ -93,8 +93,8 @@ class ManagerTests(unittest.TestCase):
         now=datetime(2026,12,24,tzinfo=timezone.utc)
         snapshot={"pull_requests":[{"number":22,"title":"App change","head_sha":"head","changed_paths":["AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt"],
             "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
-                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"},
-                {"name":"NOUS Agent Continuity Gate","head_sha":"head","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
+                {"name":"Docs hygiene","head_sha":"head","path":".github/workflows/docs-hygiene.yml@refs/pull/1/merge","status":"completed","conclusion":"success"},
+                {"name":"NOUS Agent Continuity Gate","head_sha":"head","path":".github/workflows/agent-continuity.yml@refs/pull/1/merge","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
         report=manager.build_report(snapshot,{22:{"unresolved_threads":0,"resolved_threads":0,
             "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
         item=report["findings"][0]
@@ -105,9 +105,9 @@ class ManagerTests(unittest.TestCase):
         now=datetime(2026,12,24,tzinfo=timezone.utc)
         snapshot={"pull_requests":[{"number":23,"title":"App change","head_sha":"head","changed_paths":["AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt"],
             "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
-                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"},
-                {"name":"NOUS Agent Continuity Gate","head_sha":"head","status":"completed","conclusion":"success"},
-                {"name":"NOUS Android CI — committed source","head_sha":"head","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
+                {"name":"Docs hygiene","head_sha":"head","path":".github/workflows/docs-hygiene.yml@refs/pull/1/merge","status":"completed","conclusion":"success"},
+                {"name":"NOUS Agent Continuity Gate","head_sha":"head","path":".github/workflows/agent-continuity.yml@refs/pull/1/merge","status":"completed","conclusion":"success"},
+                {"name":"NOUS Android CI — committed source","head_sha":"head","path":".github/workflows/build.yml@refs/pull/1/merge","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
         report=manager.build_report(snapshot,{23:{"unresolved_threads":0,"resolved_threads":0,
             "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
         item=report["findings"][0]
@@ -130,9 +130,9 @@ class ManagerTests(unittest.TestCase):
         snapshot={"pull_requests":[{"number":24,"title":"Stacked Android child","base_branch":"fix/sms-owner-safe-dispatch-20261223",
             "head_sha":"head","changed_paths":["AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt"],
             "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
-                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"},
-                {"name":"NOUS Agent Continuity Gate","head_sha":"head","status":"completed","conclusion":"success"},
-                {"name":"NOUS Android CI — committed source","head_sha":"head","status":"completed","conclusion":"success"}]}],
+                {"name":"Docs hygiene","head_sha":"head","path":".github/workflows/docs-hygiene.yml@refs/pull/1/merge","status":"completed","conclusion":"success"},
+                {"name":"NOUS Agent Continuity Gate","head_sha":"head","path":".github/workflows/agent-continuity.yml@refs/pull/1/merge","status":"completed","conclusion":"success"},
+                {"name":"NOUS Android CI — committed source","head_sha":"head","path":".github/workflows/build.yml@refs/pull/1/merge","status":"completed","conclusion":"success"}]}],
             "main_workflow_runs":[]}
         report=manager.build_report(snapshot,{24:{"unresolved_threads":0,"resolved_threads":0,
             "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
@@ -195,7 +195,7 @@ class ManagerTests(unittest.TestCase):
         snapshot={"pull_requests":[{"number":25,"title":"Manager child","base_branch":"automation/nous-development-manager-20261223",
             "head_sha":"head","changed_paths":["ci/nous_development_manager.py"],
             "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
-                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"}]}],
+                {"name":"Docs hygiene","head_sha":"head","path":".github/workflows/docs-hygiene.yml@refs/pull/1/merge","status":"completed","conclusion":"success"}]}],
             "main_workflow_runs":[]}
         report=manager.build_report(snapshot,{25:{"unresolved_threads":0,"resolved_threads":0,
             "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
