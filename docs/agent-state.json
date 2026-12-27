@@ -3201,13 +3201,19 @@
     },
     {
       "pr": 348,
-      "head_sha": "6a409d173b8d4480b8371f97f8c183333a7585ce",
+      "head_sha": "c29d75c17ee88184b93d13ff83878d12ffd64da1",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "OPEN_EXACT_MAIN_DOCS_AUDIT_CHECKS_PENDING",
-      "ahead": 10,
+      "status": "REPAIRED_REVALIDATION_PENDING",
+      "ahead": 18,
       "behind": 0,
-      "next_action": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required."
+      "next_action": "Reopen PR to trigger fresh exact-head checks; inspect results.",
+      "branch": "chore/docs-audit-mainline-20261227",
+      "checks": {
+        "android": "pending",
+        "docs": "pending",
+        "continuity": "pending"
+      }
     }
   ],
   "latest_connected_agent_parent_sync": {
@@ -3474,13 +3480,19 @@
     },
     {
       "pr": 348,
-      "head_sha": "6a409d173b8d4480b8371f97f8c183333a7585ce",
+      "head_sha": "c29d75c17ee88184b93d13ff83878d12ffd64da1",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "OPEN_EXACT_MAIN_DOCS_AUDIT_CHECKS_PENDING",
-      "ahead": 10,
+      "status": "REPAIRED_REVALIDATION_PENDING",
+      "ahead": 18,
       "behind": 0,
-      "next_action": "Complete exact-head Android, Docs Hygiene and Agent Continuity checks; independent review required."
+      "next_action": "Reopen PR to trigger fresh exact-head checks; inspect results.",
+      "branch": "chore/docs-audit-mainline-20261227",
+      "checks": {
+        "android": "pending",
+        "docs": "pending",
+        "continuity": "pending"
+      }
     }
   ],
   "contributor_attribution": {
@@ -3522,9 +3534,15 @@
     },
     "pr348": {
       "branch": "chore/docs-audit-mainline-20261227",
-      "pre_ledger_head": "03dc572aaa2e892249626c4e2cb5f58eda5e8373",
-      "status": "open; 10 commits ahead / 0 behind live main; exact-head checks not yet visible; independent review pending",
-      "head": "6a409d173b8d4480b8371f97f8c183333a7585ce"
+      "head": "c29d75c17ee88184b93d13ff83878d12ffd64da1",
+      "previous_head": "84bce817760dbc6a195d473bd864fa80fc8cfad9",
+      "status": "continuity schema repaired in c29d75c; fresh exact-head checks pending",
+      "previous_runs": {
+        "android": 52060573567,
+        "docs": 52060573606,
+        "continuity": 52060573509
+      },
+      "failure": "other_workstreams entries lacked mandatory fields; Android stopped during committed-source validation before Gradle tests"
     },
     "pr337": {
       "head": "3ccf361dedee1f8b758726ad9a989e052f76c3e8",
