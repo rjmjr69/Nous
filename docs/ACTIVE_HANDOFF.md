@@ -1,45 +1,53 @@
-# Live checkpoint — 2026-12-27T01:12:00Z
+# Live checkpoint — 2026-12-27T01:23:00Z
 
-**Main:** `b1a036244cadbfd9f186e63c4476075d6d8ce308` — Build396 / `1.10.342` / versionCode `396`. Main exact-head Android Full/Lite `51984608728`, Docs Hygiene `51984608694`, and Agent Recovery Snapshot `51984608699` passed. Build380 remains the protected owner installation. Build396 artifacts are CI debug/test-only; no production release or new device acceptance is claimed.
+**Main:** `b1a036244cadbfd9f186e63c4476075d6d8ce308` — Build396 / `1.10.342` / versionCode `396`. Main exact-head Android Full/Lite `51984608728`, Docs Hygiene `51984608694`, and Agent Recovery Snapshot `51984608699` passed. Build380 remains the protected owner installation. CI artifacts are debug/test-only; no production release or owner-device acceptance is claimed.
 
 ## Active documentation gate — PR #337
 - Branch: `chore/docs-freshness-gate-20261224`.
-- Code checkpoint before the final ledger refresh: `acc959a22c5301459e04242b8cb8d2b0218627c6`; base is current main `b1a036244cadbfd9f186e63c4476075d6d8ce308`, with main as an ancestor.
-- Latest pre-documentation-refresh branch head: `aee110853d0cf08e12b3b9ee14f489845d361b6f`. Docs Hygiene `52036289608` and Agent Continuity `52036289679` passed on that exact head; Android Full/Lite `52036289641` was still in progress at the last check. The final documentation refresh below requires a new exact-head run set; do not reuse those runs as final-head proof.
-- The checker now rejects non-object ledger JSON (`[]` and `null`) and has regression coverage. It also binds the named check to its expected workflow path and validates candidate PR/run provenance.
-- No eligible independent approval is recorded. Do not merge until that review gate is met.
+- Pre-ledger code checkpoint: `acc959a22c5301459e04242b8cb8d2b0218627c6`; current main is an ancestor.
+- Latest code head before this final handoff/ledger refresh: `c087417ef7b6b2ea534bedefcefefcf922fdd88e`. Docs Hygiene `52037117321` and Agent Continuity `52037117316` passed on that exact head; Android Full/Lite `52037117318` was still running at last check. This documentation refresh advances the PR head, so fresh final-head gates are required.
+- Checker fixes: reject non-object ledger JSON (`[]` and `null`); verify the exact workflow path and PR/run provenance; require the PR event head to equal the live PR head; accept a newer main only when the recorded main checkpoint is its ancestor; and, after a candidate is merged, verify its GitHub merge commit is present on live main.
+- The SMS privacy cycle record and current workstream entries are restored in the handoff and ledger.
+- No eligible independent approval is recorded; do not merge until that gate is satisfied.
 
 ## OpenRouter OAuth state fix — PR #344
 - Exact head: `d3ef21ac183759a473231120200232c0cbba0872`.
-- Android Full/Lite `52030317744`, Docs Hygiene `52030317725`, and Agent Continuity `52030317698` all passed on this exact head.
-- `ProviderAccountLinker.validateOAuthState` compares exact UTF-8 bytes with `MessageDigest.isEqual`; regression tests reject altered state. The change is deliberately limited to state comparison.
-- Independent security review/approval remains pending. Callback URI sender safety, OpenRouter account identity, and key expiry/revocation remain separate issue #249 work.
+- Android Full/Lite `52030317744`, Docs Hygiene `52030317725`, and Agent Continuity `52030317698` all passed.
+- CodeRabbit read-only review of that exact head reported no actionable comments. GitHub review state is COMMENTED, not APPROVED; eligible independent approval remains pending.
+- The change is limited to exact UTF-8 OAuth state comparison using `MessageDigest.isEqual`. Callback URI sender safety, OpenRouter account identity, and key expiry/revocation remain separate issue #249 work.
 
 ## Development Manager — PR #311
-- Exact head `fe56be77a863eba10f4048395c6c1e6ac45e0b0f`; all five exact-head checks passed: Android `51982024377`, process-death `51982024372`, Docs `51982024427`, Continuity `51982024371`, Recovery Snapshot `51982024369`.
-- Compared with current main, the branch is 22 commits ahead / 1 behind (merge base `744cdba207ae6064b1c4228785a5c06ac81db9f6`). It must be synchronized and revalidated; independent approval is still pending. It overlaps 66 paths with stale Build395 PR #280, so do not merge either wholesale.
+- Synchronized head: `04b10923c8e31bd5cddfbdc9c4908b5b5024d4a1`; current main is its first parent; compare 23 ahead / 0 behind.
+- Exact-head Docs Hygiene `52036722209`, Agent Continuity `52036722231`, and Recovery Snapshot `52036722220` passed. Android Full/Lite `52036722325` and process-death/no-replay `52036722173` were still running at last check.
+- The sync preserved current main's AndroidX Browser 1.10.0 change and all six PR-owned files after a no-overlap path audit. Independent approval remains pending.
 
 ## Gemini background worker — PR #312
-- Exact head `88c1aeb2129530b316926256780ccce8a162e289`; Android `51840659481`, Docs `51840659307`, Continuity `51840659304`, and worker contract `51840659343` all passed.
-- Compared with current main, it is 66 commits ahead / 3 behind (merge base `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`). It remains a draft; Gemini secret presence/authorization is unverified and privileged jobs were skipped. Keep it disabled until owner-controlled secret verification and independent security review.
+- Synchronized draft head: `309a1ed794e5da73f2851a6934fa50e0905ae2e1`; current main is its first parent; compare 67 ahead / 0 behind.
+- Worker/publisher contract `52036877402`, Docs Hygiene `52036877399`, and Agent Continuity `52036877545` passed. Android Full/Lite `52036877419` was still running.
+- The worker and publisher jobs were skipped on the pull-request event, as intended. Keep this PR draft and disabled; Gemini secret authorization and billing state remain unverified, and independent security review is pending.
+
+## Publisher security child — PR #313
+- Synchronized draft head: `8d9b1f73651007492d51d4052b16c205522332f0`; parent #312 head `309a1ed794e5da73f2851a6934fa50e0905ae2e1` is its merge base; compare 37 ahead / 0 behind.
+- Docs Hygiene `52037305512`, Agent Continuity `52037305473`, and Worker/publisher security contract `52037305580` passed. Android Full/Lite `52037305537` was still running.
+- Privileged worker and publisher jobs were skipped on pull_request. Read-only security review requested; keep draft pending review and owner secret/billing verification.
 
 ## SMS provider-attempt privacy — PR #332
-- The implementation/test child head `0d86b75d8678aa50508e0baa2d1db5a952d6af5a` passed Android `51646754942`, Docs `51646754954`, and Continuity `51646755054`.
+- Implementation/test child head `0d86b75d8678aa50508e0baa2d1db5a952d6af5a` passed Android `51646754942`, Docs `51646754954`, and Continuity `51646755054`.
 - PR #332 merged into parent #210 at `a668d5ee803b1708ec8dc29dad8286e06b8b8c4c`; parent #210 merged to main at `d01483a7703d05338029a2b28957d03ad67d02b4`. Parent-stack reconciliation is complete.
-- **Independent privacy review remains pending**; no independent review submission is recorded on #332. Owner Galaxy S23 acceptance is also pending. The cycle record is `docs/agent-cycles/2026-12-24-sms-per-attempt-history.md`.
+- Independent privacy review remains pending; no independent review submission is recorded on #332. Owner Galaxy S23 acceptance remains a separate pending gate.
 
 ## Jarvis / connected-agent UI — PR #283
-- Head `e8218b77dc980782f126098adcf6428d6116b8bc` remains based on the older feature parent, not current main. Preserve unique UI/A2A work and selectively reconcile; do not wholesale merge. The FreeAI audit draft is not accepted as source-verified evidence.
+- Head `e8218b77dc980782f126098adcf6428d6116b8bc` remains based on the older feature parent, not current main. Preserve unique UI/A2A work and selectively reconcile; do not wholesale merge. No source-verified GUI audit result is accepted yet.
 
 ## External-agent evidence
-- **OpenHands:** no acknowledgement, report branch, commit, or PR is visible for the Dec 26 issue #249 assignment. The OAuth state comparison is coordinator-owned in PR #344; OpenHands was asked to continue a read-only runtime/auth audit.
-- **FreeAI:** no acknowledgement, report branch, commit, or PR is visible for the Dec 26 issue #225 assignment. The uploaded draft was source-checked; unsupported findings were not accepted.
+- **OpenHands:** no attributable issue #249 audit branch, commit, or PR is visible in repository evidence at this checkpoint; a read-only runtime/auth audit was requested. Do not infer activity from an unverified external status.
+- **FreeAI:** no source-verified #283 audit/fix result is accepted; preserve any submitted draft as unverified until its source and tests are checked.
 
 ## Next exact actions
-1. Finish the final exact-head Android/Docs/Continuity runs for PR #337 after this documentation refresh, then obtain eligible independent approval.
-2. Obtain an independent security review for PR #344 before considering merge.
-3. Synchronize PR #311 and #312 to current main and rerun their exact-head gates; keep #312 draft/disabled until its secret and security gates are explicitly satisfied.
-4. Obtain independent privacy review and owner device acceptance for the already-integrated SMS per-attempt behavior.
+1. Finish the in-progress Android Full/Lite and process-death runs for #337, #311, #312 and #313; record only exact-head outcomes.
+2. Obtain eligible independent approval for #337, #311 and #344; obtain independent security review for #312/#313.
+3. Keep #312/#313 draft and disabled until owner-controlled secret and billing verification.
+4. Complete independent privacy review and owner Galaxy S23 acceptance for the already-integrated SMS per-attempt behavior.
 5. Preserve Build380; do not claim production release or device acceptance from CI artifacts.
 
 ---
