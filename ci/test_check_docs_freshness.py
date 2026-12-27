@@ -215,11 +215,18 @@ class DocsFreshnessTest(unittest.TestCase):
             live = {
                 "state": "closed",
                 "merged": True,
+                "merge_commit_sha": "3" * 40,
                 "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
                 "base": {"ref": "main", "sha": MAIN_SHA},
             }
             self.assertEqual(
-                violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live),
+                violations(
+                    docs,
+                    today=date(2026, 12, 24),
+                    max_age_days=3,
+                    live_pr=live,
+                    live_candidate_merge_in_main=True,
+                ),
                 [],
             )
 
