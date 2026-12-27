@@ -140,7 +140,7 @@
     "purpose": "Documentation freshness/checkpoint gate synchronized to current Build396 main, with self-candidate PR event-head validation and current operational handoff/roadmap/ledger.",
     "status": "PRE_LEDGER_CODE_CHECKPOINT_RETAINED_FINAL_PR_HEAD_VALIDATION_IN_PROGRESS",
     "ahead_behind": {
-      "ahead": 150,
+      "ahead": 182,
       "behind": 0
     },
     "checks": [
@@ -2774,7 +2774,7 @@
       "base": "main",
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "status": "FINAL_HEAD_VALIDATION_IN_PROGRESS_PRE_LEDGER_CHECKPOINT_RETAINED",
-      "ahead": 138,
+      "ahead": 182,
       "behind": 0,
       "checks": [
         {
@@ -2821,7 +2821,8 @@
           "run_id": "52047408387",
           "head_sha": "9d4b4edb0287e08c7a5fcccfb2a3bb0dbec98ad8"
         }
-      ]
+      ],
+      "changed_files": 9
     },
     {
       "pr": 280,
@@ -3012,7 +3013,8 @@
       ],
       "review": "No independent review submission is recorded; CodeRabbit automatic review is disabled for this repository and Copilot review has been requested.",
       "next_action": "Finish Android Full/Lite and process-death exact-head runs, obtain independent review, then verify host approval requirements before merge.",
-      "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308"
+      "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "changed_files": 7
     },
     {
       "pr": 346,
@@ -3022,7 +3024,7 @@
       "base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
       "status": "DRAFT_SECURITY_REVIEW_OWNER_SECRET_BILLING_PENDING_ANDROID_RUNNING",
       "draft": true,
-      "ahead": 29,
+      "ahead": 72,
       "behind": 0,
       "checks": [
         {
@@ -3056,7 +3058,8 @@
         "Owner verifies GEMINI_API_KEY authorization and billing state before any worker enablement."
       ],
       "next_action": "Finish Android Full/Lite, obtain independent security review, and keep draft/disabled until owner secret and billing gates are satisfied.",
-      "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308"
+      "merge_base_sha": "b1a036244cadbfd9f186e63c4476075d6d8ce308",
+      "changed_files": 5
     }
   ],
   "latest_connected_agent_parent_sync": {
@@ -3318,7 +3321,8 @@
         "docs": 52047408359,
         "continuity": 52047408387
       },
-      "status": "docs_continuity_passed_android_in_progress_independent_approval_pending"
+      "status": "docs_continuity_passed_android_in_progress_independent_approval_pending",
+      "commits": 182
     },
     "pr344": {
       "head": "d3ef21ac183759a473231120200232c0cbba0872",
@@ -3338,7 +3342,8 @@
         "continuity": 52047556380,
         "recovery_snapshot": 52047556390
       },
-      "status": "docs_continuity_recovery_passed_android_and_process_death_in_progress"
+      "status": "docs_continuity_recovery_passed_android_and_process_death_in_progress",
+      "commits": 29
     },
     "pr346": {
       "head": "59443d1cb4d64a1f022aec5ad71b10c2e4115a95",
@@ -3348,7 +3353,8 @@
         "continuity": 52047773900,
         "worker_contract": 52047773932
       },
-      "status": "draft_docs_continuity_worker_contract_passed_android_in_progress_security_review_and_owner_secret_billing_pending"
+      "status": "draft_docs_continuity_worker_contract_passed_android_in_progress_security_review_and_owner_secret_billing_pending",
+      "commits": 72
     },
     "pr313": {
       "head": "8d9b1f73651007492d51d4052b16c205522332f0",
