@@ -211,14 +211,14 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
             "            IFS='/' read -r -a path_parts <<< \"$path\"",
             '            if [[ -L "$path" || ! -f "$path" ]]; then',
         )
-        script = 'path="AetherAI/app/src/link/Sample.kt"\\n' + guard + '\\necho PARENT_GUARD_PASSED\\n'
+        script = 'path="AetherAI/app/src/link/Sample.kt"\n' + guard + '\necho PARENT_GUARD_PASSED\n'
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             allowed = root / "AetherAI" / "app" / "src"
             allowed.mkdir(parents=True)
             target = root / "outside"
             target.mkdir()
-            (target / "Sample.kt").write_text("class Sample\\n", encoding="utf-8")
+            (target / "Sample.kt").write_text("class Sample\n", encoding="utf-8")
             (allowed / "link").symlink_to(target, target_is_directory=True)
             result = _run_bash(script, root)
             self.assertNotEqual(result.returncode, 0)
@@ -227,7 +227,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
 
             (allowed / "link").unlink()
             (allowed / "link").mkdir()
-            (allowed / "link" / "Sample.kt").write_text("class Sample\\n", encoding="utf-8")
+            (allowed / "link" / "Sample.kt").write_text("class Sample\n", encoding="utf-8")
             clean = _run_bash(script, root)
             self.assertEqual(clean.returncode, 0, clean.stderr)
             self.assertIn("PARENT_GUARD_PASSED", clean.stdout)
