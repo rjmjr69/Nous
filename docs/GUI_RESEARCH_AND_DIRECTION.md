@@ -4,6 +4,14 @@
 **Status:** product direction and acceptance criteria; not a claim that the design is implemented.  
 **Owner feedback:** the current interface is too crowded, offers too many visible choices, and feels too busy. The target is a sleek, calm, minimal, modern conversation experience that reveals capability only when it is relevant.
 
+
+## Live implementation and validation status — 2026-12-27
+
+- Live main is `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated app baseline is Build396 / 1.10.342 / versionCode 396. Build380 remains the protected owner-tested installation.
+- PR #347 is the current clean mainline A2A/connected-agent workspace port. Its old-base exact-head Android/Docs/Continuity/process-death checks passed, but it is 30 commits behind live main and remains draft. Reconcile it and rerun before treating the GUI/A2A work as integrated.
+- PR #283 remains a divergent old feature branch. Preserve its unique work and port selectively; do not wholesale merge it.
+- User-visible GUI acceptance still requires an owner Galaxy S23 test of the actual resulting APK. CI green does not establish animation, layout, composer, accessibility or device performance acceptance.
+
 ## Research conclusion
 
 Do not invent another dashboard or copy a competitor's interface. Reuse familiar Android navigation and adaptive-layout conventions, then express NOUS through its own typography, motion restraint, color, assistant identity, and contextual behavior.
@@ -41,7 +49,7 @@ Google's current Android guidance recommends familiar navigation/layout pairings
 
 ## Existing implementation and current integration candidate
 
-The integrated application baseline is Build378 / version 1.10.324 / versionCode 378. The active GUI candidate is PR #203, branch `ui/message-metadata-progressive-disclosure-20261215`, current head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`. It is **branch-only** and is not included in the Build378 APKs.
+The integrated application baseline as of 2026-12-27 is Build396 / version 1.10.342 / versionCode 396 (source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`). Build396 CI artifacts are DEBUG_TEST_ONLY and do not establish owner-device acceptance. The current clean A2A/connected-agent UI integration candidate is PR #347, branch `automation/nous-a2a-connected-agent-mainline-20261227`, head `f127958983b2b934e8b63834622c056cefdb2707`, based on the previous main `b1a036...`; it passed Android, Docs, Continuity and process-death checks on that old base but must be reconciled with live main `112e4dbe94bca51975d0beaebeabbab14a146a21` and revalidated. The older PR #283 remains a divergent historical source; do not merge it wholesale.
 
 The PR progressively discloses verbose route-planning and attempt traces while retaining safety- and trust-relevant execution metadata in the conversation. Provider provenance must distinguish:
 - requested model;
