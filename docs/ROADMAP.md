@@ -1,18 +1,19 @@
-# Live integration update — 2026-12-26T23:18:47Z
+# Live integration update — 2026-12-27T01:12:00Z
 
 Main `b1a036244cadbfd9f186e63c4476075d6d8ce308`; Build396 / `1.10.342` / versionCode 396 remains integrated. Exact-main Android `51984608728`, Docs `51984608694`, and Recovery Snapshot `51984608699` passed. Build380 remains protected; CI artifacts are debug/test-only.
 
-
-**Active candidate checkpoint:** PR #337, branch `chore/docs-freshness-gate-20261224`, code checkpoint before the final ledger commit `acc959a22c5301459e04242b8cb8d2b0218627c6`, based on current main `b1a036244cadbfd9f186e63c4476075d6d8ce308`. The pull-request event head is checked against the live PR head; final exact-head checks remain pending.
+**Active candidate checkpoint:** PR #337, branch `chore/docs-freshness-gate-20261224`, pre-ledger code checkpoint `acc959a22c5301459e04242b8cb8d2b0218627c6`, based on current main `b1a036244cadbfd9f186e63c4476075d6d8ce308`. The latest pre-documentation-refresh head `aee110853d0cf08e12b3b9ee14f489845d361b6f` had Docs Hygiene `52036289608` and Agent Continuity `52036289679` passing; Android Full/Lite `52036289641` was still running. This roadmap/handoff/ledger refresh advances the PR head, so all final-head gates must run again.
 
 ## Current delivery priorities
-1. **PR #337 — documentation freshness gate:** synchronized its seven changed CI/docs paths onto current main, preserving the newer AndroidX Browser 1.10.0 dependency. The self-candidate bypass now still verifies the pull-request event head against the live PR head. Fresh exact-head Android/Docs/Continuity and independent approval remain required.
-2. **PR #344 — OpenRouter OAuth state:** exact opaque UTF-8 state comparison and regression tests are implemented; Docs/Continuity passed, Android Full/Lite is running, independent review pending. Callback URI, account identity and key-expiry requirements remain separate.
-3. **PR #311 — development manager:** exact-head CI passed on `fe56be77`; current-main synchronization and independent approval remain outstanding. It overlaps 66 paths with #280; preserve both histories and do not wholesale merge.
-4. **PR #283 — Jarvis connected-agent UI:** remains highly divergent from main. Its uploaded FreeAI audit draft was not accepted; no FreeAI acknowledgement/report branch/PR is visible. Require corrected source evidence and selective integration only.
-5. **Build395 PR #280:** preserve as historical/superseded work; do not merge standalone.
+1. **PR #337 — docs freshness gate:** the standalone checker now rejects non-object ledger JSON, and workflow identity/run provenance checks are present. Finish new exact-head Android/Docs/Continuity validation after this docs refresh and obtain eligible independent approval.
+2. **PR #344 — OpenRouter OAuth state:** exact opaque UTF-8 state comparison and regression tests are complete; Android Full/Lite `52030317744`, Docs `52030317725`, and Continuity `52030317698` passed. Independent security review/approval remains pending; callback URI safety, account identity, and key lifecycle are separate work.
+3. **PR #311 — Development Manager:** all five exact-head checks passed on `fe56be77`, but it is 22 ahead / 1 behind current main and requires synchronization plus fresh validation; independent approval is pending.
+4. **PR #312 — Gemini worker:** all four observed checks passed on `88c1aeb`, but it is 66 ahead / 3 behind current main. Keep draft/disabled; secret authorization and independent security review remain pending.
+5. **PR #332 — SMS provider-attempt privacy:** code merged through parent #210 into main. Independent privacy review and owner Galaxy S23 acceptance remain pending; see the dated cycle record.
+6. **PR #283 — Jarvis connected agents:** remains based on an old feature parent; preserve unique GUI/A2A work and selectively reconcile, not wholesale merge.
+7. **PR #280 — Build395:** preserve as historical/superseded work; do not merge standalone.
 
-No release, production signing, Galaxy S23 acceptance or replacement of Build380 is claimed.
+No production signing, release, Galaxy S23 acceptance, or replacement of Build380 is claimed.
 
 ---
 ## Historical integration update — 2026-12-25T20:11:21Z
