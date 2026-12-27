@@ -28,7 +28,7 @@
 - Exact byte comparison and regression tests cover whitespace, case, truncation, extension and missing state. This does not fix callback-sender authentication or token lifecycle. No independent review; keep draft.
 
 ### PR #351 — OpenRouter null-pricing fail-closed repair
-- Open draft, mergeable; branch `fix/openrouter-null-pricing-mainline-20261227`; head `7ec3c3f07a0718d603f3a7c0b530091a36c00fe0`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 3 ahead / 0 behind; 3 changed files.
+- Open draft, mergeable; branch `security/openrouter-null-price-fail-closed-20261227`; head `7ec3c3f07a0718d603f3a7c0b530091a36c00fe0`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 3 ahead / 0 behind; 3 changed files.
 - Android Full/Lite `52088780476` (job `161062336042`), Continuity `52088780532` (job `161062336156`), Docs `52088780508` (job `161062336068`) all PASSED. Artifacts: APK `17968392470`, diagnostics `17969090525`, source `17967774625`, supply chain `17968677445`.
 - Explicit null or unparseable additional pricing fields now classify as UNKNOWN rather than FREE. No independent review; keep draft.
 
@@ -36,12 +36,14 @@
 
 - Owner-directed FreeAI Android/UI and OpenHands provider/runtime/auth audits are specified in PR #320 comment `8125964210`, including isolated branch expectations, forbidden files, acceptance tests and stop/report conditions.
 - **Neither audit has attributable execution evidence yet.** Historical FreeAI-named branches exist, but no new audit branch/commit/PR/report was found. No OpenHands-named branch was found. Do not claim either agent started.
-- PR #283 remains a large divergent source (current comparison to main: 1,214 ahead / 34 behind) and overlaps the clean #349 A2A port in MainActivity, A2A workspace, pairing, delegation, journal and task-client files. Preserve it; do not merge wholesale or assign overlapping implementation. The previous handoff's statement that FreeAI was actively executing is not supported by current evidence and is superseded.
+- PR #283 remains a large divergent source (current comparison to main: 1,214 ahead / 34 behind; 201 changed files). All 18 of PR #349's changed files overlap #283's changed-file set, including MainActivity, A2A workspace, pairing, delegation, journal, task client and tests. Preserve #283; do not merge wholesale or assign duplicate ownership. Preserve it; do not merge wholesale or assign overlapping implementation. The previous handoff's statement that FreeAI was actively executing is not supported by current evidence and is superseded.
 
 ## Additional source reconciliation
 
 - Issue #252's original global `maxNumTokens=2048` override is absent from current main. `LocalEngineHolder.kt` now leaves artifact-declared KV-cache metadata intact. A source-evidence comment was posted (`8125982861`); the explicit regression assertion and physical-device multi-turn inference acceptance remain outstanding, so the issue stays open.
 - Current main's first-run setup contains a direct 347 MB starter-model download choice, verified download flow, explicit mobile-data choice, cancellation/progress handling and a separate model-guide close action. Download success alone is not runtime acceptance.
+- Issue #249's current-main OAuth audit confirms additional gaps: custom `aetherai://` callback is not among OpenRouter's documented HTTPS/localhost choices; the exchange parser drops optional `user_id`; the authorization URL omits bounded expiry/spend-limit prefill and defaults are no limit/no expiry; setup guidance's zero-dollar suggestion conflicts with the documented positive-limit requirement. PR #350 only repairs exact state comparison. OpenHands must audit these before one isolated fix. Official references: https://openrouter.ai/docs/guides/overview/auth/oauth and https://openrouter.ai/docs/api/api-reference/o-auth/exchange-auth-code-for-api-key. Issue comment: `8126118232`.
+- The OpenRouter chat Free Only route was rechecked on main with tests: owner-confirmed BYOK exclusion, provider `only` allowlist, zero prompt/completion/request/image caps, paid/UNKNOWN route blocking and account-scoped quota checks are present. Keep these guards intact while auditing auth.
 
 ## Next actions
 
