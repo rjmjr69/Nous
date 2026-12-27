@@ -1,53 +1,57 @@
-# Live checkpoint — 2026-12-27T05:00:00Z
+# Live checkpoint — 2026-12-27T06:52:00Z
 
-**Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (merge commit for PR #345). The application baseline remains **Build396 / 1.10.342 / versionCode 396**, app source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`. Main exact-head validation on `112e4dbe`: Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, Agent Continuity `52052733358` — all completed successfully. Build396 artifacts remain DEBUG_TEST_ONLY; Build380 remains the protected owner installation. No production release or Build396 device acceptance is claimed.
+**Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). Integrated app baseline: **Build396 / 1.10.342 / versionCode 396**, app source `b8192b8c1cf5da12113d2c55caa4c494c48263b3`. Exact-main Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` passed on that SHA. Build396 artifacts are DEBUG_TEST_ONLY; Build380 remains the protected owner installation. No production release or Build396 device acceptance is claimed.
 
 ## Current verified integration state
 
-### PR #348 — clean current-main documentation audit and freshness gate
-- Open, non-draft; branch `chore/docs-audit-mainline-20261227`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`. Use the live PR head and `agent-state.json` current session pointer as the exact current SHA; do not reuse a stale SHA from this prose.
-- Code checkpoint before ledger/handoff synchronization: `03dc572aaa2e892249626c4e2cb5f58eda5e8373`. This is a clean 10-commit / 0-behind successor for the stale #337 docs gate. It ports the checker, tests and workflow, removes duplicated dated queues from agent directives, and refreshes the handoff, ledger, roadmap, integration policy and GUI status.
-- The previous head `84bce817760dbc6a195d473bd864fa80fc8cfad9` had Docs Hygiene pass but Continuity and Android source verification fail because several new `other_workstreams` entries omitted mandatory schema fields; Android stopped before Gradle tests/APK assembly. The ledger schema was repaired in `7aebf0498a01f41f1035ab3bb04aa3a2a9e0394c`. The pre-README/project-map head `4f2d95ba276eee55f1703e790c53a8d00f325057` passed Docs Hygiene `52060756463` and Agent Continuity `52060756304`; Android `52060756338` remained in progress. README, project-map, review-state and ledger updates have since advanced the branch again; all prior checks are historical for their older heads. Fresh exact-head checks are pending for the live PR head. Independent review/approval is pending.
+### PR #348 — current-main documentation audit and freshness gate
+- Open, non-draft; branch `chore/docs-audit-mainline-20261227`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`.
+- Exact candidate `6efd605f53ffa31549e763de424c924d24f07f13` was 36 commits ahead / 0 behind live main. This candidate carries the freshness/provenance checker, regression tests, workflow integration and reconciliation of agent instructions, handoff, ledger, roadmap, integration policy and GUI status.
+- Exact-head Android Full/Lite run `52061252373` (job `160974553420`), Docs Hygiene `52061252312` (job `160974553013`), and Agent Continuity `52061252338` (job `160974578705`) all **PASSED** on `6efd605`. The Android job completed source verification, Full/Lite unit tests, lint, APK assembly, SBOM/OSV and artifact uploads. Artifacts remain available through 2027-01-26.
+- The agent-state and handoff are now being synchronized to record these results and the new current-main A2A workstream. That documentation-only checkpoint advances the branch beyond `6efd605`; exact-head CI must be rerun on the final checkpoint head. Independent review/approval remains pending. Do not merge until revalidation and independent approval pass.
+
+### PR #349 — A2A owner-gated connected-agent workspace (current-main port)
+- Open draft; branch `feature/a2a-agent-workspace-current-main-20261227`; head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; base live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 21 commits ahead / 0 behind; 18 changed files.
+- Adds owner-facing connected-agent discovery/pairing/delegation UI, encrypted exact-card pairing, per-operation egress consent, bounded A2A 1.0 JSON-RPC transport, encrypted task journal, ambiguous-ID quarantine and process-death/no-replay handling. External agents remain untrusted; pricing is explicitly unverified; no chat history, attachments, contacts or location are attached to task text.
+- Exact-head Android Full/Lite `52061713347` (job `160976045850`), process-death/no-replay `52061713290` (job `160976045566`), Docs Hygiene `52061713355` (job `160976045796`), and Agent Continuity `52061713289` (job `160976045990`) all **PASSED** on `fb6fb888`. Full/Lite APK, diagnostics, source and supply-chain artifacts are available; CI artifacts are not the owner's signed installation.
+- Manual source audit reviewed the UI consent gates, owner-session checks, exact Agent Card fingerprint/origin pinning, public-DNS restrictions, redirect/retry disabling, response bounds, encrypted journal and no-replay behavior. No blocking defect was established in this pass; this is not a substitute for independent security review.
+- Keep draft until fresh independent security/code review and approval. Owner Galaxy S23 UI acceptance remains a separate gate. Preserve Build380.
 
 ### PR #345 — Development Manager and Agent Recovery Snapshot
 - **MERGED** as `112e4dbe94bca51975d0beaebeabbab14a146a21`.
 - The merge adds the manager/recovery workflows, Python validator and tests, plus `docs/NOUS_DEVELOPMENT_MANAGER.md`.
 - All five post-merge main checks listed above passed on the resulting main SHA.
 
-### PR #337 — documentation freshness/provenance gate (superseded candidate)
-- Keep as historical until #348 passes; do not merge this old-base candidate. Branch `chore/docs-freshness-gate-20261224`; head `3ccf361dedee1f8b758726ad9a989e052f76c3e8`; base is old main `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
-- Exact-head Android `52051789598`, Docs `52051789593`, Continuity `52051789600` passed on that head.
-- **BLOCKED on current-main reconciliation:** compare to live main `112e4dbe` is 185 ahead / 30 behind, merge base `b1a036`. These green checks do not validate a rebased/current-main candidate. CodeRabbit reviews are COMMENTED, not approvals.
+### PR #337 — documentation freshness/provenance gate (superseded)
+- Preserve as historical; do not merge the old-base candidate. Branch `chore/docs-freshness-gate-20261224`; head `3ccf361dedee1f8b758726ad9a989e052f76c3e8`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
+- Its exact-head Android, Docs and Continuity checks passed, but it is 185 ahead / 30 behind live main. Those checks do not validate a current-main candidate. PR #348 is the replacement.
 
-### PR #347 — A2A owner-gated connected-agent workspace (clean port from #283)
-- Draft; head `f127958983b2b934e8b63834622c056cefdb2707`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
-- Android `52052145504`, Docs `52052145470`, Continuity `52052145484`, process-death `52052145557` all passed on that exact head.
-- **BLOCKED on current-main reconciliation:** 5 ahead / 30 behind live main, merge base `b1a036`. Preserve the clean A2A/UI port; rebase or selectively replay onto current main and rerun all gates before review/merge. Do not merge old divergent #283 wholesale.
+### PR #347 — A2A workspace (superseded old-base candidate)
+- Draft; head `f127958983b2b934e8b63834622c056cefdb2707`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`; 5 ahead / 30 behind live main.
+- Its Android, Docs, Continuity and process-death checks passed on that exact old-base head. Preserve history; use current-main PR #349 for the clean port. Do not merge #347 or old divergent #283 wholesale.
 
 ### PR #346 — Gemini autonomous engineering worker
-- Draft and disabled; head `1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
-- Android `52048600020`, Docs `52048600009`, Continuity `52048600057`, worker/publisher contract `52048600022` passed on that exact head.
-- **BLOCKED on current-main reconciliation:** 76 ahead / 30 behind live main. Independent security review and owner verification of Gemini credential authorization/billing are also required. Keep disabled; no worker cycle or privileged publish has been enabled.
+- Draft and disabled; head `1ed8a6a309a8b4c2bdd4ff5dcdc3ab7e4f4446cf`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`; 76 ahead / 30 behind live main.
+- Prior Android, Docs, Continuity and worker-contract checks passed only on that old-base head. Current-main reconciliation, independent security review and owner verification of Gemini credential authorization/billing remain required. Keep disabled; no worker cycle or privileged publish is enabled.
 
 ### PR #344 — OpenRouter OAuth state validation
-- Open; head `d3ef21ac183759a473231120200232c0cbba0872`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`.
-- Android `52030317744`, Docs `52030317725`, Continuity `52030317698` passed on that head.
-- **BLOCKED on current-main reconciliation:** 4 ahead / 30 behind live main. CodeRabbit is COMMENTED, not an approval; independent security review remains pending. Scope remains the narrow OAuth state comparison, not the broader callback/key lifecycle.
+- Open; head `d3ef21ac183759a473231120200232c0cbba0872`; base `b1a036244cadbfd9f186e63c4476075d6d8ce308`; 4 ahead / 30 behind live main.
+- Prior Android, Docs and Continuity checks passed on the old-base head. Current-main reconciliation and independent security review remain required. Scope is the narrow OAuth state comparison, not the broader callback/key lifecycle.
 
 ### Other acceptance and attribution records
-- PR #332 SMS per-provider-attempt privacy is integrated into main through the parent stack; independent privacy review and owner Galaxy S23 acceptance remain pending.
-- PR #313 and #312 are closed unmerged and superseded by #346; retain history, do not merge them.
-- PR #283 remains a divergent historical source branch; #347 is the clean mainline port candidate.
-- OpenHands and FreeAI work must not be attributed without an attributable acknowledgement plus branch/commit/report evidence.
+- PR #332 SMS per-provider-attempt privacy is integrated into main; independent privacy review and owner Galaxy S23 acceptance remain pending.
+- PRs #312 and #313 are closed unmerged and superseded by #346; preserve history, do not merge them.
+- PR #283 remains a divergent historical source branch; PR #349 is the current-main connected-agent replacement.
+- OpenHands and FreeAI work must not be attributed without attributable acknowledgement plus branch/commit/report evidence.
 - Branch-protection settings were not readable through the connected integration (403 in the earlier audit); do not claim required-check enforcement is configured.
 
 ## Next actions
 
-1. Finish #348 exact-head CI and independent review; only then consider superseding/closing #337. Reconcile #347, #346 and #344 against live main `112e4dbe`; do not reuse their old-base checks.
-2. Rerun each candidate's exact-head CI after reconciliation; get independent review/approval on the resulting SHAs.
-3. Keep #346 draft/disabled until independent security approval and owner Gemini credential/billing verification.
-4. Keep #347 as the preferred clean A2A/UI integration path; port only unique reviewed functionality from #283.
-5. Reconcile the GitHub continuity ledger and Dropbox handoff after verified milestones. Preserve Build380 and do not substitute DEBUG_TEST_ONLY artifacts.
+1. Rerun Android Full/Lite, Docs Hygiene and Agent Continuity on the final PR #348 checkpoint head; inspect exact-head results and request independent review/approval.
+2. Keep PR #349 draft; obtain fresh independent security/code review on `fb6fb888`, resolve any findings, rerun exact-head gates if changed, then request approval.
+3. Obtain owner Galaxy S23 visual/functional acceptance for the connected-agent workspace without replacing Build380.
+4. Reconcile PRs #344 and #346 against live main only after their narrow security/owner gates are ready; keep #346 disabled until credential authorization and billing are verified.
+5. Preserve all old-base branches and unique history; update the ledger/handoff only from verified evidence. Do not bypass review, merge protections or signing controls.
 
 ---
 
