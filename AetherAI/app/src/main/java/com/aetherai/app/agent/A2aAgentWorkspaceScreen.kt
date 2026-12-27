@@ -230,7 +230,7 @@ fun A2aAgentWorkspaceScreen(
                         if (agent.signaturePresentButUnverified) {
                             Text("Warning: the Agent Card contains a signature, but NOUS has not verified it.", color = colors.error, style = MaterialTheme.typography.bodySmall)
                         }
-                        Text("Pricing is not verified by the Agent Card. NOUS will not assume this agent is free.", color = colors.tertiary, style = MaterialTheme.typography.bodySmall)
+                        Text("Pricing is not verified by the Agent Card. The agent or its provider may charge you for pairing, task submission, status checks or cancellation. NOUS does not assume this agent is free.", color = colors.tertiary, style = MaterialTheme.typography.bodySmall)
                         if (agent.requiresAuthentication) {
                             Text("This agent requires authentication. Credential setup is not available in this screen, so task sending is disabled.", color = colors.error, style = MaterialTheme.typography.bodySmall)
                         }
@@ -239,7 +239,7 @@ fun A2aAgentWorkspaceScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = pairConsent, enabled = !busy, onCheckedChange = { pairConsent = it })
                                 Text(
-                                    "I approve pairing this exact Agent Card and endpoint with NOUS.",
+                                    "I understand this agent or its provider may charge me and pricing may be unverified; I approve pairing this exact Agent Card and endpoint with NOUS.",
                                     color = colors.onSurface,
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -294,7 +294,7 @@ fun A2aAgentWorkspaceScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = sendConsent, enabled = !busy, onCheckedChange = { sendConsent = it })
                                 Text(
-                                    "I approve sending only this task text to this agent now.",
+                                    "I understand this agent or its provider may charge me and pricing may be unverified; I approve sending only this task text to this agent now.",
                                     color = colors.onSurface,
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -496,7 +496,7 @@ fun A2aAgentWorkspaceScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Checkbox(checked = taskActionConsent, enabled = !busy, onCheckedChange = { taskActionConsent = it })
                                             Text(
-                                                "I approve sending this task ID to the paired agent for one status or cancellation request.",
+                                                "I understand this agent or its provider may charge me and pricing may be unverified; I approve sending this task ID to the paired agent for one status or cancellation request.",
                                                 color = colors.onSurfaceVariant,
                                                 style = MaterialTheme.typography.bodySmall
                                             )
