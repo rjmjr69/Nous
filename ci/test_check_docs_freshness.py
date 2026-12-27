@@ -338,7 +338,7 @@ class DocsFreshnessTest(unittest.TestCase):
                     "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
                     "base": {"ref": "main", "sha": MAIN_SHA},
                 },
-                live_workflow_runs={"123": {"head_sha": "0" * 40, "pull_requests": [{"number": 210, "head": {"sha": "0" * 40}, "base": {"ref": "main"}}]}},
+                live_workflow_runs={"123": {"head_sha": "0" * 40, "pull_requests": [{"number": 210, "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": "0" * 40}, "base": {"ref": "main"}}]}},
                 require_live_workflow_runs=True,
             )
             self.assertTrue(any("run 123 belongs to a different head SHA" in error for error in errors), errors)
@@ -368,7 +368,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 today=date(2026, 12, 24),
                 max_age_days=3,
                 live_pr=live_pr,
-                live_workflow_runs={"123": {"head_sha": PR_SHA, "pull_requests": [{"number": 210, "head": {"sha": PR_SHA}, "base": {"ref": "main"}}], "status": "completed", "conclusion": "failure"}},
+                live_workflow_runs={"123": {"head_sha": PR_SHA, "pull_requests": [{"number": 210, "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA}, "base": {"ref": "main"}}], "status": "completed", "conclusion": "failure"}},
                 require_live_workflow_runs=True,
             )
             self.assertTrue(any("recorded success but live status is completed/failure" in error for error in errors), errors)
@@ -386,7 +386,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 today=date(2026, 12, 24),
                 max_age_days=3,
                 live_pr=live_pr,
-                live_workflow_runs={"123": {"head_sha": PR_SHA, "pull_requests": [{"number": 210, "head": {"sha": PR_SHA}, "base": {"ref": "main"}}], "status": "in_progress", "conclusion": None}},
+                live_workflow_runs={"123": {"head_sha": PR_SHA, "pull_requests": [{"number": 210, "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA}, "base": {"ref": "main"}}], "status": "in_progress", "conclusion": None}},
                 require_live_workflow_runs=True,
             )
             self.assertTrue(any("recorded success but live status is in_progress/None" in error for error in errors), errors)
@@ -424,7 +424,7 @@ class DocsFreshnessTest(unittest.TestCase):
                     "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
                     "base": {"ref": "main", "sha": MAIN_SHA},
                 },
-                live_workflow_runs={"123": {"head_sha": PR_SHA, "pull_requests": [{"number": 210, "head": {"sha": PR_SHA}, "base": {"ref": "main"}}], "status": "completed", "conclusion": "success", "path": ".github/workflows/build.yml"}},
+                live_workflow_runs={"123": {"head_sha": PR_SHA, "pull_requests": [{"number": 210, "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA}, "base": {"ref": "main"}}], "status": "completed", "conclusion": "success", "path": ".github/workflows/build.yml"}},
                 require_live_workflow_runs=True,
             )
             self.assertEqual(errors, [])
@@ -444,7 +444,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 },
                 live_workflow_runs={"123": {
                     "head_sha": PR_SHA,
-                    "pull_requests": [{"number": 211, "head": {"sha": PR_SHA}, "base": {"ref": "main"}}],
+                    "pull_requests": [{"number": 211, "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA}, "base": {"ref": "main"}}],
                     "status": "completed",
                     "conclusion": "success",
                     "path": ".github/workflows/build.yml",
@@ -533,7 +533,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 },
                 live_workflow_runs={"123": {
                     "head_sha": PR_SHA,
-                    "pull_requests": [{"number": 210, "head": {"sha": PR_SHA}, "base": {"ref": "main"}}],
+                    "pull_requests": [{"number": 210, "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA}, "base": {"ref": "main"}}],
                     "status": "completed",
                     "conclusion": "success",
                     "path": ".github/workflows/docs-hygiene.yml",
@@ -560,7 +560,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 },
                 live_workflow_runs={"123": {
                     "head_sha": PR_SHA,
-                    "pull_requests": [{"number": 210, "head": {"sha": PR_SHA}, "base": {"ref": "main"}}],
+                    "pull_requests": [{"number": 210, "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA}, "base": {"ref": "main"}}],
                     "status": "completed",
                     "conclusion": "success",
                     "path": ".github/workflows/docs-hygiene.yml",
