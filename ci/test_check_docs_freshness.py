@@ -453,28 +453,34 @@ class DocsFreshnessTest(unittest.TestCase):
             )
             self.assertTrue(any("not associated with candidate PR #210" in error for error in errors), errors)
 
-    def test_live_workflow_run_pr_head_must_match_candidate_head(self) -> None:
+    def test_live_workflow_run_uses_immutable_run_head_when_pr_advances(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
+            current_pr_head = "0" * 40
             errors = violations(
                 docs,
                 today=date(2026, 12, 24),
                 max_age_days=3,
                 live_pr={
                     "state": "open",
-                    "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                    "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": current_pr_head},
                     "base": {"ref": "main", "sha": MAIN_SHA},
                 },
                 live_workflow_runs={"123": {
                     "head_sha": PR_SHA,
-                    "pull_requests": [{"number": 210, "head": {"sha": "0" * 40}, "base": {"ref": "main"}}],
+                    "pull_requests": [{
+                        "number": 210,
+                        "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": current_pr_head},
+                        "base": {"ref": "main"},
+                    }],
                     "status": "completed",
                     "conclusion": "success",
                     "path": ".github/workflows/build.yml",
                 }},
                 require_live_workflow_runs=True,
+                skip_candidate_head_match=True,
             )
-            self.assertTrue(any("candidate PR #210 head SHA disagrees" in error for error in errors), errors)
+            self.assertEqual(errors, [])
 
     def test_build_label_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
