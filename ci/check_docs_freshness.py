@@ -142,6 +142,28 @@ def fetch_live_main_sha(repository: str, token: str) -> str:
     return sha
 
 
+def fetch_live_main_descends_from(
+    repository: str,
+    ancestor_sha: str,
+    descendant_sha: str,
+    token: str,
+) -> bool:
+    """Return whether ancestor_sha is an ancestor of descendant_sha on GitHub."""
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", ancestor_sha):
+        raise ValueError("Recorded main checkpoint is not a full commit SHA")
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", descendant_sha):
+        raise ValueError("Live main ref is not a full commit SHA")
+    if ancestor_sha == descendant_sha:
+        return True
+    comparison = _github_json(
+        f"https://api.github.com/repos/{repository}/compare/{ancestor_sha}...{descendant_sha}",
+        token,
+    )
+    merge_base = comparison.get("merge_base_commit")
+    merge_base_sha = merge_base.get("sha") if isinstance(merge_base, dict) else None
+    return comparison.get("status") == "ahead" and merge_base_sha == ancestor_sha
+
+
 def fetch_live_workflow_run(repository: str, run_id: str, token: str) -> dict[str, Any]:
     return _github_json(f"https://api.github.com/repos/{repository}/actions/runs/{run_id}", token)
 
@@ -161,6 +183,8 @@ def violations(
     max_age_days: int = 3,
     live_pr: dict[str, Any] | None = None,
     live_main_sha: str | None = None,
+    live_main_descends_from_checkpoint: bool | None = None,
+    live_candidate_merge_in_main: bool | None = None,
     live_workflow_runs: dict[str, dict[str, Any]] | None = None,
     require_live_main_match: bool = False,
     require_live_workflow_runs: bool = False,
@@ -429,9 +453,14 @@ def violations(
                         f"is recorded active but live status is {live_status}/{live_conclusion}"
                     )
     if require_live_main_match and live_main_sha != main.get("latest_observed_main_sha"):
+        if live_main_descends_from_checkpoint is not True:
+            errors.append(
+                "GitHub main is not a descendant of the agent-state recorded main checkpoint "
+                f"({live_main_sha or 'unavailable'}; recorded {main.get('latest_observed_main_sha')})"
+            )
+    if live_pr is not None and live_pr.get("merged") is True and live_candidate_merge_in_main is not True:
         errors.append(
-            "GitHub main branch SHA disagrees with agent-state "
-            f"({live_main_sha or 'unavailable'} != {main.get('latest_observed_main_sha')})"
+            "GitHub main does not contain the active candidate PR merge commit; merged integration is unverified"
         )
 
     return errors
@@ -449,6 +478,8 @@ def main(argv: list[str] | None = None) -> int:
     live_pr = None
     live_workflow_runs: dict[str, dict[str, Any]] = {}
     integrated_gradle_text: str | None = None
+    live_main_descends_from_checkpoint: bool | None = None
+    live_candidate_merge_in_main: bool | None = None
     skip_candidate_head_match = False
     if os.environ.get("GITHUB_ACTIONS") == "true":
         repository = os.environ.get("GITHUB_REPOSITORY", "")
@@ -466,6 +497,19 @@ def main(argv: list[str] | None = None) -> int:
             integrated_gradle_text = fetch_integrated_gradle_text(repository, source_sha, token)
             live_pr = fetch_live_pull_request(repository, number, token)
             live_main_sha = fetch_live_main_sha(repository, token)
+            if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+                recorded_main_sha = main_checkpoint.get("latest_observed_main_sha")
+                if not isinstance(recorded_main_sha, str):
+                    raise ValueError("main_checkpoint.latest_observed_main_sha must be a full commit SHA")
+                live_main_descends_from_checkpoint = fetch_live_main_descends_from(
+                    repository, recorded_main_sha, live_main_sha, token
+                )
+            if live_pr.get("merged") is True:
+                merge_sha = live_pr.get("merge_commit_sha")
+                if isinstance(merge_sha, str) and re.fullmatch(r"[0-9a-fA-F]{40}", merge_sha):
+                    live_candidate_merge_in_main = fetch_live_main_descends_from(
+                        repository, merge_sha, live_main_sha, token
+                    )
             for check_item in candidate.get("checks", []):
                 if isinstance(check_item, dict) and check_item.get("run_id") is not None:
                     run_id = str(check_item["run_id"])
@@ -491,9 +535,12 @@ def main(argv: list[str] | None = None) -> int:
         max_age_days=args.max_age_days,
         live_pr=live_pr,
         live_main_sha=locals().get("live_main_sha"),
+        live_main_descends_from_checkpoint=live_main_descends_from_checkpoint,
+        live_candidate_merge_in_main=live_candidate_merge_in_main,
         live_workflow_runs=live_workflow_runs,
         # A main push cannot embed its resulting SHA in the commit that triggered it.
-        # Compare main against the ledger on PR validation; a later PR refreshes the ledger.
+        # PR validation accepts a newer main only when the recorded checkpoint is its ancestor.
+        # After a candidate merge, require its GitHub merge commit to exist on live main.
         require_live_main_match=should_require_live_main_match(os.environ.get("GITHUB_EVENT_NAME")),
         require_live_workflow_runs=os.environ.get("GITHUB_ACTIONS") == "true",
         require_integrated_source_metadata=os.environ.get("GITHUB_ACTIONS") == "true",
