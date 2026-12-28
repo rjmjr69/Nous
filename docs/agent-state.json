@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T17:25:42Z",
+  "updated_at_utc": "2026-12-28T05:18:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -162,7 +162,7 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+    "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
     "code_head_before_ledger_commit": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
@@ -170,7 +170,7 @@
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
-      "ahead": 44,
+      "ahead": 52,
       "behind": 0
     },
     "changed_files": 12,
@@ -178,25 +178,23 @@
       {
         "name": "Android Full/Lite CI",
         "status": "success",
-        "run_id": "52080875628",
-        "job_id": "161037159783",
-        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
-        "workflow_path": ".github/workflows/build.yml"
+        "run_id": "52144965082",
+        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
+        "workflow_path": ".github/workflows/build.yml",
+        "job_id": "161037159783"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "run_id": "52080876134",
-        "job_id": "161037064012",
-        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+        "run_id": "52144965130",
+        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "run_id": "52080875622",
-        "job_id": "161037062103",
-        "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+        "run_id": "52144965078",
+        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -205,11 +203,11 @@
         "name": "independent_review_approval",
         "status": "PENDING",
         "pr": 348,
-        "reason": "No review submissions or inline review threads are recorded on the validated candidate head. Independent review and approval remain required."
+        "reason": "No submitted reviews or inline review threads were present at the 2026-12-28 check. Independent review and approval remain required."
       }
     ],
-    "next": "All three exact-head workflows passed on ca8cd2d. Obtain independent review and approval; do not merge without it.",
-    "last_checked_at": "2026-12-27T17:13:00Z",
+    "next": "Exact-head Android Full/Lite, Docs Hygiene and Agent Continuity passed on ebd9f486. Obtain independent review and approval; do not merge without it.",
+    "last_checked_at": "2026-12-28T05:18:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
@@ -254,6 +252,24 @@
         "head_sha": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
         "run_id": 52080875622,
         "job_id": 161037062103,
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "status": "success"
+      },
+      {
+        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
+        "run_id": "52144965082",
+        "workflow_path": ".github/workflows/build.yml",
+        "status": "success"
+      },
+      {
+        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
+        "run_id": "52144965130",
+        "workflow_path": ".github/workflows/docs-hygiene.yml",
+        "status": "success"
+      },
+      {
+        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
+        "run_id": "52144965078",
         "workflow_path": ".github/workflows/agent-continuity.yml",
         "status": "success"
       }
