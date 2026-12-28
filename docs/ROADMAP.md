@@ -1,10 +1,10 @@
-# Live integration update — 2026-12-27T17:25:42Z
+# Live integration update — 2026-12-28T05:18:00Z
 
 Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated application **Build396 / 1.10.342 / versionCode 396**. Exact-main Android `52052733399`, Docs `52052733371`, Recovery Snapshot `52052733363`, process-death `52052733415` and Continuity `52052733358` passed. Full/Lite debug artifacts are tied to this exact main SHA and independently hash-verified. They are DEBUG_TEST_ONLY, not production-signed or device accepted. Preserve Build380.
 
 ## Current priorities
 
-1. **PR #348 — docs freshness/reconciliation:** validated code head `ca8cd2d59f2a15d9b2deb1ff12374510616780a6`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 44 ahead / 0 behind, 12 files. Android `52080875628`, Docs `52080876134`, Continuity `52080875622` all passed on this exact head. No review submissions or inline threads; independent approval pending.
+1. **PR #348 — docs freshness/reconciliation:** current observed head `ebd9f486863d30bc926546ced76d145e814b2713`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 52 ahead / 0 behind, 12 files. Exact-head Android Full/Lite `52144965082`, Docs Hygiene `52144965130`, and Agent Continuity `52144965078` all passed. Branch artifacts are DEBUG_TEST_ONLY; no device acceptance. Independent review/approval remains pending; do not merge.
 2. **PR #349 — A2A workspace:** `fb6fb888ec6b308be1451ddea5df03a8332b3397`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 21 ahead / 0 behind, 18 files. Android `52061713347`, process-death `52061713290`, Docs `52061713355`, Continuity `52061713289` all passed. Draft; independent security review and Galaxy S23 acceptance pending.
 3. **PR #350 — OAuth state:** `99a9795a14981863d9784c8b1eeaad3cfc10e018`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 3 ahead / 0 behind, 3 files. Android `52080655631`, Continuity `52080655642`, Docs `52080655746` passed. Draft; independent security review pending. Callback-sender authentication is not solved by this patch.
 4. **PR #351 — null pricing:** `7ec3c3f07a0718d603f3a7c0b530091a36c00fe0`, base `112e4dbe94bca51975d0beaebeabbab14a146a21`, 3 ahead / 0 behind, 3 files. Android `52088780476`, Continuity `52088780532`, Docs `52088780508` passed. Draft; independent security review pending. Unknown/unparseable additional pricing fails closed.
