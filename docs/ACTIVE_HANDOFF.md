@@ -1,4 +1,4 @@
-# Live checkpoint — 2026-12-27T17:25:42Z
+# Live checkpoint — 2026-12-28T05:18:00Z
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). Integrated app baseline: **Build396 / 1.10.342 / versionCode 396**. Exact-main Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` passed on this exact SHA. Build380 remains the protected owner installation. Build396 is DEBUG_TEST_ONLY; no production release or Build396 owner-device acceptance is claimed.
 
@@ -13,9 +13,9 @@
 ## Current-main open PRs
 
 ### PR #348 — documentation freshness and reconciliation
-- Open, non-draft, mergeable; branch `chore/docs-audit-mainline-20261227`; validated code head `ca8cd2d59f2a15d9b2deb1ff12374510616780a6`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 44 ahead / 0 behind; 12 changed files.
-- Exact-head Android Full/Lite `52080875628` (job `161037159783`), Docs Hygiene `52080876134` (job `161037064012`), Agent Continuity `52080875622` (job `161037062103`) all PASSED.
-- No review submissions or inline review threads are recorded. Independent review/approval remains pending; do not merge.
+- Open, non-draft; branch `chore/docs-audit-mainline-20261227`; observed head `ebd9f486863d30bc926546ced76d145e814b2713`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 52 ahead / 0 behind; 12 changed files.
+- Exact-head Android Full/Lite `52144965082`, Docs Hygiene `52144965130`, and Agent Continuity `52144965078` all COMPLETED SUCCESS on `ebd9f486863d30bc926546ced76d145e814b2713`. Android job completed successfully; Full/Lite debug APK archive artifact `17991411585`, diagnostics `17991476301`, source archive `17991476245`, supply-chain evidence `17990638491`. These are branch CI artifacts, not release or device acceptance.
+- Independent review/approval remains pending. Live review query returned no submitted reviews or inline threads. Do not merge.
 
 ### PR #349 — A2A connected-agent workspace
 - Open draft, mergeable; branch `feature/a2a-agent-workspace-current-main-20261227`; head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; base `112e4dbe94bca51975d0beaebeabbab14a146a21`; 21 ahead / 0 behind; 18 changed files.
