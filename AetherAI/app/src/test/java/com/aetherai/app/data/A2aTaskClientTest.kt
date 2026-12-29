@@ -135,6 +135,7 @@ class A2aTaskClientTest {
         assertEquals("TASK_STATE_WORKING", result.state)
         assertEquals("2.0", body.getString("jsonrpc"))
         assertEquals("SendMessage", body.getString("method"))
+        assertEquals("1.0", request.headers["A2A-Version"])
         assertEquals("ROLE_USER", message.getString("role"))
         assertEquals("Research this public topic", message.getJSONArray("parts").getJSONObject(0).getString("text"))
         assertEquals("text/plain", message.getJSONArray("parts").getJSONObject(0).getString("mediaType"))
@@ -150,11 +151,13 @@ class A2aTaskClientTest {
         val fetched = taskClient.getTask(profile, "task-42", true)
         val getRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("GetTask", JSONObject(getRequest.body!!.utf8()).getString("method"))
+        assertEquals("1.0", getRequest.headers["A2A-Version"])
         assertEquals("task-42", fetched.taskId)
 
         val cancelled = taskClient.cancelTask(profile, "task-42", true)
         val cancelRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("CancelTask", JSONObject(cancelRequest.body!!.utf8()).getString("method"))
+        assertEquals("1.0", cancelRequest.headers["A2A-Version"])
         assertEquals("TASK_STATE_CANCELED", cancelled.state)
     }
 
