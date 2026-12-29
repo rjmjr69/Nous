@@ -143,6 +143,7 @@ class A2aTaskClient(
             .url(endpoint)
             .post(oneShotBody)
             .header("Accept", "application/json")
+            .header("A2A-Version", "1.0")
             .header("Cache-Control", "no-store")
             .apply {
                 if (!bearerToken.isNullOrBlank()) header("Authorization", "Bearer $bearerToken")
