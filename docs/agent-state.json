@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T16:05:00Z",
+  "updated_at_utc": "2026-12-30T16:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4126,60 +4126,100 @@
   "latest_verified_workstream_checkpoint": {
     "pr": 349,
     "branch": "feature/a2a-agent-workspace-current-main-20261227",
-    "audited_source_head": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
+    "audited_source_head": "45188bb71a70faed867ea28df8ac4eb58080a42a",
     "base_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-    "ahead": 24,
+    "ahead": 27,
     "behind": 0,
-    "changed_files": 18,
+    "changed_files": 21,
     "exact_head_checks": [
       {
         "name": "Android Full/Lite",
-        "run_id": "52649338494",
-        "job_id": "162930471038",
+        "run_id": "52786327461",
+        "job_id": "163387907080",
         "status": "SUCCESS",
-        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+        "head_sha": "45188bb71a70faed867ea28df8ac4eb58080a42a"
       },
       {
         "name": "Process-death/no-replay",
-        "run_id": "52649338497",
-        "job_id": "162930471138",
+        "run_id": "52786327535",
+        "job_id": "163387907343",
         "status": "SUCCESS",
-        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+        "head_sha": "45188bb71a70faed867ea28df8ac4eb58080a42a",
+        "artifact_id": "18256362189",
+        "artifact_sha256": "827aef9cef777dda99d6aba57eeb92b9517fbe624c4195564a717ea69eaadefa"
       },
       {
         "name": "Agent Continuity",
-        "run_id": "52649338499",
-        "job_id": "162930470774",
+        "run_id": "52786327439",
         "status": "SUCCESS",
-        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+        "head_sha": "45188bb71a70faed867ea28df8ac4eb58080a42a"
       },
       {
         "name": "Docs Hygiene",
-        "run_id": "52649338508",
-        "job_id": "162930470602",
+        "run_id": "52786327464",
         "status": "SUCCESS",
-        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+        "head_sha": "45188bb71a70faed867ea28df8ac4eb58080a42a"
       }
     ],
+    "build_evidence": {
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "release_signed": false,
+      "version_name": "1.10.342",
+      "version_code": 396,
+      "full": {
+        "tests": 1247,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "debug_apk_bytes": 31618786,
+        "debug_apk_sha256": "e6b3daec5ff6bd599703bd9d01aa5c8fcd1c1265e6012633cfd51456af9b2e4e",
+        "release_ci_apk_bytes": 25535026
+      },
+      "lite": {
+        "tests": 1238,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "debug_apk_bytes": 11020594,
+        "debug_apk_sha256": "db8a23036b68e178fbd41a2f55ae9d0cd346bbbcbe74fc455b48851e668cddad",
+        "release_ci_apk_bytes": 4986006
+      },
+      "sbom": {
+        "format": "CycloneDX",
+        "version": "1.6",
+        "components": 318,
+        "sha256": "2a2c8a834f22b899638c905e8d4bf982ab2928603f8be895529ec3d3b9d45a5f"
+      },
+      "osv_findings": 0,
+      "artifacts": {
+        "apk_archive": "18257136932",
+        "diagnostics": "18256053893",
+        "source_archive": "18257311724",
+        "supply_chain": "18257306809",
+        "process_death": "18256362189"
+      }
+    },
     "source_audit": {
-      "status": "VERIFIED",
+      "status": "VERIFIED_READ_ONLY",
       "checks": [
-        "A2A-Version 1.0 header on shared JSON-RPC request builder",
-        "GetTask/CancelTask returned task ID validation",
-        "one-shot SendMessage; redirects and connection retries disabled",
-        "3xx rejection; task-state and artifact-count bounds",
-        "owner-data gate and owner confirmation; exact canonical endpoint URL and Agent Card SHA-256 pinning"
+        "A2A v1.0 header",
+        "GetTask/CancelTask returned task-ID validation",
+        "one-shot SendMessage; redirects and retries disabled",
+        "3xx rejection; bounded task states/artifacts",
+        "HTTPS/public DNS restrictions; owner-data gate; endpoint and card fingerprint pinning",
+        "Connected Agents UI wired to MainActivity and NousAgentToolRuntime; owner-only pairing and explicit per-operation consent"
       ],
-      "low_severity_note": "A2aAgentPairingStore.isApproved has redundant public digest == before MessageDigest.isEqual; optional cleanup, not a secret-MAC issue; no source change made in documentation reconciliation."
+      "low_severity_note": "A2aAgentPairingStore.isApproved has redundant public digest == before MessageDigest.isEqual; optional cleanup, not a secret-MAC issue."
     },
     "blockers": [
-      "Fresh independent APPROVED security review anchored to final head; historical COMMENTED review on fb6fb888ec6b308be1451ddea5df03a8332b3397 is not approval.",
+      "Fresh independent APPROVED security review anchored to final post-documentation head; historical COMMENTED review on fb6fb888ec6b308be1451ddea5df03a8332b3397 is not approval.",
       "Owner Galaxy S23 UI/device acceptance pending.",
-      "All 18 files overlap PR #283; preserve #283 and do not merge wholesale."
+      "All 21 PR #349 changed paths overlap PR #283; preserve #283 and do not merge wholesale."
     ],
     "status": "PASSING_NOT_COMPLETE_KEEP_DRAFT",
-    "next_action": "After documentation commit, refresh PR body with final SHA and rerun Android Full/Lite, process-death/no-replay, Agent Continuity and Docs Hygiene on the final head; then obtain fresh independent APPROVED security review and owner Galaxy S23 acceptance.",
+    "next_action": "This documentation correction creates a new branch head after the successful 45188bb validation snapshot. Rerun Android Full/Lite, process-death/no-replay, Agent Continuity and Docs Hygiene on the resulting final SHA; then obtain independent APPROVED security review and owner Galaxy S23 acceptance.",
     "documentation_only": true,
-    "protected_build380": true
+    "protected_build380": true,
+    "documentation_followup": "Corrected stale milestone limitation: Connected Agents UI and explicit submit/status/cancel are wired; model chat-loop delegation, auth-required card credential UX, progress streaming, artifact retrieval and independent remote-result verification remain unsupported."
   }
 }
