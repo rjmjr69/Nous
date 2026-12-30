@@ -10,9 +10,16 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      candidate_head_sha:
+        description: "Expected current head SHA of the active candidate PR (required when it differs from the pre-ledger checkpoint)"
+        required: false
+        type: string
 
 permissions:
   contents: read
+  pull-requests: read
+  actions: read
 
 concurrency:
   group: nous-docs-hygiene-${{ github.ref }}
@@ -34,6 +41,14 @@ jobs:
 
       - name: Test the hygiene checker
         run: python3 ci/test_check_docs_hygiene.py
+
+      - name: Test the freshness checker
+        run: python3 ci/test_check_docs_freshness.py
+
+      - name: Check active checkpoint freshness and agreement
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 ci/check_docs_freshness.py --docs docs --max-age-days 3
 
       - name: Check docs tree
         run: python3 ci/check_docs_hygiene.py docs
