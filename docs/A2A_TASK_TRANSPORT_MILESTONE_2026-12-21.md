@@ -24,7 +24,7 @@ The owner-facing connected-agent screen explicitly warns that Agent Card pricing
 
 ## Deliberate limitations
 
-A durable `A2aRemoteTaskJournal` and host-authored `A2aDelegationCoordinator` are now implemented. The journal encrypts bounded task identity/status metadata, excludes raw task text and credentials, verifies writes, fails closed on corruption, and marks interrupted work for owner review without replay. The coordinator requires owner unlock, exact card pairing and fresh egress approval; it persists before send, records unknown outcomes conservatively, and supports explicit refresh/cancel. Signal Loom now includes a Jarvis execution card using only host-supplied local task/approval/review counts. However, this remains an integration foundation rather than a complete user-visible connected-agent feature: chat dispatch and task UI are not yet wired to the coordinator, pairing UI is absent, progress streaming/artifact retrieval are absent, and remote outputs are not independently verified. Do not expose generic A2A delegation as a model-callable capability. Next work is owner-facing pairing/consent UI, controlled chat/task orchestration, progress/artifact handling, and independent result verification.
+A durable `A2aRemoteTaskJournal` and host-authored `A2aDelegationCoordinator` are implemented. The journal encrypts bounded task identity/status metadata, excludes raw task text and credentials, verifies writes, fails closed on corruption, and marks interrupted work for owner review without replay. The coordinator requires owner unlock, exact card pairing and fresh egress approval; it persists before send, records unknown outcomes conservatively, and supports explicit refresh/cancel. The current-main PR #349 port now wires an owner-facing Connected Agents screen through MainActivity and `NousAgentToolRuntime`: public Agent Card discovery, explicit pairing/revocation, owner-approved task submission, status refresh, cancellation, and owner review/dismissal of unknown or ambiguous journal records. This is a user-visible, owner-driven connected-agent workspace, not automatic chat delegation. The A2A transport is not exposed as a model-callable tool and is not dispatched from the chat tool loop. Deliberate remaining limits: no progress streaming, artifact retrieval, automatic credential UX for authentication-required cards, or independent verification of remote task outputs. Remote status/output remains untrusted metadata. Physical Galaxy S23 acceptance is pending.
 
 ## Validation and safety
 
@@ -79,3 +79,31 @@ This section supersedes earlier statements where the review identified gaps.
 - Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity must pass on the final documented head before merge.
 - No device acceptance, owner signing, or release readiness is implied by CI success.
 - Work Center also treats a missing/uninitialized agent runtime as unavailable history rather than a successful empty snapshot; Retry history re-runs the load when runtime state changes.
+
+
+## Current-main A2A workspace and exact-head validation — 2026-12-30
+
+### Implemented user-visible scope
+- Current-main candidate: PR #349, branch `feature/a2a-agent-workspace-current-main-20261227`; validation snapshot head `45188bb71a70faed867ea28df8ac4eb58080a42a`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 27 commits ahead / 0 behind; 21 changed files.
+- MainActivity exposes a Connected Agents navigation entry and mounts `A2aAgentWorkspaceScreen`; the screen is wired to `NousAgentToolRuntime` for discovery, exact-card pairing, revocation, journal listing, explicit submit, status refresh, cancellation and owner review of ambiguous/unknown outcomes.
+- Owner lock and guest-mode gates apply. Pairing and every remote operation have separate explicit owner acknowledgement. Task text is the only task payload; chat history, files, contacts and location are not attached. Pricing is not verified by Agent Cards, so the UI warns that charges may apply.
+- This is user-driven UI orchestration only. No generic A2A capability is exposed to the model chat tool loop. Authentication-required cards remain unavailable in this UI until a separately reviewed credential flow exists. No progress streaming, artifact retrieval or independent remote-result verification is implemented.
+
+### Exact-head CI — validation snapshot 45188bb71a70faed867ea28df8ac4eb58080a42a
+- Android Full/Lite run `52786327461`, job `163387907080`: **SUCCESS**. Full variant: 1,247 tests, 0 failures/errors/skips. Lite variant: 1,238 tests, 0 failures/errors/skips. Android lint, Full/Lite debug APK assembly, ephemeral CI release assembly/R8, APK-size budgets, CycloneDX SBOM and OSV scan all passed.
+- Process-death/no-replay run `52786327535`, job `163387907343`: **SUCCESS**; artifact `18256362189`, SHA-256 `827aef9cef777dda99d6aba57eeb92b9517fbe624c4195564a717ea69eaadefa`.
+- Docs Hygiene run `52786327464`: **SUCCESS**.
+- Agent Continuity run `52786327439`: **SUCCESS**.
+- Build artifact class is `DEBUG_TEST_ONLY`; no production signing or release authorization. Full debug APK: 31,618,786 bytes, SHA-256 `e6b3daec5ff6bd599703bd9d01aa5c8fcd1c1265e6012633cfd51456af9b2e4e`. Lite debug APK: 11,020,594 bytes, SHA-256 `db8a23036b68e178fbd41a2f55ae9d0cd346bbbcbe74fc455b48851e668cddad`. Both are below their configured debug size budgets.
+- CI release assembly sizes: Full 25,535,026 bytes; Lite 4,986,006 bytes. These were ephemeral CI-only outputs; `releaseSigned=false` in build evidence. They are not owner-signed release APKs.
+- SBOM: CycloneDX 1.6, 318 components, SHA-256 `2a2c8a834f22b899638c905e8d4bf982ab2928603f8be895529ec3d3b9d45a5f`. OSV result set was empty (no findings reported by that scan).
+- Artifact IDs: Full/Lite debug APK archive `18257136932`; diagnostics `18256053893`; source archive `18257311724`; supply-chain evidence `18257306809`; process-death evidence `18256362189`.
+- The build-evidence package identifies merge-ref source commit `5c96f527d4f9f44168718bc3b56f334510377927`; the workflow run itself is attached to PR head `45188bb71a70faed867ea28df8ac4eb58080a42a`. Keep those identifiers distinct.
+
+### Documentation follow-up and remaining gates
+- This milestone correction supersedes the earlier paragraph that claimed the pairing UI and task UI were absent. It does not change source code.
+- The documentation correction creates a new branch head after validation snapshot `45188bb...`; rerun Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the resulting final SHA before integration.
+- No formal independent **APPROVED** security review is recorded on the final source head; the historical review is COMMENTED on `fb6fb888ec6b308be1451ddea5df03a8332b3397`. Obtain a fresh independent review anchored to the final SHA.
+- Owner Galaxy S23 UI/device acceptance remains pending. CI APKs are DEBUG_TEST_ONLY and must not replace protected Build380.
+- All 21 PR #349 changed paths overlap PR #283 (55 changed paths). Preserve #283; no wholesale merge, rebase or cherry-pick is approved.
+- Keep PR #349 draft. No merge, release signing, Build380 replacement or production readiness is claimed.
