@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T16:15:00Z",
+  "updated_at_utc": "2026-12-30T16:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -162,42 +162,45 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
+    "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
     "code_head_before_ledger_commit": "15f6063d1e2a762aef7579b2fde27e61e173f574",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
-    "status": "EXACT_HEAD_CHECKS_PASSED_DOC_SYNC_REVALIDATION_REQUIRED",
+    "status": "BLOCKED",
     "ahead_behind": {
-      "ahead": 52,
+      "ahead": 67,
       "behind": 0
     },
     "changed_files": 12,
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "success",
-        "run_id": "52781883458",
-        "job_id": "163372770207",
-        "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
-        "workflow_path": ".github/workflows/build.yml"
+        "status": "failure",
+        "run_id": "52786914295",
+        "job_id": "163389869093",
+        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
+        "workflow_path": ".github/workflows/build.yml",
+        "finding": "Stopped at ci/check_agent_state.py: active_integration_candidate.status unsupported; Gradle tests/build not reached."
       },
       {
         "name": "Docs Hygiene",
-        "status": "success",
-        "run_id": "52781883405",
-        "job_id": "163372590356",
-        "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
-        "workflow_path": ".github/workflows/docs-hygiene.yml"
+        "status": "failure",
+        "run_id": "52786914291",
+        "job_id": "163389869432",
+        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
+        "workflow_path": ".github/workflows/docs-hygiene.yml",
+        "finding": "Top dated checkpoint headings and first checkpoint fact synchronization failed."
       },
       {
         "name": "Agent Continuity",
-        "status": "success",
-        "run_id": "52781883378",
-        "job_id": "163372592319",
-        "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
-        "workflow_path": ".github/workflows/agent-continuity.yml"
+        "status": "failure",
+        "run_id": "52786914289",
+        "job_id": "163389870596",
+        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "finding": "Stopped at ci/check_agent_state.py: active_integration_candidate.status unsupported."
       }
     ],
     "owner_gates": [
@@ -208,8 +211,8 @@
         "reason": "No independent review submissions on current PR #348 at the 2026-12-30 live check."
       }
     ],
-    "next": "After documentation commits, rerun exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the resulting SHA; update PR description and obtain fresh independent review/approval before merge consideration.",
-    "last_checked_at": "2026-12-30T16:15:00Z",
+    "next": "Repair the dated handoff/roadmap checkpoint and allowed candidate status; rerun Android Full/Lite, Docs Hygiene and Agent Continuity on the new exact head. Then request independent review.",
+    "last_checked_at": "2026-12-30T16:30:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
@@ -275,6 +278,30 @@
         "run_id": "52144965078",
         "workflow_path": ".github/workflows/agent-continuity.yml",
         "status": "success"
+      },
+      {
+        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
+        "run_id": "52786914295",
+        "job_id": "163389869093",
+        "workflow_path": ".github/workflows/build.yml",
+        "status": "failure",
+        "finding": "Pre-Gradle source verification rejected active_integration_candidate.status; no Gradle tests/build were run."
+      },
+      {
+        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
+        "run_id": "52786914291",
+        "job_id": "163389869432",
+        "workflow_path": ".github/workflows/docs-hygiene.yml",
+        "status": "failure",
+        "finding": "Active checkpoint headings missing required dated forms and facts did not match agent-state."
+      },
+      {
+        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
+        "run_id": "52786914289",
+        "job_id": "163389870596",
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "status": "failure",
+        "finding": "Agent-state validation rejected unsupported active_integration_candidate.status."
       }
     ],
     "commits": 64
@@ -996,7 +1023,7 @@
     "PR #337/#344/#346/#347 require current-main reconciliation; old-base checks are historical.",
     "Build380 must remain untouched; Build396 DEBUG_TEST_ONLY is not owner-device accepted."
   ],
-  "next_action": "Finish PR #349 exact-head Android Full/Lite and process-death validation. Then selectively port PR #234's unique Bluetooth status BLUETOOTH_CONNECT guard and tests onto a clean current-main branch; SMS dispatch is already integrated on main, so do not merge PR #234 wholesale. Keep PRs draft pending independent review and owner device acceptance; preserve Build380.",
+  "next_action": "Repair PR #348 active checkpoint headings and agent-state candidate status to current exact head 46eb1f363ba3cc742516098adcf6428d6116b8bc, then rerun Android Full/Lite, Docs Hygiene and Agent Continuity; obtain fresh independent review before merge consideration.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -1164,7 +1191,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Obtain independent review/approval for #337, #344 and #345, plus independent security approval for #346. Keep #346 draft/disabled pending owner Gemini credential authorization and billing verification. Selectively port #283 Jarvis/A2A UI to a clean current-main branch. Complete independent privacy review and Galaxy S23 acceptance for #332. Preserve Build380.",
+  "next": "Repair PR #348 active checkpoint headings and agent-state candidate status to current exact head 46eb1f363ba3cc742516098adcf6428d6116b8bc, then rerun Android Full/Lite, Docs Hygiene and Agent Continuity; obtain fresh independent review before merge consideration.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2920,9 +2947,9 @@
     "interpretation": "No eligible independent approval is visible for the current candidates. Comments or resolved inline threads are not approvals. Do not merge based on prior comments alone."
   },
   "latest_owner_update": {
-    "date": "2026-12-29",
-    "summary": "Verified PR #234 is stale/diverged and not mergeable; current main already contains the safer owner-session-bound SMS dispatch and tests. Identified the unique unported Bluetooth status permission guard and recorded a selective current-main port as the next SMS/integration action after PR #349 validation. PR #349 exact endpoint pairing hardening is committed and current-head Android/process-death gates are running.",
-    "exact_head_validation": "PR #349 head 06a6f4dd Docs Hygiene 52649338508 and Agent Continuity 52649338499 passed; Android 52649338494 and process-death 52649338497 remain in progress. PR #348 ledger head 91a3454 Docs Hygiene 52649663123 and Agent Continuity 52649663094 passed; Android 52649663238 remains in progress."
+    "date": "2026-12-30",
+    "summary": "Live PR #348 advanced to 46eb1f363ba3cc742516098adcf6428d6116b8bc. Exact-head Android, Docs Hygiene and Agent Continuity all failed at documentation/agent-state preflight; Android Gradle tests/build did not run. Correct the checkpoint headings and candidate status, rerun all three exact-head checks, then obtain independent review. PR remains unmerged.",
+    "exact_head_validation": "Android 52786914295/job 163389869093 FAILURE before Gradle; Docs Hygiene 52786914291/job 163389869432 FAILURE on dated checkpoint headings/fact sync; Agent Continuity 52786914289/job 163389870596 FAILURE on unsupported candidate status."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -3026,7 +3053,7 @@
       "status": "DRAFT_DIVERGENT_OLD_FEATURE_BASE_SELECTIVE_PORT_REQUIRED",
       "ahead": 543,
       "behind": 7,
-      "owner_confirmation": "No attributable current FreeAI audit branch, commit, PR or report was found. Historical FreeAI-named branches are not evidence of this assignment. Owner-directed audit instructions were posted in PR #320 comment 8125964210.",
+      "owner_confirmation": "Current refreshed external-agent assignment is PR #320 comment 8187166811; no attributable FreeAI/OpenHands branch or report is evidenced.",
       "next_action": "Preserve the divergent branch and unique UI/A2A work. Do not merge wholesale or duplicate #349. Wait for attributable FreeAI audit evidence before assigning an isolated UI fix.",
       "main_comparison": {
         "ahead": 1214,
@@ -3034,8 +3061,8 @@
         "changed_files": 201
       },
       "overlap_with_pr349": {
-        "shared_files": 18,
-        "pr349_total_files": 18
+        "shared_files": 21,
+        "pr349_total_files": 21
       },
       "coordination_comment": 8126093681
     },
@@ -3417,18 +3444,30 @@
     },
     {
       "pr": 348,
-      "head_sha": "434582162a3ef1ffce0b0c3029605250755195e7",
+      "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "REVALIDATION_PENDING_AFTER_FINAL_DOCS_REFRESH",
-      "ahead": 30,
+      "status": "BLOCKED_DOCS_AND_LEDGER_PREFLIGHT_FAILURES",
+      "ahead": 67,
       "behind": 0,
-      "next_action": "Reopen PR to trigger fresh exact-head checks on this head; then request independent review.",
+      "next_action": "Repair active checkpoint headings and candidate status; rerun all three exact-head checks and request independent review.",
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
-        "android": "pending",
-        "docs": "pending",
-        "continuity": "pending"
+        "android": {
+          "status": "failure",
+          "run_id": "52786914295",
+          "job_id": "163389869093"
+        },
+        "docs": {
+          "status": "failure",
+          "run_id": "52786914291",
+          "job_id": "163389869432"
+        },
+        "continuity": {
+          "status": "failure",
+          "run_id": "52786914289",
+          "job_id": "163389870596"
+        }
       }
     },
     {
