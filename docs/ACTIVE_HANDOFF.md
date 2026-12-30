@@ -2,19 +2,18 @@
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
 
-**Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, current PR branch tip `ea0bf0af8a3299ccc7bd4383e728fcecb5bb20e4`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 76 commits ahead / 0 behind, 12 changed files. Last checkpoint with successful Docs Hygiene and Agent Continuity: `65824dcbc4951128b5bae0fe52b65688d7880949`. Candidate code baseline before documentation-only audit commits: `15f6063d1e2a762aef7579b2fde27e61e173f574`.
+**Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, last verified branch tip before this documentation refresh `828cf69b8a10ff6d36892f0e4a9e25ec072e2850`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 80 commits ahead / 0 behind, 12 changed files. Last checkpoint with successful Docs Hygiene and Agent Continuity evidence in the candidate ledger: `65824dcbc4951128b5bae0fe52b65688d7880949`. Candidate code baseline before documentation-only audit commits: `15f6063d1e2a762aef7579b2fde27e61e173f574`.
 
 ## PR #348 exact-head evidence
-- On checkpoint `65824dcbc4951128b5bae0fe52b65688d7880949`: Docs Hygiene `52791232952`, job `163404706446` — **SUCCESS**; Agent Continuity `52791233017`, job `163404705735` — **SUCCESS**.
-- Android Full/Lite `52791232917` was **CANCELLED** after a later documentation-only commit superseded its PR merge ref. Do not carry it forward as IN_PROGRESS or SUCCESS.
-- On subsequent branch tip `a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b`: Docs Hygiene `52791834882`, job `163406798383`, **FAILURE** because agent-state still marked the cancelled Android run as active; Agent Continuity `52791834453` **SUCCESS**; Android `52791834566` was pending at the last observation.
-- The ledger now marks the old Android result **unverified** and records the failed preflight as historical. Fresh exact-head checks are required on the current PR branch tip `ea0bf0af8a3299ccc7bd4383e728fcecb5bb20e4`; no run records had yet been returned for that tip at the last check.
+- On branch tip `828cf69b8a10ff6d36892f0e4a9e25ec072e2850`: Docs Hygiene run `52792216634`, job `163408114014` — **SUCCESS**; Agent Continuity run `52792216627`, job `163408114157` — **SUCCESS**.
+- Android Full/Lite run `52792216636`, job `163408295200` — **IN PROGRESS** in Full/Lite unit tests, Android Lint and APK assembly.
+- Prior Android run `52791232917` on checkpoint `65824dcbc...` was **CANCELLED** after a later docs-only commit superseded its PR merge ref. The intermediate Docs Hygiene failure `52791834882` was caused by the stale cancelled-run record; it has been corrected and is preserved as historical evidence.
 
 ## Current related workstreams
-- PR #349 current head `50e353378ac7f9f08cffe934bf2bff7f376885ce`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 31 ahead / 0 behind, 21 changed files. Docs Hygiene `52789708049` and Agent Continuity `52789708082` passed; Android Full/Lite `52789708168` and process-death/no-replay `52789708114` are in progress. One COMMENTED review exists only on historical head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; no fresh APPROVED review exists. Owner Galaxy S23 acceptance pending. Preserve #283; do not merge #349 wholesale.
+- PR #349 current head `50e353378ac7f9f08cffe934bf2bff7f376885ce`, 31 ahead / 0 behind, 21 changed files. Docs Hygiene `52789708049`, Agent Continuity `52789708082`, and process-death/no-replay `52789708114` all **PASSED**. Android Full/Lite `52789708168`, job `163399453061`, remains **IN PROGRESS** in tests/lint/APK assembly. One COMMENTED review exists only on historical head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; fresh independent APPROVED security review and owner Galaxy S23 acceptance remain pending. Preserve #283; do not merge #349 wholesale.
 
 ## PR #348 status and next action
-**NOT COMPLETE.** PR #348 remains OPEN / DRAFT / unmerged, with no independent review submissions. Verify the fresh Android Full/Lite, Docs Hygiene and Agent Continuity runs on current tip `ea0bf0af8a3299ccc7bd4383e728fcecb5bb20e4`; then request independent review/approval. Build396 remains DEBUG_TEST_ONLY. No mainline merge, release signing, or Build380 change is authorized or claimed.
+**PARTIAL VALIDATION PASS / NOT COMPLETE.** PR #348 remains OPEN / DRAFT / unmerged; no independent review submissions exist. Verify Android Full/Lite on the current tip and rerun exact-head checks after this documentation refresh. Then request independent review/approval. Build396 remains DEBUG_TEST_ONLY. No mainline merge, release signing, or Build380 change is authorized or claimed.
 
 
 ---
