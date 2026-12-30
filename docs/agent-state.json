@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T00:53:30Z",
+  "updated_at_utc": "2026-12-30T16:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -162,13 +162,13 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
-    "code_head_before_ledger_commit": "ca8cd2d59f2a15d9b2deb1ff12374510616780a6",
+    "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
+    "code_head_before_ledger_commit": "15f6063d1e2a762aef7579b2fde27e61e173f574",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "EXACT_HEAD_CHECKS_PASSED_DOC_SYNC_REVALIDATION_REQUIRED",
     "ahead_behind": {
       "ahead": 52,
       "behind": 0
@@ -178,23 +178,25 @@
       {
         "name": "Android Full/Lite CI",
         "status": "success",
-        "run_id": "52144965082",
-        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
-        "workflow_path": ".github/workflows/build.yml",
-        "job_id": "161242336768"
+        "run_id": "52781883458",
+        "job_id": "163372770207",
+        "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
+        "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "run_id": "52144965130",
-        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
+        "run_id": "52781883405",
+        "job_id": "163372590356",
+        "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "run_id": "52144965078",
-        "head_sha": "ebd9f486863d30bc926546ced76d145e814b2713",
+        "run_id": "52781883378",
+        "job_id": "163372592319",
+        "head_sha": "15f6063d1e2a762aef7579b2fde27e61e173f574",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -203,11 +205,11 @@
         "name": "independent_review_approval",
         "status": "PENDING",
         "pr": 348,
-        "reason": "No submitted reviews or inline review threads were present at the 2026-12-28 check. Independent review and approval remain required."
+        "reason": "No independent review submissions on current PR #348 at the 2026-12-30 live check."
       }
     ],
-    "next": "Exact-head Android Full/Lite, Docs Hygiene and Agent Continuity passed on ebd9f486. Obtain independent review and approval; do not merge without it.",
-    "last_checked_at": "2026-12-28T05:18:00Z",
+    "next": "After documentation commits, rerun exact-head Android Full/Lite, Docs Hygiene and Agent Continuity on the resulting SHA; update PR description and obtain fresh independent review/approval before merge consideration.",
+    "last_checked_at": "2026-12-30T16:15:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
@@ -274,7 +276,8 @@
         "workflow_path": ".github/workflows/agent-continuity.yml",
         "status": "success"
       }
-    ]
+    ],
+    "commits": 64
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -4163,5 +4166,60 @@
     "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
+  },
+  "related_workstreams_current": {
+    "pr349": {
+      "head_sha": "45188bb71a70faed867ea28df8ac4eb58080a42a",
+      "status": "DOCS_AND_CONTINUITY_SUCCESS_ANDROID_AND_PROCESS_DEATH_IN_PROGRESS",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "run_id": "52786327461",
+          "status": "in_progress"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "run_id": "52786327535",
+          "status": "in_progress"
+        },
+        {
+          "name": "Docs Hygiene",
+          "run_id": "52786327464",
+          "status": "success"
+        },
+        {
+          "name": "Agent Continuity",
+          "run_id": "52786327439",
+          "status": "success"
+        }
+      ],
+      "draft": true,
+      "independent_approved_review": false,
+      "owner_galaxy_s23_acceptance": "PENDING",
+      "changed_files": 21
+    },
+    "pr283": {
+      "head_sha": "e8218b77dc980782f126098adcf6428d6116b8bc",
+      "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+      "changed_files": 55,
+      "overlap_with_pr349": 21,
+      "disposition": "PRESERVE_DO_NOT_MERGE_WHOLESALE"
+    }
+  },
+  "external_agent_assignments_current": {
+    "source_pr": 320,
+    "source_comment_id": "8187166811",
+    "supersedes_comment_id": "8125964210",
+    "freeai": {
+      "branch": "agent/freeai-android-ui-audit-20261229",
+      "branch_search": "NO_MATCH",
+      "status": "UNVERIFIED_NO_EVIDENCE"
+    },
+    "openhands": {
+      "branch": "agent/openhands-runtime-audit-20261229",
+      "branch_search": "NO_MATCH",
+      "status": "UNVERIFIED_NO_EVIDENCE"
+    },
+    "note": "Assignments remain open; do not infer agent progress without branch/commit/report evidence."
   }
 }
