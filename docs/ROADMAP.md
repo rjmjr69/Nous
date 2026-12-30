@@ -6,6 +6,11 @@ Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; active integration candida
 
 Current source head `06a6f4ddedf782c976647e6ed0b2983cc76b8933`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 24 ahead / 0 behind. Pairing binds the canonical full selected endpoint URL plus card fingerprint; same-origin path substitution is rejected. Encrypted pairing schema version 2 fails closed on old/unverified records. Docs Hygiene `52649338508` and Agent Continuity `52649338499` passed; Android Full/Lite `52649338494` and process-death `52649338497` remain in progress. Keep PR #349 draft pending all exact-head checks, independent review and Galaxy S23 acceptance.
 
+## SMS/Bluetooth child disposition
+
+PR #234 (`integration/android-permission-safety-build381-20261217`) is stale/diverged: head `eaf3da9a615df7681999880fda18c19eb0a2c8d8`, base `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc`, 118 ahead / 49 behind current main, mergeable=false. Its old checks passed but are not current-main evidence. The SMS safety core is already present on main with newer owner-session-bound dispatch, normalization and tests. The unique remaining item is the Bluetooth status permission guard: current main reads `BluetoothAdapter.name` without a `BLUETOOTH_CONNECT` check, while PR #234 gates adapter inspection on API 31+ permission. Selectively port that guard and tests after PR #349 validation; do not merge #234 wholesale.
+
+
 ---
 
 # Live integration update — 2026-12-28T05:18:00Z

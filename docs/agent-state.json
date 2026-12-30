@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T00:52:00Z",
+  "updated_at_utc": "2026-12-30T00:53:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -993,7 +993,7 @@
     "PR #337/#344/#346/#347 require current-main reconciliation; old-base checks are historical.",
     "Build380 must remain untouched; Build396 DEBUG_TEST_ONLY is not owner-device accepted."
   ],
-  "next_action": "Obtain independent review/approval for current-main PRs #348, #349, #350 and #351. OpenHands must audit issue #249's callback/account identity/key-lifetime gaps without editing #350-owned ProviderAccountLinker.kt or #351-owned pricing files; then receive one isolated fix. FreeAI must deliver its Android/UI audit before one isolated UI fix. Preserve Build380; arrange owner Galaxy S23 acceptance for Build396 and #349 when appropriate. Do not merge, sign, release, change secrets/protections, or overwrite another branch.",
+  "next_action": "Finish PR #349 exact-head Android Full/Lite and process-death validation. Then selectively port PR #234's unique Bluetooth status BLUETOOTH_CONNECT guard and tests onto a clean current-main branch; SMS dispatch is already integrated on main, so do not merge PR #234 wholesale. Keep PRs draft pending independent review and owner device acceptance; preserve Build380.",
   "mainline_artifacts": {
     "build": "Build396",
     "source_commit": "b8192b8c1cf5da12113d2c55caa4c494c48263b3",
@@ -2917,9 +2917,9 @@
     "interpretation": "No eligible independent approval is visible for the current candidates. Comments or resolved inline threads are not approvals. Do not merge based on prior comments alone."
   },
   "latest_owner_update": {
-    "date": "2026-12-27",
-    "summary": "Verified Build396 exact-main artifacts and hashes. Reconciled PR #348–#351 exact-head checks. Corrected stale FreeAI attribution and confirmed no new FreeAI/OpenHands audit execution. Quantified PR #283/#349 collision: all 18 #349 changed files overlap #283's 201-file, 1,214-ahead/34-behind diff. Rechecked issue #252 source fix with test/device gates outstanding. Re-audited issue #249 against current OpenRouter OAuth docs: custom callback, missing user_id persistence, unbounded key defaults and misleading zero-limit guidance remain. Rechecked Free Only route guard and its tests; chat path retains allowlist, zero-price caps, BYOK confirmation and paid/unknown blocking.",
-    "exact_head_validation": "PR #348 code head ca8cd2d Android/Docs/Continuity passed; docs checkpoint 84cac7d Docs Hygiene and Agent Continuity passed while Android run 52144096171 was still in progress. #349 Android/Process-death/Docs/Continuity passed on fb6fb888; #350 Android/Docs/Continuity passed on 99a9795; #351 Android/Docs/Continuity passed on 7ec3c3f."
+    "date": "2026-12-29",
+    "summary": "Verified PR #234 is stale/diverged and not mergeable; current main already contains the safer owner-session-bound SMS dispatch and tests. Identified the unique unported Bluetooth status permission guard and recorded a selective current-main port as the next SMS/integration action after PR #349 validation. PR #349 exact endpoint pairing hardening is committed and current-head Android/process-death gates are running.",
+    "exact_head_validation": "PR #349 head 06a6f4dd Docs Hygiene 52649338508 and Agent Continuity 52649338499 passed; Android 52649338494 and process-death 52649338497 remain in progress. PR #348 ledger head 91a3454 Docs Hygiene 52649663123 and Agent Continuity 52649663094 passed; Android 52649663238 remains in progress."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -3427,6 +3427,50 @@
         "docs": "pending",
         "continuity": "pending"
       }
+    },
+    {
+      "pr": 234,
+      "branch": "integration/android-permission-safety-build381-20261217",
+      "head": "eaf3da9a615df7681999880fda18c19eb0a2c8d8",
+      "base": "main",
+      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+      "ahead_behind": {
+        "ahead": 118,
+        "behind": 49
+      },
+      "mergeable": false,
+      "status": "STALE_DIVERGED_SMS_CORE_PRESENT_ON_MAIN_BLUETOOTH_GUARD_UNPORTED",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "run_id": "50199626661",
+          "head_sha": "eaf3da9a615df7681999880fda18c19eb0a2c8d8",
+          "workflow_path": ".github/workflows/build.yml"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "success",
+          "run_id": "50199626639",
+          "head_sha": "eaf3da9a615df7681999880fda18c19eb0a2c8d8",
+          "workflow_path": ".github/workflows/agent-process-death.yml"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "run_id": "50199626685",
+          "head_sha": "eaf3da9a615df7681999880fda18c19eb0a2c8d8",
+          "workflow_path": ".github/workflows/docs-hygiene.yml"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "run_id": "50199626697",
+          "head_sha": "eaf3da9a615df7681999880fda18c19eb0a2c8d8",
+          "workflow_path": ".github/workflows/agent-continuity.yml"
+        }
+      ],
+      "next_action": "Do not merge or wholesale-port this divergent branch. SMS core is already on current main; selectively port the unique Bluetooth status permission guard and regression tests onto a clean current-main branch after PR #349 exact-head gates finish."
     }
   ],
   "latest_connected_agent_parent_sync": {

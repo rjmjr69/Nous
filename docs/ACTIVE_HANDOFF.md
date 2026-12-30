@@ -8,6 +8,13 @@
 - Regression coverage added in `A2aAgentPairingStoreTest`; milestone documentation updated. Exact-head Docs Hygiene run `52649338508` and Agent Continuity run `52649338499` passed. Android Full/Lite run `52649338494` and process-death/no-replay run `52649338497` are still running.
 - PR #349 remains draft. Independent security/code review and owner Galaxy S23 acceptance remain pending; no merge, signing or release is claimed. Build380 remains untouched.
 
+## SMS/Bluetooth integration child disposition
+- PR #234 branch `integration/android-permission-safety-build381-20261217`, head `eaf3da9a615df7681999880fda18c19eb0a2c8d8`, base `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc`; compared with current main `112e4dbe94bca51975d0beaebeabbab14a146a21`: 118 ahead / 49 behind, mergeable=false. Its old exact-head CI passed (Android `50199626661`, process-death `50199626639`, Docs `50199626685`, Continuity `50199626697`), but those results do not validate current main.
+- SMS core is already present on current main: `SmsAccessPolicy`, owner-session-bound `SmsActionDispatcher`, MainActivity confirmation/permission flow, and `SmsActionDispatcherTest`. Current main's dispatcher includes safer recipient normalization and body trimming than the stale PR #234 version. Do not merge or wholesale port #234.
+- One unique Bluetooth status safeguard remains unported: current-main `DeviceCapabilities` reads `BluetoothAdapter.name` without checking `BLUETOOTH_CONNECT`; the PR #234 version gates adapter inspection on API 31+ permission and catches failures. Android's API reference documents `BLUETOOTH_CONNECT` for `getName()` on Android 12/API 31+ (https://developer.android.com/reference/kotlin/android/bluetooth/BluetoothAdapter).
+- Next after PR #349's current exact-head gates: selectively port the Bluetooth status permission gate and regression tests onto a clean current-main branch. Keep PR #234 preserved as historical source; do not touch Build380.
+
+
 ---
 
 # Live checkpoint — 2026-12-28T05:18:00Z
