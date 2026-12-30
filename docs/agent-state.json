@@ -186,7 +186,7 @@
         "name": "Docs Hygiene",
         "status": "success",
         "run_id": "52791232952",
-        "job_id": "163404947945",
+        "job_id": "163404706446",
         "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
@@ -195,7 +195,8 @@
         "status": "success",
         "run_id": "52791233017",
         "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
-        "workflow_path": ".github/workflows/agent-continuity.yml"
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "job_id": "163404705735"
       }
     ],
     "owner_gates": [
@@ -3817,7 +3818,7 @@
     },
     {
       "pr": 348,
-      "head_sha": "a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b",
+      "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
       "status": "DOCS_FRESHNESS_FAILED_STALE_CANCELLED_ANDROID_RECORD; CONTINUITY_PASSED; FRESH_ANDROID_PENDING",
@@ -3827,20 +3828,21 @@
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
         "android": {
-          "status": "pending",
-          "run_id": 52791834566
+          "status": "unverified",
+          "reason": "Run 52791232917 on this checkpoint was cancelled when a later documentation-only commit superseded the PR merge ref."
         },
         "docs": {
-          "status": "failure",
-          "run_id": 52791834882,
-          "job_id": 163406798383
+          "status": "success",
+          "run_id": 52791232952,
+          "job_id": 163404706446
         },
         "continuity": {
           "status": "success",
-          "run_id": 52791834453
+          "run_id": 52791233017,
+          "job_id": 163404705735
         }
       },
-      "branch_tip": "a585b468f7441d21b5bae0fe52b65688d7880949"
+      "branch_tip": "ea0bf0af8a3299ccc7bd4383e728fcecb5bb20e4"
     }
   ],
   "contributor_attribution": {
