@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-28T05:18:00Z",
+  "updated_at_utc": "2026-12-30T00:51:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -439,44 +439,44 @@
     {
       "pr": 349,
       "branch": "feature/a2a-agent-workspace-current-main-20261227",
-      "head": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+      "head": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
       "ahead_behind": {
-        "ahead": 21,
+        "ahead": 24,
         "behind": 0
       },
-      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PROCESS_DEATH_PASSED_DRAFT_REVIEW_PENDING",
+      "status": "EXACT_HEAD_VALIDATION_QUEUED_AFTER_ENDPOINT_PINNING_FIX",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "success",
-          "run_id": "52061713347",
-          "job_id": "160976045850",
-          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "status": "queued",
+          "run_id": "52649338494",
+          "job_id": "162930471038",
+          "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
           "workflow_path": ".github/workflows/build.yml"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "success",
-          "run_id": "52061713290",
-          "job_id": "160976045566",
-          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "status": "queued",
+          "run_id": "52649338497",
+          "job_id": "162930471138",
+          "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
           "workflow_path": ".github/workflows/agent-process-death.yml"
         },
         {
           "name": "Docs Hygiene",
-          "status": "success",
-          "run_id": "52061713355",
-          "job_id": "160976045796",
-          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "status": "queued",
+          "run_id": "52649338508",
+          "job_id": "162930470602",
+          "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
           "workflow_path": ".github/workflows/docs-hygiene.yml"
         },
         {
           "name": "Agent Continuity",
-          "status": "success",
-          "run_id": "52061713289",
-          "job_id": "160976045990",
-          "head_sha": "fb6fb888ec6b308be1451ddea5df03a8332b3397",
+          "status": "queued",
+          "run_id": "52649338499",
+          "job_id": "162930470774",
+          "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
           "workflow_path": ".github/workflows/agent-continuity.yml"
         }
       ],
@@ -485,7 +485,7 @@
         "Owner Galaxy S23 UI acceptance; CI is not device acceptance.",
         "Preserve Build380; CI APKs are not owner-install replacements."
       ],
-      "next": "Obtain independent security/code review on fb6fb888; resolve findings and rerun exact-head gates if changed; then request approval and owner Galaxy S23 acceptance."
+      "next": "Verify the exact-endpoint pairing regression and all four queued exact-head checks. Keep draft; independent security/code review and Galaxy S23 acceptance remain required."
     },
     {
       "pr": 195,

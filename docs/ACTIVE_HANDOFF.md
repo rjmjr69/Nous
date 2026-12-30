@@ -1,3 +1,14 @@
+# Live checkpoint — 2026-12-30T00:51:00Z
+
+## PR #349 A2A endpoint-pairing hardening
+- Current-main branch `feature/a2a-agent-workspace-current-main-20261227`, exact head `06a6f4ddedf782c976647e6ed0b2983cc76b8933`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 24 ahead / 0 behind.
+- Closed a pairing-integrity gap: encrypted pairing previously keyed the card fingerprint plus origin only, so a same-origin changed endpoint path could inherit the pairing if a profile was altered after discovery. Pairing now pins the canonical full selected endpoint URL and fingerprint; the encrypted registry schema is version 2 and fails closed on older/unverified records.
+- Added regression `pairingIsBoundToExactCardFingerprintAndEndpoint` coverage for same-origin path substitution. Updated `docs/A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md`.
+- Exact-head checks queued: Android Full/Lite run `52649338494` (job `162930471038`); process-death/no-replay `52649338497` (job `162930471138`); Docs Hygiene `52649338508` (job `162930470602`); Agent Continuity `52649338499` (job `162930470774`). No results are claimed yet.
+- PR remains draft. Independent security review, owner Galaxy S23 acceptance, production signing and release remain outstanding. Build380 remains untouched.
+
+---
+
 # Live checkpoint — 2026-12-28T05:18:00Z
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). Integrated app baseline: **Build396 / 1.10.342 / versionCode 396**. Exact-main Android Full/Lite `52052733399`, Docs Hygiene `52052733371`, Agent Recovery Snapshot `52052733363`, process-death/no-replay `52052733415`, and Agent Continuity `52052733358` passed on this exact SHA. Build380 remains the protected owner installation. Build396 is DEBUG_TEST_ONLY; no production release or Build396 owner-device acceptance is claimed.

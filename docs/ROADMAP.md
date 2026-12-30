@@ -1,3 +1,11 @@
+# 2026-12-29 A2A endpoint-pairing hardening
+
+PR #349 current-main branch head `06a6f4ddedf782c976647e6ed0b2983cc76b8933` (base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 24 ahead / 0 behind). Pairing now binds the exact canonical selected endpoint URL as well as the Agent Card fingerprint; same-origin path substitution is rejected. Encrypted pairing schema is version 2 and old/unverified records fail closed. Regression coverage is in `A2aAgentPairingStoreTest`; milestone documentation is updated.
+
+Exact-head validation is queued: Android `52649338494`, process-death `52649338497`, Docs `52649338508`, Continuity `52649338499`. Keep #349 draft pending exact-head results, independent security/code review and owner Galaxy S23 acceptance. Preserve Build380.
+
+---
+
 # Live integration update — 2026-12-28T05:18:00Z
 
 Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; integrated application **Build396 / 1.10.342 / versionCode 396**. Exact-main Android `52052733399`, Docs `52052733371`, Recovery Snapshot `52052733363`, process-death `52052733415` and Continuity `52052733358` passed. Full/Lite debug artifacts are tied to this exact main SHA and independently hash-verified. They are DEBUG_TEST_ONLY, not production-signed or device accepted. Preserve Build380.
