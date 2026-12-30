@@ -18,6 +18,7 @@ class AndroidPermissionUsagePolicyTest {
         assertTrue(SmsAccessPolicy.shouldRequestReadPermission(defaultAssistantRoleHeld = true, readSmsPermissionGranted = false))
         assertFalse(SmsAccessPolicy.shouldRequestReadPermission(defaultAssistantRoleHeld = true, readSmsPermissionGranted = true))
     }
+
     @Test
     fun bluetoothAdapterStateRequiresConnectPermissionOnAndroid12AndLater() {
         assertTrue(BluetoothStatusAccessPolicy.canReadAdapterState(apiLevel = 30, hasConnectPermission = false))
@@ -26,5 +27,4 @@ class AndroidPermissionUsagePolicyTest {
         assertFalse(BluetoothStatusAccessPolicy.canReadAdapterState(apiLevel = 35, hasConnectPermission = false))
         assertTrue(BluetoothStatusAccessPolicy.canReadAdapterState(apiLevel = 35, hasConnectPermission = true))
     }
-
 }
