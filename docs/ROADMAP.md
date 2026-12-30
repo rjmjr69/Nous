@@ -1,4 +1,4 @@
-# Live integration update — 2026-12-30T00:51:45Z
+# Live integration update — 2026-12-30T00:52:00Z
 
 Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; active integration candidate PR #348 has recorded code head `ebd9f486863d30bc926546ced76d145e814b2713` (the branch contains later ledger-only commits). Integrated application **Build396 / 1.10.342 / versionCode 396**. Build396 is DEBUG_TEST_ONLY; preserve Build380.
 
