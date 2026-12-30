@@ -11,7 +11,7 @@
 - Earlier failures on `46eb1f363ba3cc74251605bab6f5999ae5138654` are retained as historical preflight failures. They are superseded by the current head's passing Docs Hygiene and Agent Continuity runs and its running Android workflow.
 
 ## Current related workstreams
-- PR #349 current head `45188bb71a70faed867ea28df8ac4eb58080a42a`; Docs Hygiene `52786327464` and Agent Continuity `52786327439` passed; Android Full/Lite `52786327461` and process-death/no-replay `52786327535` were last observed in progress. Keep #349 draft pending exact-head completion, independent APPROVED security review and owner Galaxy S23 acceptance.
+- PR #349 current head `50e353378ac7f9f08cffe934bf2bff7f376885ce`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 31 commits ahead / 0 behind, 21 changed files. Exact-head Docs Hygiene `52789708049` and Agent Continuity `52789708082` passed; Android Full/Lite `52789708168` and process-death/no-replay `52789708114` remain in progress. One COMMENTED review exists on historical head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; no fresh APPROVED review exists on current head. Owner Galaxy S23 acceptance remains pending. Preserve #283; do not merge #349 wholesale.
 - PR #283 current head `e8218b77dc980782f126098adcf6428d6116b8bc`, base `a787dcda3f553d82d45d89d251662c17b59766af`, 55 changed files. All 21 changed paths in #349's current file set overlap #283. Preserve #283 and do not merge/rebase/cherry-pick either PR wholesale.
 - External-agent assignment source is PR #320 comment `8187166811`; FreeAI and OpenHands remain UNVERIFIED / NO EVIDENCE until attributable branch, commit and report evidence appears.
 
