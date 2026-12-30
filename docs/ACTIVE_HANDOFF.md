@@ -2,25 +2,24 @@
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
 
-**Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, current head `46eb1f363ba3cc74251605bab6f5999ae5138654`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 67 commits ahead / 0 behind, 12 changed files. Previous documented head `15f6063d1e2a762aef7579b2fde27e61e173f574` and its successful checks are historical only.
+**Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, current head `e6a6a968b0c674af000836e20f9d59ecf5065c8b`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 67 commits ahead / 0 behind, 12 changed files. Candidate code head before ledger-only commits: `15f6063d1e2a762aef7579b2fde27e61e173f574`.
 
-## Exact-head validation — PR #348 head 46eb1f3
-- Android Full/Lite run `52786914295`, job `163389869093`: **FAILURE before Gradle**. Source verification stopped in `ci/check_agent_state.py` because `active_integration_candidate.status` used an unsupported state. No Android unit tests/build were run.
-- Agent Continuity run `52786914289`, job `163389870596`: **FAILURE** at the same agent-state status validation.
-- Docs Hygiene run `52786914291`, job `163389869432`: **FAILURE**. The top headings do not match the required dated checkpoint forms, and the first active checkpoint blocks do not contain the main SHA, active PR/head, Build396 and versionName facts matching agent-state.
-- These are documentation/ledger preflight failures, not product-test failures. Fix the checkpoint headings, synchronize the top handoff/roadmap/ledger, use an allowed candidate evidence state, then rerun all three exact-head checks.
+## Exact-head validation — PR #348 head e6a6a96
+- Docs Hygiene run `52787873637`, job `163393169690`: **SUCCESS**.
+- Agent Continuity run `52787873625`, job `163393170553`: **SUCCESS**.
+- Android Full/Lite run `52787873614`, job `163393169448`: **IN PROGRESS**. The job has passed the initial source/preflight stage; Gradle tests, lint and APK assembly have not yet completed. No Android pass or artifact is claimed.
+- Earlier failures on `46eb1f363ba3cc74251605bab6f5999ae5138654` are retained as historical preflight failures. They are superseded by the current head's passing Docs Hygiene and Agent Continuity runs and its running Android workflow.
 
 ## Current related workstreams
-- PR #349 current head `45188bb71a70faed867ea28df8ac4eb58080a42a`; Docs Hygiene `52786327464` and Agent Continuity `52786327439` passed; Android Full/Lite `52786327461` and process-death/no-replay `52786327535` were in progress at the last verified observation. Keep #349 draft pending its exact-head results, independent APPROVED security review and owner Galaxy S23 acceptance.
-- PR #283 current head `e8218b77dc980782f126098adcf6428d6116b8bc`, base `a787dcda3f553d82d45d89d251662c17b59766af`, 55 changed files. Every one of #349's 21 current changed paths overlaps #283. Preserve #283 and do not merge/rebase/cherry-pick either branch wholesale.
-- External-agent assignment source is PR #320 comment `8187166811`; FreeAI and OpenHands branches remain UNVERIFIED / NO EVIDENCE until attributable branch/commit/report evidence appears.
+- PR #349 current head `45188bb71a70faed867ea28df8ac4eb58080a42a`; Docs Hygiene `52786327464` and Agent Continuity `52786327439` passed; Android Full/Lite `52786327461` and process-death/no-replay `52786327535` were last observed in progress. Keep #349 draft pending exact-head completion, independent APPROVED security review and owner Galaxy S23 acceptance.
+- PR #283 current head `e8218b77dc980782f126098adcf6428d6116b8bc`, base `a787dcda3f553d82d45d89d251662c17b59766af`, 55 changed files. All 21 changed paths in #349's current file set overlap #283. Preserve #283 and do not merge/rebase/cherry-pick either PR wholesale.
+- External-agent assignment source is PR #320 comment `8187166811`; FreeAI and OpenHands remain UNVERIFIED / NO EVIDENCE until attributable branch, commit and report evidence appears.
 
 ## PR #348 status and next action
-**BLOCKED / NOT COMPLETE.** PR #348 remains open and unmerged. Correct this live checkpoint and agent-state schema, rerun Android Full/Lite, Docs Hygiene and Agent Continuity on the resulting exact head, refresh the PR description, and obtain a fresh independent review before merge consideration. No merge, release signing, or Build380 change is authorized or claimed.
+**EXACT-HEAD PARTIAL PASS / NOT COMPLETE.** PR #348 is open and unmerged; no review submissions exist on the live PR. Wait for Android Full/Lite run `52787873614` to finish, then verify its conclusion and artifacts. Once all exact-head checks pass, obtain fresh independent review/approval before merge consideration. No merge, release signing, or Build380 change is authorized or claimed.
+
 
 ---
-
-
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21` (PR #345 merge). **Active integration candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, recorded code candidate head `ebd9f486863d30bc926546ced76d145e814b2713` (the PR branch has later ledger-only commits). Integrated app: **Build396 / 1.10.342 / versionCode 396**. Build396 is DEBUG_TEST_ONLY, not production-signed or owner-device accepted. Preserve Build380.
 
 ## PR #349 A2A endpoint-pairing hardening
