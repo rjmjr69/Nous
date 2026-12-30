@@ -12,7 +12,7 @@ import java.security.MessageDigest
 /**
  * Encrypted owner pairing for A2A Agent Cards.
  *
- * Pairing pins the exact card fingerprint and selected endpoint origin. It does not grant
+ * Pairing pins the exact card fingerprint and canonical selected endpoint URL. It does not grant
  * blanket data-egress approval: every task send/status/cancel operation still requires a
  * fresh explicit approval and an unlocked owner session.
  */
@@ -42,7 +42,7 @@ class A2aAgentPairingStore(
             val approved = readRegistry()?.get(candidate.key) ?: return@synchronized false
             val now = System.currentTimeMillis()
             approved.approvedAtMillis in (now - MAX_APPROVAL_AGE_MILLIS)..now &&
-                approved.origin == candidate.origin &&
+                approved.endpointUrl == candidate.endpointUrl &&
                 approved.cardSha256 == candidate.cardSha256 &&
                 MessageDigest.isEqual(
                     approved.cardSha256.toByteArray(Charsets.US_ASCII),
@@ -61,14 +61,12 @@ class A2aAgentPairingStore(
 
     private fun A2aAgentCardPolicy.AgentCardProfile.toPairingEntry(): Pairing? {
         val fingerprint = cardSha256.takeIf { it.matches(Regex("[a-f0-9]{64}")) } ?: return null
-        val endpoint = runCatching { URI(selectedInterface.url) }.getOrNull() ?: return null
-        if (!endpoint.scheme.equals("https", true) || endpoint.host.isNullOrBlank() ||
-            endpoint.rawUserInfo != null || endpoint.rawQuery != null || endpoint.rawFragment != null
-        ) return null
-        val port = if (endpoint.port == -1) 443 else endpoint.port
-        val origin = "https://${endpoint.host.lowercase()}:$port"
-        val key = sha256("$origin\n$fingerprint")
-        return Pairing(key, origin, fingerprint, System.currentTimeMillis())
+        val endpointUrl = runCatching {
+            A2aAgentCardPolicy.validatePublicCardUrl(selectedInterface.url)
+        }.getOrNull() ?: return null
+        if (endpointUrl != selectedInterface.url) return null
+        val key = sha256("$endpointUrl\n$fingerprint")
+        return Pairing(key, endpointUrl, fingerprint, System.currentTimeMillis())
     }
 
     private fun readRegistry(): Map<String, Pairing>? {
@@ -76,7 +74,7 @@ class A2aAgentPairingStore(
         val encrypted = preferences.getString(KEY, null) ?: return emptyMap()
         return runCatching {
             val root = JSONObject(SecureKeyVault.decryptLocalData(appContext, PURPOSE, encrypted))
-            require(root.optInt("version") == 1)
+            require(root.optInt("version") == 2)
             val rows = root.optJSONArray("pairings") ?: JSONArray()
             require(rows.length() <= MAX_PAIRINGS)
             buildMap {
@@ -84,13 +82,15 @@ class A2aAgentPairingStore(
                     val row = rows.getJSONObject(index)
                     val pairing = Pairing(
                         key = row.getString("key"),
-                        origin = row.getString("origin"),
+                        endpointUrl = row.getString("endpointUrl"),
                         cardSha256 = row.getString("cardSha256"),
                         approvedAtMillis = row.getLong("approvedAtMillis")
                     )
                     require(pairing.key.matches(Regex("[a-f0-9]{64}")))
                     require(pairing.cardSha256.matches(Regex("[a-f0-9]{64}")))
-                    require(pairing.origin.startsWith("https://") && pairing.origin.length <= 512)
+                    require(pairing.endpointUrl.length <= 2_048)
+                    require(A2aAgentCardPolicy.validatePublicCardUrl(pairing.endpointUrl) == pairing.endpointUrl)
+                    require(pairing.key == sha256("${pairing.endpointUrl}\n${pairing.cardSha256}"))
                     require(pairing.approvedAtMillis > 0)
                     require(put(pairing.key, pairing) == null)
                 }
@@ -100,12 +100,12 @@ class A2aAgentPairingStore(
 
     private fun persist(pairings: Map<String, Pairing>): Boolean {
         val payload = JSONObject()
-            .put("version", 1)
+            .put("version", 2)
             .put("pairings", JSONArray().also { array ->
                 pairings.values.forEach { pairing ->
                     array.put(JSONObject()
                         .put("key", pairing.key)
-                        .put("origin", pairing.origin)
+                        .put("endpointUrl", pairing.endpointUrl)
                         .put("cardSha256", pairing.cardSha256)
                         .put("approvedAtMillis", pairing.approvedAtMillis))
                 }
@@ -128,7 +128,7 @@ class A2aAgentPairingStore(
                     .map { rows.getJSONObject(it) }
                     .singleOrNull { it.optString("key") == key }
                     ?: return@all false
-                actual.optString("origin") == expected.origin &&
+                actual.optString("endpointUrl") == expected.endpointUrl &&
                     actual.optString("cardSha256") == expected.cardSha256 &&
                     actual.optLong("approvedAtMillis") == expected.approvedAtMillis
             }
@@ -143,7 +143,7 @@ class A2aAgentPairingStore(
 
     private data class Pairing(
         val key: String,
-        val origin: String,
+        val endpointUrl: String,
         val cardSha256: String,
         val approvedAtMillis: Long
     )

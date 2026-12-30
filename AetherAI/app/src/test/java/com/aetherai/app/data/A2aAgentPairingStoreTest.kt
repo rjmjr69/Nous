@@ -57,6 +57,10 @@ class A2aAgentPairingStoreTest {
         assertTrue(store.approve(original, ownerConfirmed = true))
         assertTrue(store.isApproved(original))
         assertFalse(store.isApproved(profile(cardVersion = "1.1")))
+        val changedPath = original.copy(
+            selectedInterface = original.selectedInterface.copy(url = "https://agent.example.com/a2a/v2")
+        )
+        assertFalse("Same-origin path substitution must not inherit the pairing", store.isApproved(changedPath))
         assertTrue(store.revoke(original))
         assertFalse(store.isApproved(original))
     }

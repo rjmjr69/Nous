@@ -5,7 +5,7 @@
 Added encrypted `A2aAgentPairingStore` and `A2aTaskClient` as a bounded A2A 1.0 JSON-RPC transport using the Agent Card's selected `JSONRPC` / `1.0` interface:
 
 - `SendMessage`, `GetTask`, and `CancelTask` methods.
-- The pairing store persists exact Agent Card fingerprint and endpoint origin in encrypted app-private storage only after explicit owner confirmation. It supports owner-only exact-card verification and revocation, and verifies the exact encrypted registry contents after each committed write; corrupt or unverified state fails closed without overwriting the original ciphertext.
+- The pairing store persists exact Agent Card fingerprint and canonical selected endpoint URL in encrypted app-private storage only after explicit owner confirmation. It supports owner-only exact-card verification and revocation, and verifies the exact encrypted registry contents after each committed write; corrupt or unverified state fails closed without overwriting the original ciphertext.
 - Every task call requires an unlocked NOUS owner session, a matching persisted pairing, and a fresh explicit data-egress approval for every operation.
 - Sends only the explicit user task text; it does not attach chat history, files, location, or other inferred context.
 - Authentication is supplied per call; tokens are not persisted by this transport. Auth-required cards reject missing credentials.
@@ -16,7 +16,7 @@ Added encrypted `A2aAgentPairingStore` and `A2aTaskClient` as a bounded A2A 1.0 
 
 ## Regression coverage
 
-Added `A2aTaskClientTest`, `A2aAgentPairingStoreTest`, and `A2aRemoteTaskJournalTest` for send/status/cancel request shapes, exact task IDs, encrypted pairing, owner lock, revocation, corrupt-registry fail-closed behavior, changed card fingerprint, explicit data-egress approval, authentication requirements, bounded protocol validation, interrupted process recovery, unknown send outcomes, and journal identity binding. A coordinator integration test verifies that the host persists remote task identity without persisting submitted task text.
+Added `A2aTaskClientTest`, `A2aAgentPairingStoreTest`, and `A2aRemoteTaskJournalTest` for send/status/cancel request shapes, exact task IDs, encrypted pairing, owner lock, revocation, corrupt-registry fail-closed behavior, changed card fingerprint, same-origin endpoint-path substitution, explicit data-egress approval, authentication requirements, bounded protocol validation, interrupted process recovery, unknown send outcomes, and journal identity binding. A coordinator integration test verifies that the host persists remote task identity without persisting submitted task text.
 
 ## Current UI pricing disclosure — 2026-12-27
 
