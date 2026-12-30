@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T16:30:00Z",
+  "updated_at_utc": "2026-12-30T16:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -162,13 +162,13 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
+    "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
     "code_head_before_ledger_commit": "15f6063d1e2a762aef7579b2fde27e61e173f574",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
-    "status": "BLOCKED",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 67,
       "behind": 0
@@ -177,30 +177,27 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "failure",
-        "run_id": "52786914295",
-        "job_id": "163389869093",
-        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
-        "workflow_path": ".github/workflows/build.yml",
-        "finding": "Stopped at ci/check_agent_state.py: active_integration_candidate.status unsupported; Gradle tests/build not reached."
+        "status": "in_progress",
+        "run_id": "52787873614",
+        "job_id": "163393169448",
+        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
-        "status": "failure",
-        "run_id": "52786914291",
-        "job_id": "163389869432",
-        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
-        "workflow_path": ".github/workflows/docs-hygiene.yml",
-        "finding": "Top dated checkpoint headings and first checkpoint fact synchronization failed."
+        "status": "success",
+        "run_id": "52787873637",
+        "job_id": "163393169690",
+        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
-        "status": "failure",
-        "run_id": "52786914289",
-        "job_id": "163389870596",
-        "head_sha": "46eb1f363ba3cc74251605bab6f5999ae5138654",
-        "workflow_path": ".github/workflows/agent-continuity.yml",
-        "finding": "Stopped at ci/check_agent_state.py: active_integration_candidate.status unsupported."
+        "status": "success",
+        "run_id": "52787873625",
+        "job_id": "163393170553",
+        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
     "owner_gates": [
@@ -208,11 +205,11 @@
         "name": "independent_review_approval",
         "status": "PENDING",
         "pr": 348,
-        "reason": "No independent review submissions on current PR #348 at the 2026-12-30 live check."
+        "reason": "No review submissions exist on live PR #348 as of this verification; independent review and approval remain outstanding."
       }
     ],
-    "next": "Repair the dated handoff/roadmap checkpoint and allowed candidate status; rerun Android Full/Lite, Docs Hygiene and Agent Continuity on the new exact head. Then request independent review.",
-    "last_checked_at": "2026-12-30T16:30:00Z",
+    "next": "Wait for Android Full/Lite run 52787873614 on exact head e6a6a968b0c674af000836e20f9d59ecf5065c8b to finish; then verify its conclusion and any artifacts. Docs Hygiene and Agent Continuity passed on this exact head. After all exact-head checks pass, obtain an independent review/approval before merge consideration; keep Build380 protected.",
+    "last_checked_at": "2026-12-30T16:45:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
@@ -302,6 +299,28 @@
         "workflow_path": ".github/workflows/agent-continuity.yml",
         "status": "failure",
         "finding": "Agent-state validation rejected unsupported active_integration_candidate.status."
+      },
+      {
+        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "run_id": "52787873614",
+        "job_id": "163393169448",
+        "workflow_path": ".github/workflows/build.yml",
+        "status": "in_progress",
+        "finding": "Source/preflight validation passed; Full/Lite Gradle tests, lint and APK assembly remain in progress."
+      },
+      {
+        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "run_id": "52787873637",
+        "job_id": "163393169690",
+        "workflow_path": ".github/workflows/docs-hygiene.yml",
+        "status": "success"
+      },
+      {
+        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "run_id": "52787873625",
+        "job_id": "163393170553",
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "status": "success"
       }
     ],
     "commits": 64
