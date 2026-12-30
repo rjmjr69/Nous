@@ -48,3 +48,11 @@ The dated execution queue below is a historical checkpoint, not the live work qu
 ## Live execution state
 
 The dated execution queue above is historical. Always recover current branches, PR heads, exact-head workflow runs, review state and next actions from the live GitHub records and the current top section of `docs/ACTIVE_HANDOFF.md` plus `docs/agent-state.json`. Never reuse old branch heads or workflow IDs as current validation evidence. Continue independent work while checks/reviews run; preserve Build380 and do not bypass review or security gates.
+
+## Non-negotiable proof-of-work and records rule
+
+**All agents, reviewers, automations and delegated workers MUST leave durable proof of work and update every affected project record.** A status message, task assignment, agent launch, acknowledgement, or unsupported assertion is never proof of work.
+
+For every task, record the exact owned branch/PR and starting SHA; commits and final SHA; files changed; tests/commands and real outcomes; exact-SHA workflow/run/job IDs; review findings and disposition; artifact IDs, hashes and source provenance where applicable; and unresolved risks/blockers. Research or review-only work must leave a durable report or GitHub comment with the inspected SHA, source links, file/line references, findings, and limitations. If no change was made, explicitly record NO CODE/DOC CHANGES and what was inspected.
+
+Update all affected authoritative records—not just the one easiest to edit—including docs/agent-state.json, the top of docs/ACTIVE_HANDOFF.md, docs/ROADMAP.md when the queue or priorities change, and the relevant PR/issue/workstream/security/test/release documentation. Keep UTC timestamps, exact SHAs, run/job IDs, status, ownership, blockers and next actions consistent. Preserve superseded checkpoints as history, never as current state. Verify the updates are committed and visible remotely before reporting completion. If a required record cannot be updated, report it as a blocker and do not claim the handoff is complete. **No proof, no completion claim; no record update, no completed handoff.**
