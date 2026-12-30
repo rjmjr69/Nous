@@ -337,11 +337,23 @@ object DeviceCapabilities {
         }
 
         val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        val btAdapter = btManager?.adapter
+        val hasConnectPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.BLUETOOTH_CONNECT
+            ) == PackageManager.PERMISSION_GRANTED
         val bluetoothState = when {
-            btAdapter == null -> "Unavailable"
-            btAdapter.isEnabled -> "Enabled (${btAdapter.name ?: "Device"})"
-            else -> "Disabled"
+            btManager == null -> "Unavailable"
+            !BluetoothStatusAccessPolicy.canReadAdapterState(Build.VERSION.SDK_INT, hasConnectPermission) ->
+                "Permission not granted"
+            else -> runCatching {
+                val btAdapter = btManager.adapter
+                when {
+                    btAdapter == null -> "Unavailable"
+                    btAdapter.isEnabled -> "Enabled (${btAdapter.name ?: "Device"})"
+                    else -> "Disabled"
+                }
+            }.getOrDefault("Unavailable")
         }
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
