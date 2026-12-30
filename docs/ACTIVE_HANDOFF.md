@@ -2,21 +2,19 @@
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
 
-**Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, current head `e6a6a968b0c674af000836e20f9d59ecf5065c8b`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 67 commits ahead / 0 behind, 12 changed files. Candidate code head before ledger-only commits: `15f6063d1e2a762aef7579b2fde27e61e173f574`.
+**Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, current PR branch tip `ea0bf0af8a3299ccc7bd4383e728fcecb5bb20e4`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 76 commits ahead / 0 behind, 12 changed files. Last checkpoint with successful Docs Hygiene and Agent Continuity: `65824dcbc4951128b5bae0fe52b65688d7880949`. Candidate code baseline before documentation-only audit commits: `15f6063d1e2a762aef7579b2fde27e61e173f574`.
 
-## Exact-head validation — PR #348 head e6a6a96
-- Docs Hygiene run `52787873637`, job `163393169690`: **SUCCESS**.
-- Agent Continuity run `52787873625`, job `163393170553`: **SUCCESS**.
-- Android Full/Lite run `52787873614`, job `163393169448`: **IN PROGRESS**. The job has passed the initial source/preflight stage; Gradle tests, lint and APK assembly have not yet completed. No Android pass or artifact is claimed.
-- Earlier failures on `46eb1f363ba3cc74251605bab6f5999ae5138654` are retained as historical preflight failures. They are superseded by the current head's passing Docs Hygiene and Agent Continuity runs and its running Android workflow.
+## PR #348 exact-head evidence
+- On checkpoint `65824dcbc4951128b5bae0fe52b65688d7880949`: Docs Hygiene `52791232952`, job `163404706446` — **SUCCESS**; Agent Continuity `52791233017`, job `163404705735` — **SUCCESS**.
+- Android Full/Lite `52791232917` was **CANCELLED** after a later documentation-only commit superseded its PR merge ref. Do not carry it forward as IN_PROGRESS or SUCCESS.
+- On subsequent branch tip `a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b`: Docs Hygiene `52791834882`, job `163406798383`, **FAILURE** because agent-state still marked the cancelled Android run as active; Agent Continuity `52791834453` **SUCCESS**; Android `52791834566` was pending at the last observation.
+- The ledger now marks the old Android result **unverified** and records the failed preflight as historical. Fresh exact-head checks are required on the current PR branch tip `ea0bf0af8a3299ccc7bd4383e728fcecb5bb20e4`; no run records had yet been returned for that tip at the last check.
 
 ## Current related workstreams
-- PR #349 current head `50e353378ac7f9f08cffe934bf2bff7f376885ce`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 31 commits ahead / 0 behind, 21 changed files. Exact-head Docs Hygiene `52789708049` and Agent Continuity `52789708082` passed; Android Full/Lite `52789708168` and process-death/no-replay `52789708114` remain in progress. One COMMENTED review exists on historical head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; no fresh APPROVED review exists on current head. Owner Galaxy S23 acceptance remains pending. Preserve #283; do not merge #349 wholesale.
-- PR #283 current head `e8218b77dc980782f126098adcf6428d6116b8bc`, base `a787dcda3f553d82d45d89d251662c17b59766af`, 55 changed files. All 21 changed paths in #349's current file set overlap #283. Preserve #283 and do not merge/rebase/cherry-pick either PR wholesale.
-- External-agent assignment source is PR #320 comment `8187166811`; FreeAI and OpenHands remain UNVERIFIED / NO EVIDENCE until attributable branch, commit and report evidence appears.
+- PR #349 current head `50e353378ac7f9f08cffe934bf2bff7f376885ce`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 31 ahead / 0 behind, 21 changed files. Docs Hygiene `52789708049` and Agent Continuity `52789708082` passed; Android Full/Lite `52789708168` and process-death/no-replay `52789708114` are in progress. One COMMENTED review exists only on historical head `fb6fb888ec6b308be1451ddea5df03a8332b3397`; no fresh APPROVED review exists. Owner Galaxy S23 acceptance pending. Preserve #283; do not merge #349 wholesale.
 
 ## PR #348 status and next action
-**EXACT-HEAD PARTIAL PASS / NOT COMPLETE.** PR #348 is open and unmerged; no review submissions exist on the live PR. Wait for Android Full/Lite run `52787873614` to finish, then verify its conclusion and artifacts. Once all exact-head checks pass, obtain fresh independent review/approval before merge consideration. No merge, release signing, or Build380 change is authorized or claimed.
+**NOT COMPLETE.** PR #348 remains OPEN / DRAFT / unmerged, with no independent review submissions. Verify the fresh Android Full/Lite, Docs Hygiene and Agent Continuity runs on current tip `ea0bf0af8a3299ccc7bd4383e728fcecb5bb20e4`; then request independent review/approval. Build396 remains DEBUG_TEST_ONLY. No mainline merge, release signing, or Build380 change is authorized or claimed.
 
 
 ---
