@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T20:43:00Z",
+  "updated_at_utc": "2026-12-30T16:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4122,5 +4122,64 @@
     "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after branch synchronization.",
     "main_changed": false,
     "build380_changed": false
+  },
+  "latest_verified_workstream_checkpoint": {
+    "pr": 349,
+    "branch": "feature/a2a-agent-workspace-current-main-20261227",
+    "audited_source_head": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
+    "base_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+    "ahead": 24,
+    "behind": 0,
+    "changed_files": 18,
+    "exact_head_checks": [
+      {
+        "name": "Android Full/Lite",
+        "run_id": "52649338494",
+        "job_id": "162930471038",
+        "status": "SUCCESS",
+        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "run_id": "52649338497",
+        "job_id": "162930471138",
+        "status": "SUCCESS",
+        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+      },
+      {
+        "name": "Agent Continuity",
+        "run_id": "52649338499",
+        "job_id": "162930470774",
+        "status": "SUCCESS",
+        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+      },
+      {
+        "name": "Docs Hygiene",
+        "run_id": "52649338508",
+        "job_id": "162930470602",
+        "status": "SUCCESS",
+        "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933"
+      }
+    ],
+    "source_audit": {
+      "status": "VERIFIED",
+      "checks": [
+        "A2A-Version 1.0 header on shared JSON-RPC request builder",
+        "GetTask/CancelTask returned task ID validation",
+        "one-shot SendMessage; redirects and connection retries disabled",
+        "3xx rejection; task-state and artifact-count bounds",
+        "owner-data gate and owner confirmation; exact canonical endpoint URL and Agent Card SHA-256 pinning"
+      ],
+      "low_severity_note": "A2aAgentPairingStore.isApproved has redundant public digest == before MessageDigest.isEqual; optional cleanup, not a secret-MAC issue; no source change made in documentation reconciliation."
+    },
+    "blockers": [
+      "Fresh independent APPROVED security review anchored to final head; historical COMMENTED review on fb6fb888ec6b308be1451ddea5df03a8332b3397 is not approval.",
+      "Owner Galaxy S23 UI/device acceptance pending.",
+      "All 18 files overlap PR #283; preserve #283 and do not merge wholesale."
+    ],
+    "status": "PASSING_NOT_COMPLETE_KEEP_DRAFT",
+    "next_action": "After documentation commit, refresh PR body with final SHA and rerun Android Full/Lite, process-death/no-replay, Agent Continuity and Docs Hygiene on the final head; then obtain fresh independent APPROVED security review and owner Galaxy S23 acceptance.",
+    "documentation_only": true,
+    "protected_build380": true
   }
 }
