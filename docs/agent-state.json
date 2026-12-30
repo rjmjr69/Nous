@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T16:55:00Z",
+  "updated_at_utc": "2026-12-30T17:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -162,7 +162,7 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+    "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
     "code_head_before_ledger_commit": "15f6063d1e2a762aef7579b2fde27e61e173f574",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
@@ -177,26 +177,24 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "run_id": "52787873614",
-        "job_id": "163393169448",
-        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
-        "workflow_path": ".github/workflows/build.yml"
+        "status": "unverified",
+        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+        "workflow_path": ".github/workflows/build.yml",
+        "finding": "Previous Android run 52791232917 on this head was cancelled when a later docs-only commit superseded the PR merge ref; a fresh exact-head run is required."
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "run_id": "52787873637",
-        "job_id": "163393169690",
-        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "run_id": "52791232952",
+        "job_id": "163404947945",
+        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "run_id": "52787873625",
-        "job_id": "163393170553",
-        "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
+        "run_id": "52791233017",
+        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -208,8 +206,8 @@
         "reason": "No review submissions exist on live PR #348 as of this verification; independent review and approval remain outstanding."
       }
     ],
-    "next": "Wait for Android Full/Lite run 52787873614 on exact head e6a6a968b0c674af000836e20f9d59ecf5065c8b to finish; then verify its conclusion and any artifacts. Docs Hygiene and Agent Continuity passed on this exact head. After all exact-head checks pass, obtain an independent review/approval before merge consideration; keep Build380 protected.",
-    "last_checked_at": "2026-12-30T16:45:00Z",
+    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after the latest documentation-only branch-tip update. Treat prior Android run 52791232917 as cancelled, not in progress. Keep PR draft; independent review/approval remains required.",
+    "last_checked_at": "2026-12-30T17:05:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
@@ -319,6 +317,27 @@
         "head_sha": "e6a6a968b0c674af000836e20f9d59ecf5065c8b",
         "run_id": "52787873625",
         "job_id": "163393170553",
+        "workflow_path": ".github/workflows/agent-continuity.yml",
+        "status": "success"
+      },
+      {
+        "head_sha": "a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b",
+        "run_id": "52791834566",
+        "workflow_path": ".github/workflows/build.yml",
+        "status": "pending",
+        "finding": "Current branch-tip Android Full/Lite workflow pending; do not substitute this run for code checkpoint 65824 until it completes."
+      },
+      {
+        "head_sha": "a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b",
+        "run_id": "52791834882",
+        "job_id": "163406798383",
+        "workflow_path": ".github/workflows/docs-hygiene.yml",
+        "status": "failure",
+        "finding": "Docs freshness rejected stale active candidate check record: Android run 52787873614 was recorded active but live status was completed/cancelled."
+      },
+      {
+        "head_sha": "a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b",
+        "run_id": "52791834453",
         "workflow_path": ".github/workflows/agent-continuity.yml",
         "status": "success"
       }
@@ -2967,8 +2986,8 @@
   },
   "latest_owner_update": {
     "date": "2026-12-30",
-    "summary": "PR #348 documentation/provenance repair committed; current branch head 65824dcbc4951128b5bae0fe52b65688d7880949. Exact-head Docs Hygiene 52791232952 and Agent Continuity 52791233017 passed; Android Full/Lite 52791232917/job 163404947945 is in progress after source verification and Gradle bootstrap. PR #348 has no review submissions and is DRAFT/unmerged. PR #349 advanced to 50e353378ac7f9f08cffe934bf2bff7f376885ce; Docs Hygiene 52789708049 and Agent Continuity 52789708082 passed; Android Full/Lite 52789708168 and process-death 52789708114 are in progress. One COMMENTED review exists only on historical #349 head fb6fb888...; fresh independent APPROVED review and owner Galaxy S23 acceptance remain pending.",
-    "exact_head_validation": "PR #348 head 65824dcbc4951128b5bae0fe52b65688d7880949: Docs 52791232952 SUCCESS; Continuity 52791233017 SUCCESS; Android 52791232917/job 163404947945 IN_PROGRESS (source verification and Gradle bootstrap passed; tests/lint/APK assembly ongoing). PR #349 head 50e353378ac7f9f08cffe934bf2bff7f376885ce: Docs 52789708049/job 163399451913 SUCCESS; Continuity 52789708082/job 163399452387 SUCCESS; Android 52789708168/job 163399453061 IN_PROGRESS; process-death 52789708114/job 163399452644 IN_PROGRESS."
+    "summary": "PR #348 head a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b introduced a docs-hygiene failure because agent-state still marked Android run 52787873614 on prior checkpoint 65824 as IN_PROGRESS after it had been cancelled by the newer PR update. Docs Hygiene 52791834882 failed on that stale status; Agent Continuity 52791834453 passed; Android run 52791834566 is pending. The ledger now records 65824 as the last validated docs/continuity checkpoint and marks Android unverified pending fresh exact-head validation. PR remains DRAFT/unmerged.",
+    "exact_head_validation": "On 65824dcbc4951128b5bae0fe52b65688d7880949: Docs Hygiene 52791232952 SUCCESS; Agent Continuity 52791233017 SUCCESS; Android Full/Lite 52791232917 CANCELLED. On a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b: Docs Hygiene 52791834882 FAILURE because the state file marked the cancelled prior Android run as active; Agent Continuity 52791834453 SUCCESS; Android Full/Lite 52791834566 PENDING."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -3798,29 +3817,30 @@
     },
     {
       "pr": 348,
-      "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+      "head_sha": "a585b468f7441d21b5c9bdb438a3c7f3dcaa1b5b",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "DOCS_AND_CONTINUITY_PASSED_ANDROID_IN_PROGRESS",
-      "ahead": 73,
+      "status": "DOCS_FRESHNESS_FAILED_STALE_CANCELLED_ANDROID_RECORD; CONTINUITY_PASSED; FRESH_ANDROID_PENDING",
+      "ahead": 76,
       "behind": 0,
-      "next_action": "Wait for Android Full/Lite on current PR head 65824dcbc4951128b5bae0fe52b65688d7880949; then verify tests, lint, build and artifacts; request independent review. Keep draft.",
+      "next_action": "Repair stale candidate Android run record; use 65824 as last validated docs/continuity checkpoint, mark Android unverified, then rerun exact-head CI on the new branch tip.",
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
         "android": {
-          "status": "in_progress",
-          "run_id": 52791232917,
-          "job_id": 163404947945
+          "status": "pending",
+          "run_id": 52791834566
         },
         "docs": {
-          "status": "success",
-          "run_id": 52791232952
+          "status": "failure",
+          "run_id": 52791834882,
+          "job_id": 163406798383
         },
         "continuity": {
           "status": "success",
-          "run_id": 52791233017
+          "run_id": 52791834453
         }
-      }
+      },
+      "branch_tip": "a585b468f7441d21b5bae0fe52b65688d7880949"
     }
   ],
   "contributor_attribution": {
@@ -4306,5 +4326,5 @@
     },
     "note": "Assignments remain open; do not infer agent progress without branch/commit/report evidence."
   },
-  "nextAction": "Wait for PR #348 Android Full/Lite run 52791232917 on head 65824dcbc4951128b5bae0fe52b65688d7880949 to complete, then inspect test/lint/build results and artifacts. In parallel, monitor PR #349 Android and process-death runs on head 50e353378ac7f9f08cffe934bf2bff7f376885ce. Keep both PRs unmerged; obtain independent review and owner Galaxy S23 acceptance before integration."
+  "nextAction": "Correct the stale cancelled Android run record in PR #348 agent-state, then verify the newly triggered exact-head Android Full/Lite, Docs Hygiene and Agent Continuity runs. Continue monitoring PR #349 Android/process-death checks. Keep both PRs unmerged pending independent review and owner Galaxy S23 acceptance."
 }
