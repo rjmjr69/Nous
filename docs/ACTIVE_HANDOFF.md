@@ -1,3 +1,66 @@
+# Live checkpoint — 2026-12-30
+
+**Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application baseline:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Build380 remains protected.
+
+**PR #349 A2A candidate:** branch `feature/a2a-agent-workspace-current-main-20261227`; last fully validated head before this documentation correction `45188bb71a70faed867ea28df8ac4eb58080a42a`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 27 ahead / 0 behind; 21 changed files. The documentation correction on this branch creates a new head; rerun all four required checks on that resulting SHA before integration.
+
+## Exact-head validation snapshot — PR #349 head 45188bb
+- Android Full/Lite run `52786327461`, job `163387907080`: **SUCCESS** — Full 1,247 tests, Lite 1,238 tests; zero failures/errors/skips; lint, debug APK assembly, ephemeral CI release/R8, size budgets, SBOM and OSV scan passed.
+- Process-death/no-replay run `52786327535`, job `163387907343`: **SUCCESS**; artifact `18256362189`, SHA-256 `827aef9cef777dda99d6aba57eeb92b9517fbe624c4195564a717ea69eaadefa`.
+- Docs Hygiene `52786327464`: **SUCCESS**.
+- Agent Continuity `52786327439`: **SUCCESS**.
+- Debug Full APK: 31,618,786 bytes, SHA-256 `e6b3daec5ff6bd599703bd9d01aa5c8fcd1c1265e6012633cfd51456af9b2e4e`; Debug Lite APK: 11,020,594 bytes, SHA-256 `db8a23036b68e178fbd41a2f55ae9d0cd346bbbcbe74fc455b48851e668cddad`. Both are below configured budgets. Artifact class DEBUG_TEST_ONLY; releaseSigned=false; no production signing.
+- CycloneDX 1.6 SBOM: 318 components, SHA-256 `2a2c8a834f22b899638c905e8d4bf982ab2928603f8be895529ec3d3b9d45a5f`; OSV returned no findings. APK archive artifact `18257136932`; diagnostics `18256053893`; source archive `18257311724`; supply-chain evidence `18257306809`.
+
+## Current product and security state
+- PR #349 implements the owner-facing Connected Agents screen and MainActivity/runtime wiring for discovery, pairing/revocation, task submit, status, cancel, and owner review of unknown/ambiguous journal entries. These actions require owner unlock and explicit per-operation consent; only the explicit task text is sent.
+- The screen is not a model-callable A2A tool and does not auto-dispatch from the chat tool loop. Authentication-required cards, progress streaming, artifact retrieval and independent verification of remote outputs remain unsupported.
+- A2A source audit verified version header, task-ID matching, one-shot send, redirect/retry disabling, bounded protocol parsing, public DNS/HTTPS restrictions, owner-data gate and endpoint/card fingerprint pinning. Low-severity redundant public digest `==` before `MessageDigest.isEqual` remains an optional source cleanup.
+- No formal independent APPROVED security review is recorded on the final source head. Owner Galaxy S23 UI/device acceptance is pending. All 21 PR #349 changed paths overlap PR #283; preserve #283 and do not merge wholesale.
+
+## Parallel workstreams
+- PR #348 documentation/provenance repair: branch `chore/docs-audit-mainline-20261227`, current branch head `e6a6a968b0c674af000836e20f9d59ecf5065c8b`; Docs Hygiene `52787873637` and Agent Continuity `52787873625` passed; Android Full/Lite `52787873614`, job `163393169448`, remained in progress at last check (source verification passed; Gradle tests/build still running).
+- PR #283 current head `e8218b77dc980782f126098adcf6428d6116b8bc`, base `a787dcda3f553d82d45d89d251662c17b59766af`, 55 changed files. Preserve; no wholesale integration.
+- PR #350 OAuth exact-state fix and PR #351 null/future-price fail-closed fix: their exact-head Android, Docs and Continuity checks passed on recorded heads, but neither has independent review submissions. Coordinator read-only inspections found no additional defect in the narrow diffs; these are not formal security approvals.
+- FreeAI/OpenHands Dec 29 assignments remain UNVERIFIED / NO EVIDENCE; refreshed assignment is PR #320 comment `8187166811`.
+
+## Next actions
+1. Rerun Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the final SHA created by this documentation correction.
+2. Obtain a fresh independent APPROVED security review on the final #349 head; complete owner Galaxy S23 UI/device acceptance.
+3. Preserve #283 and selectively reconcile only after explicit review; no wholesale merge.
+
+No merge, production signing, release, Build380 replacement or owner-device acceptance is claimed.
+
+---
+
+
+**Active branch:** feature/a2a-agent-workspace-current-main-20261227 (PR #349)  
+**Audited source head before documentation sync:** 06a6f4ddedf782c976647e6ed0b2983cc76b8933  
+**Base main:** 112e4dbe94bca51975d0beaebeabbab14a146a21  
+**Scope:** current-main A2A connected-agent workspace; 24 commits ahead / 0 behind; 18 changed files at the audited source head.
+
+## Exact-head evidence — source head 06a6f4dded
+- Android Full/Lite: run 52649338494, job 162930471038 — **SUCCESS**.
+- Process-death/no-replay: run 52649338497, job 162930471138 — **SUCCESS**.
+- Agent Continuity: run 52649338499, job 162930470774 — **SUCCESS**.
+- Docs Hygiene: run 52649338508, job 162930470602 — **SUCCESS**.
+- These results apply only to 06a6f4dd... The documentation commits below create a new head; all required checks must be rerun on that final documentation head before this PR can be considered validation-complete.
+
+## Source audit and remaining findings
+- Shared JSON-RPC request builder sets A2A-Version: 1.0; GetTask and CancelTask reject mismatched returned task IDs; SendMessage is one-shot; redirect following and connection retry are disabled; 3xx responses are rejected; task states and artifact count are bounded.
+- Pairing requires owner-data access and owner confirmation at approval, and pins the canonical endpoint URL plus Agent Card SHA-256.
+- Low-severity cleanup note: A2aAgentPairingStore.isApproved performs public digest string equality immediately before MessageDigest.isEqual. This is not a secret-MAC vulnerability. Optional source cleanup: remove the redundant == check so the constant-time comparison is the single digest equality operation. Not changed by this documentation-only reconciliation.
+- No formal independent APPROVED security review exists on the audited head. The recorded review is COMMENTED on historical head fb6fb888ec6b308be1451ddea5df03a8332b3397 and is not approval of current source.
+- Owner Galaxy S23 UI/device acceptance remains pending.
+- All 18 changed files overlap PR #283. Preserve #283 and do not merge #349 wholesale into it or merge either branch to main without selective reconciliation and required approvals.
+
+## Status and next action
+**PR #349: PASSING / NOT COMPLETE; keep draft.** The PR body must report completed CI rather than QUEUED. After this documentation-only sync, refresh PR metadata with the resulting exact head and trigger/verify Android Full/Lite, process-death/no-replay, Agent Continuity and Docs Hygiene on that final SHA. Then obtain a fresh independent APPROVED security review anchored to the final SHA and complete owner Galaxy S23 acceptance. No merge, release, signing, or Build380 replacement is authorized or claimed.
+
+**Protected:** mainline and Build380 remain untouched by this workstream. No source code changed in this documentation reconciliation.
+
+---
+
 # Live checkpoint — 2026-12-24 SMS generic-context minimization
 
 **Branch:** `fix/sms-owner-safe-dispatch-20261223`  
