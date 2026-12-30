@@ -1,3 +1,32 @@
+# Live NOUS checkpoint — PR #349 A2A source/CI audit and documentation reconciliation — 2026-12-30T16:05:00Z
+
+**Active branch:** feature/a2a-agent-workspace-current-main-20261227 (PR #349)  
+**Audited source head before documentation sync:** 06a6f4ddedf782c976647e6ed0b2983cc76b8933  
+**Base main:** 112e4dbe94bca51975d0beaebeabbab14a146a21  
+**Scope:** current-main A2A connected-agent workspace; 24 commits ahead / 0 behind; 18 changed files at the audited source head.
+
+## Exact-head evidence — source head 06a6f4dded
+- Android Full/Lite: run 52649338494, job 162930471038 — **SUCCESS**.
+- Process-death/no-replay: run 52649338497, job 162930471138 — **SUCCESS**.
+- Agent Continuity: run 52649338499, job 162930470774 — **SUCCESS**.
+- Docs Hygiene: run 52649338508, job 162930470602 — **SUCCESS**.
+- These results apply only to 06a6f4dd... The documentation commits below create a new head; all required checks must be rerun on that final documentation head before this PR can be considered validation-complete.
+
+## Source audit and remaining findings
+- Shared JSON-RPC request builder sets A2A-Version: 1.0; GetTask and CancelTask reject mismatched returned task IDs; SendMessage is one-shot; redirect following and connection retry are disabled; 3xx responses are rejected; task states and artifact count are bounded.
+- Pairing requires owner-data access and owner confirmation at approval, and pins the canonical endpoint URL plus Agent Card SHA-256.
+- Low-severity cleanup note: A2aAgentPairingStore.isApproved performs public digest string equality immediately before MessageDigest.isEqual. This is not a secret-MAC vulnerability. Optional source cleanup: remove the redundant == check so the constant-time comparison is the single digest equality operation. Not changed by this documentation-only reconciliation.
+- No formal independent APPROVED security review exists on the audited head. The recorded review is COMMENTED on historical head fb6fb888ec6b308be1451ddea5df03a8332b3397 and is not approval of current source.
+- Owner Galaxy S23 UI/device acceptance remains pending.
+- All 18 changed files overlap PR #283. Preserve #283 and do not merge #349 wholesale into it or merge either branch to main without selective reconciliation and required approvals.
+
+## Status and next action
+**PR #349: PASSING / NOT COMPLETE; keep draft.** The PR body must report completed CI rather than QUEUED. After this documentation-only sync, refresh PR metadata with the resulting exact head and trigger/verify Android Full/Lite, process-death/no-replay, Agent Continuity and Docs Hygiene on that final SHA. Then obtain a fresh independent APPROVED security review anchored to the final SHA and complete owner Galaxy S23 acceptance. No merge, release, signing, or Build380 replacement is authorized or claimed.
+
+**Protected:** mainline and Build380 remain untouched by this workstream. No source code changed in this documentation reconciliation.
+
+---
+
 ## 2026-12-23 parent reliability/security integration
 
 Parent PR #210 now contains the Build395 iterative diagnostic credential redactor and long-quoted credential regression tests, plus the dynamic Lite debug package-ID process-death harness and bounded result-file reads. These are source changes on `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf`; fresh exact-head Full/Lite and process-death validation is required.
