@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T00:51:00Z",
+  "updated_at_utc": "2026-12-30T00:51:45Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -445,11 +445,11 @@
         "ahead": 24,
         "behind": 0
       },
-      "status": "EXACT_HEAD_VALIDATION_QUEUED_AFTER_ENDPOINT_PINNING_FIX",
+      "status": "EXACT_HEAD_ANDROID_AND_PROCESS_DEATH_RUNNING_DOCS_CONTINUITY_PASSED",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "queued",
+          "status": "in_progress",
           "run_id": "52649338494",
           "job_id": "162930471038",
           "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
@@ -457,7 +457,7 @@
         },
         {
           "name": "Process-death/no-replay",
-          "status": "queued",
+          "status": "in_progress",
           "run_id": "52649338497",
           "job_id": "162930471138",
           "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
@@ -465,7 +465,7 @@
         },
         {
           "name": "Docs Hygiene",
-          "status": "queued",
+          "status": "success",
           "run_id": "52649338508",
           "job_id": "162930470602",
           "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",
@@ -473,7 +473,7 @@
         },
         {
           "name": "Agent Continuity",
-          "status": "queued",
+          "status": "success",
           "run_id": "52649338499",
           "job_id": "162930470774",
           "head_sha": "06a6f4ddedf782c976647e6ed0b2983cc76b8933",

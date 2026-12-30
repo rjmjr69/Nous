@@ -1,8 +1,10 @@
-# 2026-12-29 A2A endpoint-pairing hardening
+# Live integration update — 2026-12-30T00:51:45Z
 
-PR #349 current-main branch head `06a6f4ddedf782c976647e6ed0b2983cc76b8933` (base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 24 ahead / 0 behind). Pairing now binds the exact canonical selected endpoint URL as well as the Agent Card fingerprint; same-origin path substitution is rejected. Encrypted pairing schema is version 2 and old/unverified records fail closed. Regression coverage is in `A2aAgentPairingStoreTest`; milestone documentation is updated.
+Live main `112e4dbe94bca51975d0beaebeabbab14a146a21`; active integration candidate PR #348 has recorded code head `ebd9f486863d30bc926546ced76d145e814b2713` (the branch contains later ledger-only commits). Integrated application **Build396 / 1.10.342 / versionCode 396**. Build396 is DEBUG_TEST_ONLY; preserve Build380.
 
-Exact-head validation is queued: Android `52649338494`, process-death `52649338497`, Docs `52649338508`, Continuity `52649338499`. Keep #349 draft pending exact-head results, independent security/code review and owner Galaxy S23 acceptance. Preserve Build380.
+## PR #349 A2A endpoint-pairing hardening
+
+Current source head `06a6f4ddedf782c976647e6ed0b2983cc76b8933`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 24 ahead / 0 behind. Pairing binds the canonical full selected endpoint URL plus card fingerprint; same-origin path substitution is rejected. Encrypted pairing schema version 2 fails closed on old/unverified records. Docs Hygiene `52649338508` and Agent Continuity `52649338499` passed; Android Full/Lite `52649338494` and process-death `52649338497` remain in progress. Keep PR #349 draft pending all exact-head checks, independent review and Galaxy S23 acceptance.
 
 ---
 
