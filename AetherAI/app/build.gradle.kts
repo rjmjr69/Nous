@@ -154,7 +154,7 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
     testImplementation("com.squareup.okhttp3:okhttp-tls:5.5.1")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
-    implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
+    implementation("io.modelcontextprotocol:kotlin-sdk-client:0.17.0")
     // Android-managed Gemini Nano inference; no user API key or bundled model weights.
     implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
