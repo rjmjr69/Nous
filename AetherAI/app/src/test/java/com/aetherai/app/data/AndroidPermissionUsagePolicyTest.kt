@@ -27,4 +27,42 @@ class AndroidPermissionUsagePolicyTest {
         assertFalse(BluetoothStatusAccessPolicy.canReadAdapterState(apiLevel = 35, hasConnectPermission = false))
         assertTrue(BluetoothStatusAccessPolicy.canReadAdapterState(apiLevel = 35, hasConnectPermission = true))
     }
+
+    @Test
+    fun bluetoothAdapterReadIsSkippedWithoutAndroid12ConnectPermission() {
+        var accessed = false
+
+        val status = BluetoothStatusAccessPolicy.readAdapterStatus(
+            apiLevel = 31,
+            hasConnectPermission = false
+        ) {
+            accessed = true
+            "Enabled (Device)"
+        }
+
+        assertFalse(accessed)
+        org.junit.Assert.assertEquals("Permission not granted", status)
+    }
+
+    @Test
+    fun bluetoothAdapterReadPreservesLegacyAccessAndContainsPermissionRaces() {
+        var legacyRead = false
+        val legacyStatus = BluetoothStatusAccessPolicy.readAdapterStatus(
+            apiLevel = 30,
+            hasConnectPermission = false
+        ) {
+            legacyRead = true
+            "Disabled"
+        }
+        assertTrue(legacyRead)
+        org.junit.Assert.assertEquals("Disabled", legacyStatus)
+
+        val permittedStatus = BluetoothStatusAccessPolicy.readAdapterStatus(
+            apiLevel = 35,
+            hasConnectPermission = true
+        ) {
+            throw SecurityException("permission revoked during adapter access")
+        }
+        org.junit.Assert.assertEquals("Unavailable", permittedStatus)
+    }
 }
