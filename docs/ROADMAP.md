@@ -1,5 +1,14 @@
-# Live integration update — 2026-12-30
+# Live integration update — 2027-01-01
 
+**Current main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. Build396 / 1.10.342 / versionCode 396 remains DEBUG_TEST_ONLY; preserve Build380 and Build381 recovery history.
+
+**Active integration candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, exact head `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 83 ahead / 0 behind, 12 changed files. Android `52792572585`, Docs `52792572564`, and Continuity `52792572611` all passed on this exact head. It remains OPEN / DRAFT pending independent review and owner device acceptance.
+
+**Related verified workstreams:** PR #349 head `50e353378ac7f9f08cffe934bf2bff7f376885ce` has Android `52789708168`, process-death `52789708114`, Docs `52789708049`, and Continuity `52789708082` all passed. PR #352 head `cdab7cd46a202d0d6816ea4d62fd8597df50bc62` has Android `53060016119`, Docs `53060016112`, and Continuity `53060016114` all passed. #352 artifacts: APK `18370585801`, diagnostics `18369672908`, source `18369549768`, supply-chain `18369089560`. Independent review and device gates remain.
+
+**PR #356** is the follow-up ledger correction based on #348's validated head. Its current head is `1e54b26c7d32b0db0815211970a2958c22d9bcb6`; Docs Hygiene found two checkpoint consistency violations, now being corrected. It remains draft and is not a mainline change.
+
+---
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
 
 **Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, last verified branch tip before this documentation refresh `828cf69b8a10ff6d36892f0e4a9e25ec072e2850`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 80 commits ahead / 0 behind, 12 changed files. Last checkpoint with successful Docs Hygiene and Agent Continuity evidence in the candidate ledger: `65824dcbc4951128b5bae0fe52b65688d7880949`. Candidate code baseline before documentation-only audit commits: `15f6063d1e2a762aef7579b2fde27e61e173f574`.
