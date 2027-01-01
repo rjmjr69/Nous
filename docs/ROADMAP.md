@@ -6,7 +6,7 @@
 
 **Related verified workstreams:** PR #349 head `50e353378ac7f9f08cffe934bf2bff7f376885ce` has Android `52789708168`, process-death `52789708114`, Docs `52789708049`, and Continuity `52789708082` all passed. PR #352 head `cdab7cd46a202d0d6816ea4d62fd8597df50bc62` has Android `53060016119`, Docs `53060016112`, and Continuity `53060016114` all passed. #352 artifacts: APK `18370585801`, diagnostics `18369672908`, source `18369549768`, supply-chain `18369089560`. Independent review and device gates remain.
 
-**PR #356** is the follow-up ledger correction based on #348's validated head. Current head `c601a1021e40071df14fd03e25d6a2c332b3fc45` is OPEN / DRAFT / MERGEABLE, with base `chore/docs-audit-mainline-20261227` at `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208`. Docs Hygiene run `53153074087` and Agent Continuity run `53153074078` both **SUCCESS** on the exact current head. The initial docs failure on the preceding PR #356 revision was corrected; no Android build is in scope because this follow-up changes only documentation. Independent review remains pending; this is not a mainline change.
+**PR #356** is an open, draft, documentation-only follow-up based on PR #348's validated branch. It keeps the checkpoint records discoverable without changing mainline or application source. Treat its own branch validation and review as separate from PR #348; no Android build or device acceptance is claimed for this docs-only follow-up.
 
 ---
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
