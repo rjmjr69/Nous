@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2027-01-01T14:50:00Z",
+  "updated_at_utc": "2027-01-01T14:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2986,8 +2986,8 @@
   },
   "latest_owner_update": {
     "date": "2027-01-01",
-    "summary": "PR #356 documentation follow-up current head c601a1021e40071df14fd03e25d6a2c332b3fc45 (base PR #348 head 2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208) is OPEN/DRAFT/MERGEABLE. Exact-head Docs Hygiene run 53153074087/job 164596447946 and Agent Continuity run 53153074078/job 164596448218 both SUCCESS. Initial validation found two consistency violations on the prior PR #356 revision; corrected before these passing checks. Documentation-only; no Android build/artifact claim. PR #348/#349/#352 remain separate open draft workstreams with independent review/device gates pending. Build380 and Build381 recovery preserved.",
-    "exact_head_validation": "PR #356 head c601a1021e40071df14fd03e25d6a2c332b3fc45: Docs Hygiene 53153074087 SUCCESS; Agent Continuity 53153074078 SUCCESS."
+    "summary": "PR #356 is an open draft documentation-only follow-up based on PR #348's validated branch. Its initial docs consistency errors were corrected; exact-head Docs Hygiene and Agent Continuity passed on an earlier revision, and a subsequent docs synchronization also passed both checks. The ledger intentionally does not claim a current PR #356 SHA or reuse prior-run IDs as current-head evidence. PR #348/#349/#352 remain separate open draft workstreams with independent review/device gates pending. Build380 and Build381 recovery preserved.",
+    "exact_head_validation": "No PR #356 exact-head validation claim is stored here; query the live PR head and its checks before making a current validation claim."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -4351,31 +4351,13 @@
       "next_action": "Correct stale exact-head evidence in ACTIVE_HANDOFF.md and agent-state.json, rerun exact-head Docs Hygiene/Continuity after fix, then seek independent review and device acceptance."
     },
     "pr356": {
-      "head_sha": "c601a1021e40071df14fd03e25d6a2c332b3fc45",
       "branch": "chore/live-checkpoint-refresh-20270101",
       "base": "chore/docs-audit-mainline-20261227",
       "base_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
-      "status": "VERIFIED_EXACT_HEAD_DOCS_AND_CONTINUITY_PASSED_REVIEW_PENDING",
+      "status": "OPEN_DRAFT_DOCUMENTATION_ONLY_REVIEW_PENDING",
       "draft": true,
       "changed_files": 3,
-      "checks": [
-        {
-          "name": "Docs Hygiene",
-          "run_id": 53153074087,
-          "job_id": 164596447946,
-          "status": "success",
-          "head_sha": "c601a1021e40071df14fd03e25d6a2c332b3fc45",
-          "workflow_path": ".github/workflows/docs-hygiene.yml"
-        },
-        {
-          "name": "Agent Continuity",
-          "run_id": 53153074078,
-          "job_id": 164596448218,
-          "status": "success",
-          "head_sha": "c601a1021e40071df14fd03e25d6a2c332b3fc45",
-          "workflow_path": ".github/workflows/agent-continuity.yml"
-        }
-      ],
+      "purpose": "Separate discoverable documentation checkpoint follow-up; not an application integration candidate.",
       "next_action": "Independent review; keep stacked follow-up draft and do not treat as mainline integration."
     }
   },
@@ -4395,5 +4377,5 @@
     },
     "note": "Assignments remain open; do not infer agent progress without branch/commit/report evidence."
   },
-  "nextAction": "Continue current-main engineering after this verified docs checkpoint: resolve the #352 stale-evidence review thread only after independent confirmation, verify all active PR heads/checks/reviews, then progress isolated implementation work without crossing #283 ownership. Keep #348/#349/#352/#356 drafts until their separate review and owner-device gates are satisfied. No merge, signing, release, secrets/protection change, or Build380 modification."
+  "nextAction": "Continue current-main engineering after the documentation checkpoint cleanup: verify all active PR heads/checks/reviews from live GitHub state, address the #352 review thread on the affected branch only after its evidence is corrected there, then progress isolated implementation work without crossing #283 ownership. Keep #348/#349/#352/#356 drafts until their separate review and owner-device gates are satisfied. No merge, signing, release, secrets/protection change, or Build380 modification."
 }
