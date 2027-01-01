@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-30T17:10:00Z",
+  "updated_at_utc": "2027-01-01T17:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -162,40 +162,39 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+    "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
     "code_head_before_ledger_commit": "15f6063d1e2a762aef7579b2fde27e61e173f574",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
-      "ahead": 67,
+      "ahead": 83,
       "behind": 0
     },
     "changed_files": 12,
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "unverified",
-        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
-        "workflow_path": ".github/workflows/build.yml",
-        "finding": "Run 52791232917 on this checkpoint was cancelled after a later docs-only commit superseded its PR merge ref; fresh Android validation is running on a later branch tip."
+        "status": "success",
+        "run_id": 52792572585,
+        "job_id": 163409534518,
+        "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
+        "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "run_id": "52791232952",
-        "job_id": "163404706446",
-        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+        "run_id": 52792572564,
+        "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "run_id": "52791233017",
-        "job_id": "163404705735",
-        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+        "run_id": 52792572611,
+        "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -207,8 +206,8 @@
         "reason": "No review submissions exist on live PR #348 as of this verification; independent review and approval remain outstanding."
       }
     ],
-    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after the latest documentation-only branch-tip update. Treat prior Android run 52791232917 as cancelled, not in progress. Keep PR draft; independent review/approval remains required.",
-    "last_checked_at": "2026-12-30T17:05:00Z",
+    "next": "PR #348 exact-head Android, Docs Hygiene and Agent Continuity passed on 2b3f034. Keep draft pending independent review and owner device acceptance; PR #356 is the separate follow-up ledger correction based on this candidate.",
+    "last_checked_at": "2027-01-01T14:45:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
@@ -2986,9 +2985,9 @@
     "interpretation": "No eligible independent approval is visible for the current candidates. Comments or resolved inline threads are not approvals. Do not merge based on prior comments alone."
   },
   "latest_owner_update": {
-    "date": "2026-12-30",
-    "summary": "PR #348 branch tip 828cf69b8a10ff6d36892f0e4a9e25ec072e2850 has Docs Hygiene 52792216634/job 163408114014 SUCCESS and Agent Continuity 52792216627/job 163408114157 SUCCESS; Android Full/Lite 52792216636/job 163408295200 IN_PROGRESS in Full/Lite tests/lint/APK assembly. Earlier stale Android run 52791232917 was cancelled; intermediate Docs Hygiene failure 52791834882 was caused by that cancelled run being incorrectly recorded active and has been corrected. PR #348 remains DRAFT/unmerged; no independent review submissions. PR #349 head 50e353378ac7f9f08cffe934bf2bff7f376885ce has Docs Hygiene, Agent Continuity and process-death/no-replay passed; Android Full/Lite 52789708168/job 163399453061 remains in progress. One COMMENTED review is only on historical head fb6fb888...; fresh APPROVED security review and owner Galaxy S23 acceptance pending.",
-    "exact_head_validation": "PR #348 tip 828cf69...: Docs 52792216634 SUCCESS; Continuity 52792216627 SUCCESS; Android 52792216636 IN_PROGRESS. PR #349 head 50e3533...: Docs 52789708049 SUCCESS; Continuity 52789708082 SUCCESS; process-death 52789708114 SUCCESS; Android 52789708168 IN_PROGRESS."
+    "date": "2027-01-01",
+    "summary": "PR #356 is an open draft documentation-only follow-up based on PR #348's validated branch. Its initial docs consistency errors were corrected; exact-head Docs Hygiene and Agent Continuity passed on an earlier revision, and a subsequent docs synchronization also passed both checks. The ledger intentionally does not claim a current PR #356 SHA or reuse prior-run IDs as current-head evidence. PR #348/#349/#352 remain separate open draft workstreams with independent review/device gates pending. Build380 and Build381 recovery preserved.",
+    "exact_head_validation": "No PR #356 exact-head validation claim is stored here; query the live PR head and its checks before making a current validation claim."
   },
   "latest_observed_main_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
   "handset_compatibility_research": {
@@ -3818,35 +3817,33 @@
     },
     {
       "pr": 348,
-      "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+      "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
       "base": "main",
       "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
-      "status": "DOCS_AND_CONTINUITY_PASSED_ANDROID_IN_PROGRESS_ON_BRANCH_TIP",
-      "ahead": 80,
+      "status": "VERIFIED_EXACT_HEAD_CI_DOCUMENTATION_RECONCILIATION_PENDING",
+      "ahead": 83,
       "behind": 0,
-      "next_action": "Wait for Android Full/Lite run 52792216636 on branch tip 828cf69b8a10ff6d36892f0e4a9e25ec072e2850 to complete; Docs Hygiene and Agent Continuity passed on that tip. Then verify the next exact-head checks after this docs refresh.",
+      "next_action": "Reconcile handoff and state ledger with current exact-head evidence; resolve independent review and owner device acceptance separately.",
       "branch": "chore/docs-audit-mainline-20261227",
       "checks": {
         "android": {
-          "status": "in_progress",
-          "run_id": 52792216636,
-          "job_id": 163408295200,
-          "head_sha": "828cf69b8a10ff6d36892f0e4a9e25ec072e2850"
+          "status": "success",
+          "run_id": 52792572585,
+          "job_id": 163409534518,
+          "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208"
         },
         "docs": {
           "status": "success",
-          "run_id": 52792216634,
-          "job_id": 163408114014,
-          "head_sha": "828cf69b8a10ff6d36892f0e4a9e25ec072e2850"
+          "run_id": 52792572564,
+          "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208"
         },
         "continuity": {
           "status": "success",
-          "run_id": 52792216627,
-          "job_id": 163408114157,
-          "head_sha": "828cf69b8a10ff6d36892f0e4a9e25ec072e2850"
+          "run_id": 52792572611,
+          "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208"
         }
       },
-      "branch_tip": "828cf69b8a10ff6d36892f0e4a9e25ec072e2850"
+      "branch_tip": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208"
     }
   ],
   "contributor_attribution": {
@@ -4264,36 +4261,33 @@
   "related_workstreams_current": {
     "pr349": {
       "head_sha": "50e353378ac7f9f08cffe934bf2bff7f376885ce",
-      "status": "DOCS_CONTINUITY_PROCESS_DEATH_PASSED_ANDROID_RUNNING",
+      "status": "VERIFIED_EXACT_HEAD_CI_REVIEW_AND_DEVICE_GATES_PENDING",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "run_id": "52789708168",
-          "job_id": "163399453061",
-          "status": "in_progress",
+          "run_id": 52789708168,
+          "job_id": 163399453061,
+          "status": "success",
           "head_sha": "50e353378ac7f9f08cffe934bf2bff7f376885ce",
           "workflow_path": ".github/workflows/build.yml"
         },
         {
           "name": "Process-death/no-replay",
-          "run_id": "52789708114",
-          "job_id": "163399452644",
+          "run_id": 52789708114,
           "status": "success",
           "head_sha": "50e353378ac7f9f08cffe934bf2bff7f376885ce",
           "workflow_path": ".github/workflows/agent-process-death.yml"
         },
         {
           "name": "Docs Hygiene",
-          "run_id": "52789708049",
-          "job_id": "163399451913",
+          "run_id": 52789708049,
           "status": "success",
           "head_sha": "50e353378ac7f9f08cffe934bf2bff7f376885ce",
           "workflow_path": ".github/workflows/docs-hygiene.yml"
         },
         {
           "name": "Agent Continuity",
-          "run_id": "52789708082",
-          "job_id": "163399452387",
+          "run_id": 52789708082,
           "status": "success",
           "head_sha": "50e353378ac7f9f08cffe934bf2bff7f376885ce",
           "workflow_path": ".github/workflows/agent-continuity.yml"
@@ -4306,7 +4300,13 @@
       "changed_files": 21,
       "ahead": 31,
       "behind": 0,
-      "next_action": "Wait for Android Full/Lite run 52789708168 on exact head 50e353378ac7f9f08cffe934bf2bff7f376885ce to finish; then inspect APK artifacts. Fresh independent APPROVED security review and owner Galaxy S23 acceptance remain pending; preserve #283."
+      "artifacts": {
+        "apk": 18257567413,
+        "diagnostics": 18256753884,
+        "source": 18257537395,
+        "supply_chain": 18258850369
+      },
+      "next_action": "Obtain fresh independent security review anchored to 50e353378ac7f9f08cffe934bf2bff7f376885ce and owner Galaxy S23 acceptance; preserve #283 and do not merge wholesale."
     },
     "pr283": {
       "head_sha": "e8218b77dc980782f126098adcf6428d6116b8bc",
@@ -4314,6 +4314,78 @@
       "changed_files": 55,
       "overlap_with_pr349": 21,
       "disposition": "PRESERVE_DO_NOT_MERGE_WHOLESALE"
+    },
+    "pr352": {
+      "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4",
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PASSED_REVIEW_AND_DEVICE_GATES_PENDING",
+      "draft": true,
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "run_id": 53167611202,
+          "job_id": 164642124107,
+          "status": "success",
+          "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4"
+        },
+        {
+          "name": "Docs Hygiene",
+          "run_id": 53167611010,
+          "status": "success",
+          "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4"
+        },
+        {
+          "name": "Agent Continuity",
+          "run_id": 53167610996,
+          "status": "success",
+          "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4"
+        }
+      ],
+      "artifacts": {
+        "apk": {
+          "id": 18413838253,
+          "archive_sha256": "6ef3fdd9dd62503ac3f65476b79c9baae72ff7bbf3cb78baf62cd93baf09cfdc",
+          "full_debug": {
+            "file": "NOUS-v1.10.342-full-debug.apk",
+            "size_mib": 31,
+            "sha256": "847cabd96b086104c6f8ce7a835022de5b4c71881eaf9949202ab977923cb524"
+          },
+          "lite_debug": {
+            "file": "NOUS-v1.10.342-lite-debug.apk",
+            "size_mib": 11,
+            "sha256": "3df14a56ee2122c31237b23cbec65dc072c1ed377dbc668fbde5d716c9f4f8a8"
+          }
+        },
+        "diagnostics": {
+          "id": 18413554305,
+          "sha256": "eb486ddd7c4efc2a7ebe1ef0a75afa16e46acb43ca3438718e525cb938cfa507"
+        },
+        "source": {
+          "id": 18413891850,
+          "sha256": "36385f2aa77b89d1362c337b81976fcbc5ba75338e3c3fc36aba45b0df68a405"
+        },
+        "supply_chain": {
+          "id": 18414535467,
+          "sha256": "720e9f256e116a21179df20e9650045753935dbde0adf5e14dab4f699cc3c7cd"
+        }
+      },
+      "review": {
+        "thread": "PRRT_kwDOV8g9ac7LAlIJ",
+        "thread_status": "RESOLVED_OUTDATED_PRIOR_HEAD_FINDING",
+        "submission_state": "COMMENTED_ON_PRIOR_HEAD_Cdab7cd",
+        "independent_approved_review": false
+      },
+      "owner_device_acceptance": "PENDING",
+      "next_action": "Obtain fresh independent security review of exact head 32149d059e78e2551c0568a75fff4c18f03aa8a4 and owner Galaxy S23 acceptance; preserve Build380."
+    },
+    "pr356": {
+      "branch": "chore/live-checkpoint-refresh-20270101",
+      "base": "chore/docs-audit-mainline-20261227",
+      "base_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
+      "status": "OPEN_DRAFT_DOCUMENTATION_ONLY_REVIEW_PENDING",
+      "draft": true,
+      "changed_files": 3,
+      "purpose": "Separate discoverable documentation checkpoint follow-up; not an application integration candidate.",
+      "next_action": "Independent review; keep stacked follow-up draft and do not treat as mainline integration."
     }
   },
   "external_agent_assignments_current": {
@@ -4332,5 +4404,5 @@
     },
     "note": "Assignments remain open; do not infer agent progress without branch/commit/report evidence."
   },
-  "nextAction": "Monitor PR #348 Android Full/Lite run 52792216636 on branch tip 828cf69b8a10ff6d36892f0e4a9e25ec072e2850 and PR #349 Android Full/Lite run 52789708168 on head 50e353378ac7f9f08cffe934bf2bff7f376885ce. Both have passing Docs Hygiene and Continuity; #349 process-death also passed. Keep both drafts; request independent security review and owner Galaxy S23 acceptance before any integration."
+  "nextAction": "PR #352 exact-head Android Full/Lite, Docs Hygiene and Agent Continuity all passed on 32149d059e78e2551c0568a75fff4c18f03aa8a4; artifact IDs/checksums are recorded. Obtain fresh independent security review and owner Galaxy S23 acceptance. Continue independent runtime/provider work without overlapping agent ownership. Keep #348/#349/#352/#356 drafts; no merge, signing, release, secrets/protection change, or Build380 modification."
 }

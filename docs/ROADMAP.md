@@ -1,5 +1,14 @@
-# Live integration update — 2026-12-30
+# Live integration update — 2027-01-01
 
+**Current main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. Build396 / 1.10.342 / versionCode 396 remains DEBUG_TEST_ONLY; preserve Build380 and Build381 recovery history.
+
+**Active integration candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, exact head `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`, 83 ahead / 0 behind, 12 changed files. Android `52792572585`, Docs `52792572564`, and Continuity `52792572611` all passed on this exact head. It remains OPEN / DRAFT pending independent review and owner device acceptance.
+
+**Related verified workstreams:** PR #349 head `50e353378ac7f9f08cffe934bf2bff7f376885ce` has Android `52789708168`, process-death `52789708114`, Docs `52789708049`, and Continuity `52789708082` all passed. PR #352 current head `32149d059e78e2551c0568a75fff4c18f03aa8a4` has Android `53167611202`, Docs `53167611010`, and Continuity `53167610996` all passed. Exact-head #352 APK archive `18413838253` SHA-256 `6ef3fdd9dd62503ac3f65476b79c9baae72ff7bbf3cb78baf62cd93baf09cfdc`; diagnostics `18413554305`; source `18413891850`; supply-chain `18414535467`. Its prior-head artifacts/runs are historical only. Independent review and Galaxy S23 device acceptance remain pending.
+
+**PR #356** is an open, draft, documentation-only follow-up based on PR #348's validated branch. It keeps the checkpoint records discoverable without changing mainline or application source. Treat its own branch validation and review as separate from PR #348; no Android build or device acceptance is claimed for this docs-only follow-up.
+
+---
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
 
 **Active documentation candidate:** PR #348, branch `chore/docs-audit-mainline-20261227`, last verified branch tip before this documentation refresh `828cf69b8a10ff6d36892f0e4a9e25ec072e2850`, base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 80 commits ahead / 0 behind, 12 changed files. Last checkpoint with successful Docs Hygiene and Agent Continuity evidence in the candidate ledger: `65824dcbc4951128b5bae0fe52b65688d7880949`. Candidate code baseline before documentation-only audit commits: `15f6063d1e2a762aef7579b2fde27e61e173f574`.

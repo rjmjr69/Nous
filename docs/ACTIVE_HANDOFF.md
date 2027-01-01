@@ -1,3 +1,47 @@
+# Live checkpoint — 2027-01-01
+
+**Canonical live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. Integrated application Build396 / 1.10.342 / versionCode 396 remains DEBUG_TEST_ONLY. Preserve the working Build380 installation and Build381 recovery history. **Active integration candidate:** PR #348 exact head `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208` (base main `112e4dbe94bca51975d0beaebeabbab14a146a21`); Android `52792572585`, Docs `52792572564`, and Continuity `52792572611` all SUCCESS on that exact head.
+
+**This section supersedes stale run/head claims in the historical checkpoint sections below.** Historical entries are retained as history and must not be interpreted as current status.
+
+## PR #348 — documentation candidate
+- Branch `chore/docs-audit-mainline-20261227`; exact head `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 83 ahead / 0 behind; OPEN / DRAFT / MERGEABLE.
+- Android Full/Lite run `52792572585`, job `163409534518`: SUCCESS.
+- Docs Hygiene `52792572564`: SUCCESS.
+- Agent Continuity `52792572611`: SUCCESS.
+- Artifacts from Android run: APK archive `18260001594`; diagnostics `18258319192`; source archive `18260320251`; supply-chain evidence `18259920783`. All verified unexpired and tied to the exact head.
+- The older `828cf69...` runs and Android IN_PROGRESS status are historical only. Independent review and owner device acceptance remain pending.
+
+## PR #349 — A2A workspace
+- Exact head `50e353378ac7f9f08cffe934bf2bff7f376885ce`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; OPEN / DRAFT / MERGEABLE; 31 ahead / 0 behind; 21 changed files.
+- Android `52789708168` / job `163399453061`, process-death `52789708114`, Docs `52789708049`, Continuity `52789708082`: all SUCCESS on exact head.
+- Artifacts: APK `18257567413`; diagnostics `18256753884`; source `18257537395`; supply chain `18258850369`; all unexpired and tied to exact head.
+- Existing review is COMMENTED on historical head `fb6fb888...`; no fresh independent APPROVED review. Owner Galaxy S23 acceptance pending. Preserve #283; all 21 changed paths overlap #283, so no wholesale merge/cherry-pick.
+
+## PR #352 — Bluetooth status permission guard
+- Current exact head `32149d059e78e2551c0568a75fff4c18f03aa8a4`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; OPEN / DRAFT / MERGEABLE; 15 commits / 6 changed files.
+- Android Full/Lite run `53167611202`, job `164642124107`: **SUCCESS**. Docs Hygiene `53167611010`: **SUCCESS**. Agent Continuity `53167610996`: **SUCCESS**. All three are tied to exact head `32149d...`.
+- Exact-head artifacts from Android run `53167611202`: APK archive `18413838253` (SHA-256 `6ef3fdd9dd62503ac3f65476b79c9baae72ff7bbf3cb78baf62cd93baf09cfdc`); diagnostics `18413554305` (SHA-256 `eb486ddd7c4efc2a7ebe1ef0a75afa16e46acb43ca3438718e525cb938cfa507`); source `18413891850` (SHA-256 `36385f2aa77b89d1362c337b81976fcbc5ba75338e3c3fc36aba45b0df68a405`); supply-chain `18414535467` (SHA-256 `720e9f256e116a21179df20e9650045753935dbde0adf5e14dab4f699cc3c7cd`). All were verified unexpired and linked to this exact head.
+- Individual uploaded debug APK files, verified from the Android job's `apk-metadata.txt`: Full `NOUS-v1.10.342-full-debug.apk` (31 MiB), SHA-256 `847cabd96b086104c6f8ce7a835022de5b4c71881eaf9949202ab977923cb524`; Lite `NOUS-v1.10.342-lite-debug.apk` (11 MiB), SHA-256 `3df14a56ee2122c31237b23cbec65dc072c1ed377dbc668fbde5d716c9f4f8a8`. These are debug-signed CI artifacts; release APKs were signed with an ephemeral CI-only key and were not uploaded.
+- CodeRabbit review thread `PRRT_kwDOV8g9ac7LAlIJ` is resolved and outdated; it addressed stale evidence on prior head `cdab7cd...`. The review submission remains COMMENTED, not APPROVED, and is not an independent security approval of `32149d...`.
+- Physical Galaxy S23 acceptance and fresh independent security review remain pending. CI artifacts are test-only, not production-signed. Do not merge or claim device acceptance. Build380 remains untouched.
+
+## PR #356 — documentation checkpoint follow-up
+- Branch `chore/live-checkpoint-refresh-20270101`; based on PR #348 branch `chore/docs-audit-mainline-20261227`; OPEN / DRAFT; three documentation files changed.
+- This is a docs-only follow-up. It has no Android artifact/build claim and is not mainline integration.
+- Independent review remains pending. Do not merge this stacked PR independently of its #348 base.
+
+## External coding-agent ownership
+- FreeAI owns the read-only Android/UI audit, then one isolated UI fix only after coordinator verifies audit evidence.
+- OpenHands owns the read-only AI-runtime/provider/authentication/routing audit, then one isolated runtime fix only after coordinator verifies audit evidence.
+- Current assigned branches `agent/freeai-android-ui-audit-20261229` and `agent/openhands-runtime-audit-20261229` were not found in the five-page 458-branch enumeration. No attributable new audit, commit, PR or CI evidence. Do not claim private agent activity.
+- Keep ownership disjoint: FreeAI SignalLoomWorkCenter/UI tests; OpenHands ProviderExecutionOutcomePolicy/runtime tests. Neither edits shared handoff/state/roadmap files. Stop and report conflicts.
+
+## Protected gates
+No merge, signing, release, secrets/branch-protection changes, or Build380 modification. CI success is not independent security approval or device acceptance. Build396 remains DEBUG_TEST_ONLY.
+
+---
+
 # Live checkpoint — 2026-12-30
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
