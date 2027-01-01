@@ -19,10 +19,11 @@
 - Existing review is COMMENTED on historical head `fb6fb888...`; no fresh independent APPROVED review. Owner Galaxy S23 acceptance pending. Preserve #283; all 21 changed paths overlap #283, so no wholesale merge/cherry-pick.
 
 ## PR #352 — Bluetooth status permission guard
-- Exact head `cdab7cd46a202d0d6816ea4d62fd8597df50bc62`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; OPEN / DRAFT / MERGEABLE; 13 commits / 6 changed files.
-- Android `53060016119`, job `164302478500`; Docs `53060016112`; Continuity `53060016114`: all SUCCESS on exact head.
-- Artifacts: APK archive `18370585801` (30,752,512 bytes; SHA-256 `543362fe688fd88bdd356018a51a3154692d91faf7517e5608d253f6e9afd7ed`); diagnostics `18369672908`; source `18369549768`; supply-chain evidence `18369089560`.
-- CodeRabbit review thread `PRRT_kwDOV8g9ac7LAlIJ` remains unresolved and correctly flagged stale prior-head evidence (`cc0bbea...`) in this handoff and agent-state. PR #356 now records the corrected #352 exact-head evidence and its own exact-head Docs Hygiene/Continuity checks pass; the review thread has not been marked resolved. Device acceptance and independent review remain pending.
+- Current exact head `32149d059e78e2551c0568a75fff4c18f03aa8a4`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; OPEN / DRAFT / MERGEABLE; 15 commits / 6 changed files.
+- Android Full/Lite run `53167611202`, job `164642124107`: **SUCCESS**. Docs Hygiene `53167611010`: **SUCCESS**. Agent Continuity `53167610996`: **SUCCESS**. All three are tied to exact head `32149d...`.
+- Exact-head artifacts from Android run `53167611202`: APK archive `18413838253` (SHA-256 `6ef3fdd9dd62503ac3f65476b79c9baae72ff7bbf3cb78baf62cd93baf09cfdc`); diagnostics `18413554305` (SHA-256 `eb486ddd7c4efc2a7ebe1ef0a75afa16e46acb43ca3438718e525cb938cfa507`); source `18413891850` (SHA-256 `36385f2aa77b89d1362c337b81976fcbc5ba75338e3c3fc36aba45b0df68a405`); supply-chain `18414535467` (SHA-256 `720e9f256e116a21179df20e9650045753935dbde0adf5e14dab4f699cc3c7cd`). All were verified unexpired and linked to this exact head.
+- CodeRabbit review thread `PRRT_kwDOV8g9ac7LAlIJ` is resolved and outdated; it addressed stale evidence on prior head `cdab7cd...`. The review submission remains COMMENTED, not APPROVED, and is not an independent security approval of `32149d...`.
+- Physical Galaxy S23 acceptance and fresh independent security review remain pending. CI artifacts are test-only, not production-signed. Do not merge or claim device acceptance. Build380 remains untouched.
 
 ## PR #356 — documentation checkpoint follow-up
 - Branch `chore/live-checkpoint-refresh-20270101`; based on PR #348 branch `chore/docs-audit-mainline-20261227`; OPEN / DRAFT; three documentation files changed.
