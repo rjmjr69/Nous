@@ -1,27 +1,18 @@
-# Live checkpoint — 2026-12-31 Bluetooth permission guard exact-head validation
+# Live checkpoint — 2027-01-01 Bluetooth permission guard evidence reconciliation
 
 **PR:** #352 — [Bluetooth status permission guard](https://github.com/rjmjr69/Nous/pull/352)  
 **Branch:** `fix/bluetooth-status-permission-mainline-20261230`  
-**Current source head:** `cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a`  
-**Base:** main `112e4dbe94bca51975d0beaebeabbab14a146a21` (11 ahead / 0 behind; four changed files).
+**Base:** main `112e4dbe94bca51975d0beaebeabbab14a146a21`.
 
 ## Source and regression work
-- Production Bluetooth adapter reads now pass through `BluetoothStatusAccessPolicy.readAdapterStatus`, the same seam covered by tests.
+- Production Bluetooth adapter reads pass through `BluetoothStatusAccessPolicy.readAdapterStatus`, the same seam covered by tests.
 - Tests prove no adapter callback is invoked without `BLUETOOTH_CONNECT` on API 31+, preserve API 30 behavior, and convert a permission-revocation `SecurityException` to `Unavailable`.
 - Manifest is unchanged: existing `BLUETOOTH_CONNECT` declaration remains; no new permission or runtime request was added.
-- Current-head code commits: `0b8c68dde8accf1ec9c13b9ead857bec62dee42e`, `65c93fc0f6a8374ad27958ff4f0ac7e4965c4f25`, `cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a`.
-
-## Exact-head validation
-- Android Full/Lite run `52916519214` — **SUCCESS**.
-- Docs Hygiene run `52916519095` — **SUCCESS**.
-- Agent Continuity run `52916519232` — **SUCCESS**.
-- No current-head artifact verification has yet been performed; previous-head artifacts must not be attributed to this SHA.
-- No independent review submission or review threads are present. CodeRabbit explicitly skipped the PR because it is draft.
+- Implementation checkpoint `cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a` and its historical validation runs (Android `52916519214`, Docs `52916519095`, Continuity `52916519232`) are **prior-head evidence only**. They must not be represented as validation of the live PR head.
+- The current live PR head and its required checks must be read directly from GitHub before review or merge consideration. Do not copy prior-head run IDs into a current-head validation claim.
 
 ## Safety and next action
-PR #352 remains draft and unmerged. No signing, release, device acceptance, Build380/381 change or main mutation. **Next:** obtain fresh independent security review on exact head `cc0bbea...`; then verify current-head artifact metadata and SHA-256 before any owner acceptance/merge decision.
-
----
+PR #352 remains draft and unmerged. No signing, release, device acceptance, Build380/381 change or main mutation. The stale-evidence review finding is addressed by explicitly labelling the `cc0bbea...` runs historical. Verify the new Docs Hygiene and Agent Continuity results on the final branch head, then obtain fresh independent security review and verify exact-head APK artifact provenance and SHA-256 before any owner acceptance/merge decision.
 
 # Live checkpoint — 2026-12-24 SMS generic-context minimization
 
