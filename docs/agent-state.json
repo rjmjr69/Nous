@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2027-01-01T14:55:00Z",
+  "updated_at_utc": "2027-01-01T17:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4316,39 +4316,56 @@
       "disposition": "PRESERVE_DO_NOT_MERGE_WHOLESALE"
     },
     "pr352": {
-      "head_sha": "cdab7cd46a202d0d6816ea4d62fd8597df50bc62",
-      "status": "VERIFIED_EXACT_HEAD_CI_REVIEW_THREAD_AND_DEVICE_GATES_PENDING",
+      "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4",
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PASSED_REVIEW_AND_DEVICE_GATES_PENDING",
       "draft": true,
       "checks": [
         {
           "name": "Android Full/Lite",
-          "run_id": 53060016119,
-          "job_id": 164302478500,
+          "run_id": 53167611202,
+          "job_id": 164642124107,
           "status": "success",
-          "head_sha": "cdab7cd46a202d0d6816ea4d62fd8597df50bc62"
+          "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4"
         },
         {
           "name": "Docs Hygiene",
-          "run_id": 53060016112,
+          "run_id": 53167611010,
           "status": "success",
-          "head_sha": "cdab7cd46a202d0d6816ea4d62fd8597df50bc62"
+          "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4"
         },
         {
           "name": "Agent Continuity",
-          "run_id": 53060016114,
+          "run_id": 53167610996,
           "status": "success",
-          "head_sha": "cdab7cd46a202d0d6816ea4d62fd8597df50bc62"
+          "head_sha": "32149d059e78e2551c0568a75fff4c18f03aa8a4"
         }
       ],
       "artifacts": {
-        "apk": 18370585801,
-        "diagnostics": 18369672908,
-        "source": 18369549768,
-        "supply_chain": 18369089560
+        "apk": {
+          "id": 18413838253,
+          "sha256": "6ef3fdd9dd62503ac3f65476b79c9baae72ff7bbf3cb78baf62cd93baf09cfdc"
+        },
+        "diagnostics": {
+          "id": 18413554305,
+          "sha256": "eb486ddd7c4efc2a7ebe1ef0a75afa16e46acb43ca3438718e525cb938cfa507"
+        },
+        "source": {
+          "id": 18413891850,
+          "sha256": "36385f2aa77b89d1362c337b81976fcbc5ba75338e3c3fc36aba45b0df68a405"
+        },
+        "supply_chain": {
+          "id": 18414535467,
+          "sha256": "720e9f256e116a21179df20e9650045753935dbde0adf5e14dab4f699cc3c7cd"
+        }
       },
-      "unresolved_review_thread": "PRRT_kwDOV8g9ac7LAlIJ",
+      "review": {
+        "thread": "PRRT_kwDOV8g9ac7LAlIJ",
+        "thread_status": "RESOLVED_OUTDATED_PRIOR_HEAD_FINDING",
+        "submission_state": "COMMENTED_ON_PRIOR_HEAD_Cdab7cd",
+        "independent_approved_review": false
+      },
       "owner_device_acceptance": "PENDING",
-      "next_action": "Correct stale exact-head evidence in ACTIVE_HANDOFF.md and agent-state.json, rerun exact-head Docs Hygiene/Continuity after fix, then seek independent review and device acceptance."
+      "next_action": "Obtain fresh independent security review of exact head 32149d059e78e2551c0568a75fff4c18f03aa8a4 and owner Galaxy S23 acceptance; preserve Build380."
     },
     "pr356": {
       "branch": "chore/live-checkpoint-refresh-20270101",
@@ -4377,5 +4394,5 @@
     },
     "note": "Assignments remain open; do not infer agent progress without branch/commit/report evidence."
   },
-  "nextAction": "Continue current-main engineering after the documentation checkpoint cleanup: verify all active PR heads/checks/reviews from live GitHub state, address the #352 review thread on the affected branch only after its evidence is corrected there, then progress isolated implementation work without crossing #283 ownership. Keep #348/#349/#352/#356 drafts until their separate review and owner-device gates are satisfied. No merge, signing, release, secrets/protection change, or Build380 modification."
+  "nextAction": "PR #352 exact-head Android Full/Lite, Docs Hygiene and Agent Continuity all passed on 32149d059e78e2551c0568a75fff4c18f03aa8a4; artifact IDs/checksums are recorded. Obtain fresh independent security review and owner Galaxy S23 acceptance. Continue independent runtime/provider work without overlapping agent ownership. Keep #348/#349/#352/#356 drafts; no merge, signing, release, secrets/protection change, or Build380 modification."
 }
