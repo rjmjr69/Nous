@@ -162,40 +162,39 @@
     "pr": 348,
     "url": "https://github.com/rjmjr69/Nous/pull/348",
     "branch": "chore/docs-audit-mainline-20261227",
-    "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+    "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
     "code_head_before_ledger_commit": "15f6063d1e2a762aef7579b2fde27e61e173f574",
     "base": "main",
     "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
     "main_is_ancestor": true,
     "purpose": "Current-main documentation freshness/provenance gate and project record reconciliation.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
-      "ahead": 67,
+      "ahead": 83,
       "behind": 0
     },
     "changed_files": 12,
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "unverified",
-        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
-        "workflow_path": ".github/workflows/build.yml",
-        "finding": "Run 52791232917 on this checkpoint was cancelled after a later docs-only commit superseded its PR merge ref; fresh Android validation is running on a later branch tip."
+        "status": "success",
+        "run_id": 52792572585,
+        "job_id": 163409534518,
+        "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
+        "workflow_path": ".github/workflows/build.yml"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "run_id": "52791232952",
-        "job_id": "163404706446",
-        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+        "run_id": 52792572564,
+        "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
         "workflow_path": ".github/workflows/docs-hygiene.yml"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "run_id": "52791233017",
-        "job_id": "163404705735",
-        "head_sha": "65824dcbc4951128b5bae0fe52b65688d7880949",
+        "run_id": 52792572611,
+        "head_sha": "2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208",
         "workflow_path": ".github/workflows/agent-continuity.yml"
       }
     ],
@@ -207,8 +206,8 @@
         "reason": "No review submissions exist on live PR #348 as of this verification; independent review and approval remain outstanding."
       }
     ],
-    "next": "Run fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity after the latest documentation-only branch-tip update. Treat prior Android run 52791232917 as cancelled, not in progress. Keep PR draft; independent review/approval remains required.",
-    "last_checked_at": "2026-12-30T17:05:00Z",
+    "next": "PR #348 exact-head Android, Docs Hygiene and Agent Continuity passed on 2b3f034. Keep draft pending independent review and owner device acceptance; PR #356 is the separate follow-up ledger correction based on this candidate.",
+    "last_checked_at": "2027-01-01T14:45:00Z",
     "merge_ready": false,
     "latest_checkpoint_validation_attempts": [
       {
