@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T20:43:00Z",
+  "updated_at_utc": "2026-12-31T19:08:42Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4122,5 +4122,40 @@
     "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after branch synchronization.",
     "main_changed": false,
     "build380_changed": false
+  },
+  "current_workstream_checkpoint": {
+    "pr": 352,
+    "branch": "fix/bluetooth-status-permission-mainline-20261230",
+    "head_sha": "cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a",
+    "base_branch": "main",
+    "base_sha": "112e4dbe94bca51975d0beaebeabbab14a146a21",
+    "ahead": 11,
+    "behind": 0,
+    "changed_files": 4,
+    "validation": [
+      {
+        "name": "Android Full/Lite",
+        "run_id": "52916519214",
+        "status": "SUCCESS",
+        "head_sha": "cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a"
+      },
+      {
+        "name": "Docs Hygiene",
+        "run_id": "52916519095",
+        "status": "SUCCESS",
+        "head_sha": "cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a"
+      },
+      {
+        "name": "Agent Continuity",
+        "run_id": "52916519232",
+        "status": "SUCCESS",
+        "head_sha": "cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a"
+      }
+    ],
+    "review_status": "PENDING_FRESH_INDEPENDENT_REVIEW",
+    "artifact_status": "UNVERIFIED_FOR_CURRENT_HEAD",
+    "owner_device_acceptance": "NOT_CLAIMED",
+    "merge_status": "DRAFT_UNMERGED",
+    "next_action": "Obtain independent security review of exact head cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a, then verify current-head APK artifact provenance and hashes."
   }
 }
