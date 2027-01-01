@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2027-01-01T17:15:00Z",
+  "updated_at_utc": "2027-01-01T17:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4343,7 +4343,17 @@
       "artifacts": {
         "apk": {
           "id": 18413838253,
-          "sha256": "6ef3fdd9dd62503ac3f65476b79c9baae72ff7bbf3cb78baf62cd93baf09cfdc"
+          "archive_sha256": "6ef3fdd9dd62503ac3f65476b79c9baae72ff7bbf3cb78baf62cd93baf09cfdc",
+          "full_debug": {
+            "file": "NOUS-v1.10.342-full-debug.apk",
+            "size_mib": 31,
+            "sha256": "847cabd96b086104c6f8ce7a835022de5b4c71881eaf9949202ab977923cb524"
+          },
+          "lite_debug": {
+            "file": "NOUS-v1.10.342-lite-debug.apk",
+            "size_mib": 11,
+            "sha256": "3df14a56ee2122c31237b23cbec65dc072c1ed377dbc668fbde5d716c9f4f8a8"
+          }
         },
         "diagnostics": {
           "id": 18413554305,
