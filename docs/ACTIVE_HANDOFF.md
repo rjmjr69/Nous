@@ -22,7 +22,13 @@
 - Exact head `cdab7cd46a202d0d6816ea4d62fd8597df50bc62`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; OPEN / DRAFT / MERGEABLE; 13 commits / 6 changed files.
 - Android `53060016119`, job `164302478500`; Docs `53060016112`; Continuity `53060016114`: all SUCCESS on exact head.
 - Artifacts: APK archive `18370585801` (30,752,512 bytes; SHA-256 `543362fe688fd88bdd356018a51a3154692d91faf7517e5608d253f6e9afd7ed`); diagnostics `18369672908`; source `18369549768`; supply-chain evidence `18369089560`.
-- CodeRabbit review thread `PRRT_kwDOV8g9ac7LAlIJ` is unresolved and correctly flags stale prior-head evidence in this handoff and agent-state. The prior `cc0bbea...` run references are historical, not current. This checkpoint refresh corrects the evidence ledger; rerun docs/continuity checks after the correction. Device acceptance and independent review remain pending.
+- CodeRabbit review thread `PRRT_kwDOV8g9ac7LAlIJ` remains unresolved and correctly flagged stale prior-head evidence (`cc0bbea...`) in this handoff and agent-state. PR #356 now records the corrected #352 exact-head evidence and its own exact-head Docs Hygiene/Continuity checks pass; the review thread has not been marked resolved. Device acceptance and independent review remain pending.
+
+## PR #356 — documentation checkpoint follow-up
+- Branch `chore/live-checkpoint-refresh-20270101`; current head `c601a1021e40071df14fd03e25d6a2c332b3fc45`; base PR #348 branch at `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208`; OPEN / DRAFT / MERGEABLE; three documentation files changed.
+- Docs Hygiene run `53153074087`, job `164596447946` — SUCCESS; Agent Continuity run `53153074078`, job `164596448218` — SUCCESS. Both exact-head checks match `c601a1021e40071df14fd03e25d6a2c332b3fc45`.
+- Initial validation on the preceding PR #356 revision found two checkpoint-consistency violations; both were corrected before these successful exact-head runs. This docs-only PR has no Android artifact/build claim.
+- Independent review remains pending. Do not merge this stacked PR independently of its #348 base or treat it as mainline integration.
 
 ## External coding-agent ownership
 - FreeAI owns the read-only Android/UI audit, then one isolated UI fix only after coordinator verifies audit evidence.
