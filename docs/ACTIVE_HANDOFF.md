@@ -1,3 +1,40 @@
+# Live checkpoint — 2027-01-01
+
+**Canonical live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. Integrated application Build396 / 1.10.342 / versionCode 396 remains DEBUG_TEST_ONLY. Preserve the working Build380 installation and Build381 recovery history.
+
+**This section supersedes stale run/head claims in the historical checkpoint sections below.** Historical entries are retained as history and must not be interpreted as current status.
+
+## PR #348 — documentation candidate
+- Branch `chore/docs-audit-mainline-20261227`; exact head `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; 83 ahead / 0 behind; OPEN / DRAFT / MERGEABLE.
+- Android Full/Lite run `52792572585`, job `163409534518`: SUCCESS.
+- Docs Hygiene `52792572564`: SUCCESS.
+- Agent Continuity `52792572611`: SUCCESS.
+- Artifacts from Android run: APK archive `18260001594`; diagnostics `18258319192`; source archive `18260320251`; supply-chain evidence `18259920783`. All verified unexpired and tied to the exact head.
+- The older `828cf69...` runs and Android IN_PROGRESS status are historical only. Independent review and owner device acceptance remain pending.
+
+## PR #349 — A2A workspace
+- Exact head `50e353378ac7f9f08cffe934bf2bff7f376885ce`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; OPEN / DRAFT / MERGEABLE; 31 ahead / 0 behind; 21 changed files.
+- Android `52789708168` / job `163399453061`, process-death `52789708114`, Docs `52789708049`, Continuity `52789708082`: all SUCCESS on exact head.
+- Artifacts: APK `18257567413`; diagnostics `18256753884`; source `18257537395`; supply chain `18258850369`; all unexpired and tied to exact head.
+- Existing review is COMMENTED on historical head `fb6fb888...`; no fresh independent APPROVED review. Owner Galaxy S23 acceptance pending. Preserve #283; all 21 changed paths overlap #283, so no wholesale merge/cherry-pick.
+
+## PR #352 — Bluetooth status permission guard
+- Exact head `cdab7cd46a202d0d6816ea4d62fd8597df50bc62`; base main `112e4dbe94bca51975d0beaebeabbab14a146a21`; OPEN / DRAFT / MERGEABLE; 13 commits / 6 changed files.
+- Android `53060016119`, job `164302478500`; Docs `53060016112`; Continuity `53060016114`: all SUCCESS on exact head.
+- Artifacts: APK archive `18370585801` (30,752,512 bytes; SHA-256 `543362fe688fd88bdd356018a51a3154692d91faf7517e5608d253f6e9afd7ed`); diagnostics `18369672908`; source `18369549768`; supply-chain evidence `18369089560`.
+- CodeRabbit review thread `PRRT_kwDOV8g9ac7LAlIJ` is unresolved and correctly flags stale prior-head evidence in this handoff and agent-state. The prior `cc0bbea...` run references are historical, not current. This checkpoint refresh corrects the evidence ledger; rerun docs/continuity checks after the correction. Device acceptance and independent review remain pending.
+
+## External coding-agent ownership
+- FreeAI owns the read-only Android/UI audit, then one isolated UI fix only after coordinator verifies audit evidence.
+- OpenHands owns the read-only AI-runtime/provider/authentication/routing audit, then one isolated runtime fix only after coordinator verifies audit evidence.
+- Current assigned branches `agent/freeai-android-ui-audit-20261229` and `agent/openhands-runtime-audit-20261229` were not found in the five-page 458-branch enumeration. No attributable new audit, commit, PR or CI evidence. Do not claim private agent activity.
+- Keep ownership disjoint: FreeAI SignalLoomWorkCenter/UI tests; OpenHands ProviderExecutionOutcomePolicy/runtime tests. Neither edits shared handoff/state/roadmap files. Stop and report conflicts.
+
+## Protected gates
+No merge, signing, release, secrets/branch-protection changes, or Build380 modification. CI success is not independent security approval or device acceptance. Build396 remains DEBUG_TEST_ONLY.
+
+---
+
 # Live checkpoint — 2026-12-30
 
 **Live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. **Integrated application:** Build396 / 1.10.342 / versionCode 396 (DEBUG_TEST_ONLY; not production-signed or owner-device accepted). Preserve Build380.
