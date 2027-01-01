@@ -25,10 +25,9 @@
 - CodeRabbit review thread `PRRT_kwDOV8g9ac7LAlIJ` remains unresolved and correctly flagged stale prior-head evidence (`cc0bbea...`) in this handoff and agent-state. PR #356 now records the corrected #352 exact-head evidence and its own exact-head Docs Hygiene/Continuity checks pass; the review thread has not been marked resolved. Device acceptance and independent review remain pending.
 
 ## PR #356 — documentation checkpoint follow-up
-- Branch `chore/live-checkpoint-refresh-20270101`; current head `c601a1021e40071df14fd03e25d6a2c332b3fc45`; base PR #348 branch at `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208`; OPEN / DRAFT / MERGEABLE; three documentation files changed.
-- Docs Hygiene run `53153074087`, job `164596447946` — SUCCESS; Agent Continuity run `53153074078`, job `164596448218` — SUCCESS. Both exact-head checks match `c601a1021e40071df14fd03e25d6a2c332b3fc45`.
-- Initial validation on the preceding PR #356 revision found two checkpoint-consistency violations; both were corrected before these successful exact-head runs. This docs-only PR has no Android artifact/build claim.
-- Independent review remains pending. Do not merge this stacked PR independently of its #348 base or treat it as mainline integration.
+- Branch `chore/live-checkpoint-refresh-20270101`; based on PR #348 branch `chore/docs-audit-mainline-20261227`; OPEN / DRAFT; three documentation files changed.
+- This is a docs-only follow-up. It has no Android artifact/build claim and is not mainline integration.
+- Independent review remains pending. Do not merge this stacked PR independently of its #348 base.
 
 ## External coding-agent ownership
 - FreeAI owns the read-only Android/UI audit, then one isolated UI fix only after coordinator verifies audit evidence.
