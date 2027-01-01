@@ -1,6 +1,6 @@
 # Live checkpoint — 2027-01-01
 
-**Canonical live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. Integrated application Build396 / 1.10.342 / versionCode 396 remains DEBUG_TEST_ONLY. Preserve the working Build380 installation and Build381 recovery history.
+**Canonical live main:** `112e4dbe94bca51975d0beaebeabbab14a146a21`. Integrated application Build396 / 1.10.342 / versionCode 396 remains DEBUG_TEST_ONLY. Preserve the working Build380 installation and Build381 recovery history. **Active integration candidate:** PR #348 exact head `2b3f034ccc6bcd5007ef63c1fbf361fdf7f7b208` (base main `112e4dbe94bca51975d0beaebeabbab14a146a21`); Android `52792572585`, Docs `52792572564`, and Continuity `52792572611` all SUCCESS on that exact head.
 
 **This section supersedes stale run/head claims in the historical checkpoint sections below.** Historical entries are retained as history and must not be interpreted as current status.
 
