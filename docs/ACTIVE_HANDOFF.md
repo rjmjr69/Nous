@@ -1,3 +1,19 @@
+# Live checkpoint — 2027-01-01 Bluetooth permission guard evidence reconciliation
+
+**PR:** #352 — [Bluetooth status permission guard](https://github.com/rjmjr69/Nous/pull/352)  
+**Branch:** `fix/bluetooth-status-permission-mainline-20261230`  
+**Base:** main `112e4dbe94bca51975d0beaebeabbab14a146a21`.
+
+## Source and regression work
+- Production Bluetooth adapter reads pass through `BluetoothStatusAccessPolicy.readAdapterStatus`, the same seam covered by tests.
+- Tests prove no adapter callback is invoked without `BLUETOOTH_CONNECT` on API 31+, preserve API 30 behavior, and convert a permission-revocation `SecurityException` to `Unavailable`.
+- Manifest is unchanged: existing `BLUETOOTH_CONNECT` declaration remains; no new permission or runtime request was added.
+- Implementation checkpoint `cc0bbea6785869dc4ff967aab1dd9d0e53f8b06a` and its historical validation runs (Android `52916519214`, Docs `52916519095`, Continuity `52916519232`) are **prior-head evidence only**. They must not be represented as validation of the live PR head.
+- The current live PR head and its required checks must be read directly from GitHub before review or merge consideration. Do not copy prior-head run IDs into a current-head validation claim.
+
+## Safety and next action
+PR #352 remains draft and unmerged. No signing, release, device acceptance, Build380/381 change or main mutation. The stale-evidence review finding is addressed by explicitly labelling the `cc0bbea...` runs historical. Verify the new Docs Hygiene and Agent Continuity results on the final branch head, then obtain fresh independent security review and verify exact-head APK artifact provenance and SHA-256 before any owner acceptance/merge decision.
+
 # Live checkpoint — 2026-12-24 SMS generic-context minimization
 
 **Branch:** `fix/sms-owner-safe-dispatch-20261223`  
