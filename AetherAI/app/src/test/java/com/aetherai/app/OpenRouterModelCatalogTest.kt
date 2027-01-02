@@ -1,14 +1,18 @@
 package com.aetherai.app
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import com.aetherai.app.data.ModelBillingTier
 import com.aetherai.app.data.OpenRouterModelCatalog
 import com.aetherai.app.data.OpenRouterModelInfo
 import org.junit.Assert.*
 import org.junit.Test
+@RunWith(RobolectricTestRunner::class)
 class OpenRouterModelCatalogTest {
  @Test fun pricesDetermineFreePaidAndUnknown(){
-  val x=OpenRouterModelCatalog.parseCatalog("""{"data":[{"id":"free","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text","image"]}},{"id":"paid","pricing":{"prompt":"0.1","completion":"0"}},{"id":"unknown","pricing":{"prompt":"0"}},{"id":"surcharge","pricing":{"prompt":"0","completion":"0","image":"0.01"}},{"id":"reasoning-surcharge","pricing":{"prompt":"0","completion":"0","reasoning":"0.0001"}},{"id":"future-surcharge","pricing":{"prompt":"0","completion":"0","internal_reasoning":"0.0001"}},{"id":"unparsed-future-price","pricing":{"prompt":"0","completion":"0","future_fee":"metered"}},{"id":"null-future-price","pricing":{"prompt":"0","completion":"0","future_fee":null}}]}""")
+  val x=OpenRouterModelCatalog.parseCatalog("""{"data":[{"id":"free","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text","image"]}},{"id":"paid","pricing":{"prompt":"0.1","completion":"0"}},{"id":"unknown","pricing":{"prompt":"0"}},{"id":"surcharge","pricing":{"prompt":"0","completion":"0","image":"0.01"}},{"id":"reasoning-surcharge","pricing":{"prompt":"0","completion":"0","reasoning":"0.0001"}},{"id":"future-surcharge","pricing":{"prompt":"0","completion":"0","internal_reasoning":"0.0001"}},{"id":"unparsed-future-price","pricing":{"prompt":"0","completion":"0","future_fee":"metered"}},{"id":"null-future-price","pricing":{"prompt":"0","completion":"0","future_fee":null}},{"id":"null-before-paid-surcharge","pricing":{"prompt":"0","completion":"0","future_fee":null,"image":"0.001"}}]}""")
   assertEquals(ModelBillingTier.FREE,x.first{it.id=="free"}.tier);assertTrue(x.first{it.id=="free"}.supportsImages)
-  assertEquals(ModelBillingTier.PAID,x.first{it.id=="paid"}.tier);assertEquals(ModelBillingTier.UNKNOWN,x.first{it.id=="unknown"}.tier);assertEquals(ModelBillingTier.PAID,x.first{it.id=="surcharge"}.tier);assertEquals(ModelBillingTier.PAID,x.first{it.id=="reasoning-surcharge"}.tier);assertEquals(ModelBillingTier.PAID,x.first{it.id=="future-surcharge"}.tier);assertEquals(ModelBillingTier.UNKNOWN,x.first{it.id=="unparsed-future-price"}.tier);assertEquals(ModelBillingTier.UNKNOWN,x.first{it.id=="null-future-price"}.tier)
+  assertEquals(ModelBillingTier.PAID,x.first{it.id=="paid"}.tier);assertEquals(ModelBillingTier.UNKNOWN,x.first{it.id=="unknown"}.tier);assertEquals(ModelBillingTier.PAID,x.first{it.id=="surcharge"}.tier);assertEquals(ModelBillingTier.PAID,x.first{it.id=="reasoning-surcharge"}.tier);assertEquals(ModelBillingTier.PAID,x.first{it.id=="future-surcharge"}.tier);assertEquals(ModelBillingTier.UNKNOWN,x.first{it.id=="unparsed-future-price"}.tier);assertEquals(ModelBillingTier.UNKNOWN,x.first{it.id=="null-future-price"}.tier);assertEquals(ModelBillingTier.PAID,x.first{it.id=="null-before-paid-surcharge"}.tier)
  }
  @Test fun toolSupportIsReadFromSupportedParameters(){
   val models=OpenRouterModelCatalog.parseCatalog("""{"data":[{"id":"tool-model","pricing":{"prompt":"0","completion":"0"},"supported_parameters":["tools"]},{"id":"plain-model","pricing":{"prompt":"0","completion":"0"},"supported_parameters":["response_format"]}]}""")
@@ -61,6 +65,21 @@ class OpenRouterModelCatalogTest {
   assertEquals(ModelBillingTier.FREE,OpenRouterModelCatalog.tierFor("m",1001L))
   val stale=1000L+OpenRouterModelCatalog.MAX_AGE_MILLIS+1L
   assertFalse(OpenRouterModelCatalog.isFresh(stale));assertEquals(ModelBillingTier.UNKNOWN,OpenRouterModelCatalog.tierFor("m",stale))
+  OpenRouterModelCatalog.replace(emptyList())
+ }
+ @Test fun restoreInvalidatesCatalogsWrittenBeforePricingClassificationVersion() {
+  val prefs=RuntimeEnvironment.getApplication().getSharedPreferences("openrouter_catalog_version_test",android.content.Context.MODE_PRIVATE)
+  prefs.edit().clear().putString(OpenRouterModelCatalog.PREF_CATALOG,"""[{"id":"legacy-free","name":"Legacy Free","tier":"FREE","prompt":"0","completion":"0","images":false,"tools":false}]""")
+   .putLong(OpenRouterModelCatalog.PREF_UPDATED_AT,System.currentTimeMillis()).commit()
+  OpenRouterModelCatalog.restore(prefs)
+  assertEquals(ModelBillingTier.UNKNOWN,OpenRouterModelCatalog.tierFor("legacy-free"))
+  assertTrue(OpenRouterModelCatalog.verifiedFreeModels().isEmpty())
+  val refreshed=OpenRouterModelInfo("verified-free","Verified Free",ModelBillingTier.FREE,"0","0",false)
+  OpenRouterModelCatalog.persist(prefs,listOf(refreshed))
+  assertEquals(OpenRouterModelCatalog.CATALOG_CLASSIFICATION_VERSION,prefs.getInt(OpenRouterModelCatalog.PREF_CLASSIFICATION_VERSION,0))
+  OpenRouterModelCatalog.restore(prefs)
+  assertEquals(ModelBillingTier.FREE,OpenRouterModelCatalog.tierFor("verified-free"))
+  prefs.edit().clear().commit()
   OpenRouterModelCatalog.replace(emptyList())
  }
 }
