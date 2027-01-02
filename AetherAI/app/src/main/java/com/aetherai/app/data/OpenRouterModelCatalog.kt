@@ -28,6 +28,8 @@ object OpenRouterModelCatalog {
  fun catalogUrlFor(apiKey:String)=if(apiKey.isNotBlank()) "$USER_CATALOG_URL?output_modalities=all" else "$CATALOG_URL?output_modalities=all"
  const val PREF_CATALOG="openrouter_model_catalog_json"
  const val PREF_UPDATED_AT="openrouter_model_catalog_updated_at"
+ const val PREF_CLASSIFICATION_VERSION="openrouter_model_catalog_classification_version"
+ internal const val CATALOG_CLASSIFICATION_VERSION=2
  const val MAX_AGE_MILLIS=12L*60L*60L*1000L
  internal val client=OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS).readTimeout(30,TimeUnit.SECONDS).callTimeout(40,TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
  @Volatile private var models:Map<String,OpenRouterModelInfo> = emptyMap()
@@ -50,10 +52,10 @@ object OpenRouterModelCatalog {
      val raw=pricing.opt(field)
      // An explicitly null future price component is not evidence of zero cost.
      // Fail closed because a newly introduced billable component may be unpriced here.
-     if(raw==null||raw==JSONObject.NULL){tier=ModelBillingTier.UNKNOWN;break}
+     if(raw==null||raw==JSONObject.NULL){if(tier!=ModelBillingTier.PAID) tier=ModelBillingTier.UNKNOWN;continue}
      val v=raw.toString().trim().toBigDecimalOrNull()
-     if(v==null||v.signum()<0){tier=ModelBillingTier.UNKNOWN;break}
-     if(v.signum()>0){tier=ModelBillingTier.PAID;break}
+     if(v==null||v.signum()<0){if(tier!=ModelBillingTier.PAID) tier=ModelBillingTier.UNKNOWN;continue}
+     if(v.signum()>0) tier=ModelBillingTier.PAID
     }
    }
    val architecture=item.optJSONObject("architecture")?:JSONObject()
@@ -87,6 +89,11 @@ object OpenRouterModelCatalog {
  }
  @Synchronized fun replace(items:List<OpenRouterModelInfo>,updatedAt:Long=System.currentTimeMillis()){models=items.associateBy{it.id};verifiedAtMillis=updatedAt}
  fun restore(prefs:SharedPreferences){
+  // Cached FREE classifications from an older parser cannot be trusted after pricing rules change.
+  if(prefs.getInt(PREF_CLASSIFICATION_VERSION,0)!=CATALOG_CLASSIFICATION_VERSION){
+   replace(emptyList(),0L)
+   return
+  }
   val raw=prefs.getString(PREF_CATALOG,null)?:return; val stamp=prefs.getLong(PREF_UPDATED_AT,0L)
   val list=runCatching{val a=JSONArray(raw);(0 until a.length()).mapNotNull{i->
    val o=a.optJSONObject(i)?:return@mapNotNull null;val id=o.optString("id","").trim()
@@ -115,7 +122,10 @@ object OpenRouterModelCatalog {
     .put("inputModalities",inputs).put("outputModalities",outputs)
     .put("contextLength",o.contextLength?:0).put("maxCompletionTokens",o.maxCompletionTokens?:0))
   }
-  val now=System.currentTimeMillis();prefs.edit().putString(PREF_CATALOG,a.toString()).putLong(PREF_UPDATED_AT,now).apply();replace(items,now)
+  val now=System.currentTimeMillis()
+  prefs.edit().putString(PREF_CATALOG,a.toString()).putLong(PREF_UPDATED_AT,now)
+   .putInt(PREF_CLASSIFICATION_VERSION,CATALOG_CLASSIFICATION_VERSION).apply()
+  replace(items,now)
  }
  fun isFresh(now:Long=System.currentTimeMillis())=verifiedAtMillis>0L&&now>=verifiedAtMillis&&now-verifiedAtMillis<=MAX_AGE_MILLIS
  fun tierFor(id:String,now:Long=System.currentTimeMillis())=if(isFresh(now))models[id.trim()]?.tier?:ModelBillingTier.UNKNOWN else ModelBillingTier.UNKNOWN
